@@ -3,10 +3,10 @@ const project=(name='Yakub')=>({projectId:'p1',name,version:7,workspaceMode:'con
 const storage=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}};
 const missing=()=>Object.assign(Error('not found'),{name:'NotFoundError'});
 function file(name,p=project()){
-  let data=JSON.stringify(p),stamp=1,allowed=true,writes=0;
+  let data=p===null?'':JSON.stringify(p),stamp=1,allowed=true,writes=0;
   const h={kind:'file',name,queryPermission:async()=>allowed?'granted':'prompt',requestPermission:async()=>allowed?'granted':'denied',getFile:async()=>({size:data.length,lastModified:stamp,text:async()=>data}),createWritable:async()=>{let pending;return {write:async s=>{writes++;pending=s},close:async()=>{data=pending;stamp++},abort:async()=>{pending=null}}},externalChange:p=>{data=JSON.stringify(p);stamp++},deny:()=>{allowed=false},get writes(){return writes},get data(){return JSON.parse(data)}};return h;
 }
-function directory(files){return {name:'Kaydedilen Projeler',kind:'directory',queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',async *entries(){for(const [name,h] of files)yield [name,h]},async getFileHandle(name,{create=false}={}){if(files.has(name))return files.get(name);if(!create)throw missing();const h=file(name);files.set(name,h);return h}}}
+function directory(files){return {name:'Kaydedilen Projeler',kind:'directory',queryPermission:async()=> 'granted',requestPermission:async()=> 'granted',async *entries(){for(const [name,h] of files)yield [name,h]},async getFileHandle(name,{create=false}={}){if(files.has(name))return files.get(name);if(!create)throw missing();const h=file(name,null);files.set(name,h);return h}}}
 test('folder scan lists only project files, opening reads current disk state and Save updates that exact file',async()=>{
   const a=file('Devrem.odsdevre'),files=new Map([[a.name,a],['notes.txt',file('notes.txt')]]),dir=directory(files),store=Projects.create({storage:storage(),env:{showDirectoryPicker:async()=>dir}});
   await store.chooseFolder();const scan=await store.scan();assert.equal(scan.entries.length,1);assert.equal(store.folderName,'Kaydedilen Projeler');
@@ -21,9 +21,9 @@ test('denied file permission, external edits, save dialog cancel and write failu
   handle=file('p.odsdevre');p=(await store.openFile()).project;let aborted=false;handle.createWritable=async()=>({write:async()=>{throw Error('disk dolu')},close:async()=>{},abort:async()=>{aborted=true}});await assert.rejects(store.save(p),/disk dolu/);assert.equal(aborted,true);
 });
 test('new folder saves avoid existing filenames and Save As copies to the selected destination',async()=>{
-  const existing=file('Yakub.odsdevre',{...project(),name:'Değerli eski proje'}),files=new Map([[existing.name,existing]]),destination=file('Diger.odsdevre'),env={showDirectoryPicker:async()=>directory(files),showSaveFilePicker:async()=>destination},store=Projects.create({storage:storage(),env});await store.chooseFolder();const p=project();
+  const existing=file('Yakub.odsdevre',{...project(),name:'Değerli eski proje'}),files=new Map([[existing.name,existing]]),destination=file('Diger.odsdevre',null),env={showDirectoryPicker:async()=>directory(files),showSaveFilePicker:async()=>destination},store=Projects.create({storage:storage(),env});await store.chooseFolder();const p=project();
   const result=await store.save(p);assert.equal(result.name,'Yakub (2).odsdevre');assert.equal(existing.writes,0);assert.equal(existing.data.name,'Değerli eski proje');
-  const savedCopy=(await store.save(p,{saveAs:true})).project;assert.notEqual(savedCopy.projectId,p.projectId);assert.equal(destination.data.name,'Yakub');savedCopy.name='Sonraki kayıt';await store.save(savedCopy);assert.equal(destination.data.name,'Sonraki kayıt');assert.equal(files.get('Yakub (2).odsdevre').data.name,'Yakub');
+  const savedCopy=(await store.save(p,{saveAs:true})).project;assert.notEqual(savedCopy.projectId,p.projectId);assert.equal(savedCopy.name,'Diger');assert.equal(destination.data.name,'Diger');assert.equal(p.name,'Yakub');savedCopy.name='Sonraki kayıt';await store.save(savedCopy);assert.equal(destination.data.name,'Sonraki kayıt');assert.equal(files.get('Yakub (2).odsdevre').data.name,'Yakub');
 });
 test('fallback folder selection is readable and unsupported save uses a downloadable project plus local draft',async()=>{
   const memory=storage();let downloads=0,downloadName;const env={Blob,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:fn=>fn(),document:{createElement:()=>({click(){downloads++;downloadName=this.download}})}};

@@ -24,7 +24,7 @@ test('P7-04: Save As cannot overwrite an unremembered original with the same ID'
  assert.equal(f.writes(),0);
 });
 test('P7-04: Save As refuses a different editable project',async()=>{
- const f=fixture(project('other'));await assert.rejects(f.store.save(project(),{saveAs:true}),/başka bir projeye ait/);
+ const f=fixture(project('other'));await assert.rejects(f.store.save(project(),{saveAs:true}),/Farklı Kaydet mevcut bir proje/);
  assert.equal(f.writes(),0);
 });
 test('P7-04: Save As refuses a protected example target',async()=>{

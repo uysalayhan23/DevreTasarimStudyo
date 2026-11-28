@@ -478,6 +478,13 @@
           ensureSelectedFolder();
         }
         if(!handle&&env.showSaveFilePicker)handle=await env.showSaveFilePicker({id:'dts-save-project',suggestedName:filename(copy.name),types:[{description:'Devre projesi',accept:{'application/json':['.odsdevre']}}]});
+        if(saveAs&&typeof handle?.name==='string'&&/\.odsdevre$/i.test(handle.name)){
+          // The user renamed the file in Save As. Give the new editable copy
+          // the same visible title so its tab, draft and dashboard agree.
+          const chosenName=handle.name.slice(0,-'.odsdevre'.length).trim();
+          if(chosenName)copy.name=chosenName;
+          if(exceedsProjectBytes(JSON.stringify(copy,null,2)))throw Error('Proje dosyası 20 MB sınırını aşıyor.');
+        }
         if(!handle){const result=download(copy);let cacheWarning=false;try{await put(copy,{preserveUpdatedAt:true});if(!saveAs){project.projectId=copy.projectId;project.updatedAt=copy.updatedAt}}catch{cacheWarning=true}return {...result,project:copy,requiresOpen:saveAs,cacheWarning}}
         if(!await permission(handle,'readwrite',true))throw Error('Dosyaya yazma izni verilmedi.');
         if(createdFolderFile)ensureSelectedFolder();
