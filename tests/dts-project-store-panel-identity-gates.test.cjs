@@ -39,7 +39,7 @@ test('P0-04 legitimate old unnamed panel wire records still import',()=>{
  assert.equal(parse(p).panel.wires[0].id,undefined);
 });
 test('P0-04 numeric legacy part identity remains readable and not double counted',()=>{
- const p=sample();p.panel.items[0].id=123;
+ const p=sample();p.panel.items[0].id=123;p.panel.wires[0].from.c='123';
  assert.equal(parse(p).panel.items[0].id,123);
 });
 test('P0-04 protected real training panel remains readonly after parsing',()=>{
@@ -47,14 +47,15 @@ test('P0-04 protected real training panel remains readonly after parsing',()=>{
  assert.equal(Projects.isProtected(parse(p)),true);
 });
 
-test('P0-04 panel inventory respects 10000 component limit without rewriting valid panels',()=>{
- const p=sample();p.panel.items=Array.from({length:10000},(_,i)=>({id:'part-'+i,typeId:'lamp'}));
- assert.equal(parse(p).panel.items.length,10000);
+test('P0-04 panel inventory respects 5000 component limit without rewriting valid panels',()=>{
+ const p=sample();p.panel.items=Array.from({length:5000},(_,i)=>({id:'part-'+i,typeId:'lamp'}));
+ p.panel.wires[0].from.c='part-0';p.panel.wires[0].to.c='part-1';
+ assert.equal(parse(p).panel.items.length,5000);
  p.panel.items.push({id:'over',typeId:'lamp'});
  assert.throws(()=>parse(p),/Pano projesi eğitim çalışma alanı için çok büyük/);
 });
 test('P0-04 panel conductors respect 40000 cable limit with legacy compatibility',()=>{
- const p=sample();p.panel.wires=Array.from({length:40000},(_,i)=>({id:'wire-'+i}));
+ const p=sample();p.panel.wires=Array.from({length:40000},(_,i)=>({id:'wire-'+i,from:{c:'a',p:'1'},to:{c:'b',p:'2'}}));
  assert.equal(parse(p).panel.wires.length,40000);
  p.panel.wires.push({id:'over'});
  assert.throws(()=>parse(p),/Pano projesi eğitim çalışma alanı için çok büyük/);

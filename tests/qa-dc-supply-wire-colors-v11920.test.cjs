@@ -66,14 +66,31 @@ test('DC positive and negative cannot be joined without a conflict',()=>{
  assert.equal(attempt.ok,false);
 });
 
-test('load cell excitation is power but differential SIG terminals are not',()=>{
+test('isolated load cell EX pins keep independent colors without losing polarity protection',()=>{
  const p=fresh();p.wires=[
-  wire('explus','loadcell','EX+','load','1'),
-  wire('exminus','loadcell','EX−','load','2')
+  wire('explus','loadcell','EX+','load','1','#22d3ee'),
+  wire('exminus','loadcell','EX−','load','2','#f472b6')
  ];
  Lines.initialize(p,defs);
- assert.equal(p.wires[0].color,rgb.pos);
- assert.equal(p.wires[1].color,rgb.neg);
+ assert.deepEqual(p.wires.map(w=>w.color),['#22d3ee','#f472b6']);
+ assert.ok(p.wires.every(w=>w.freeColor===true&&w.role==='FREE'));
+ assert.equal(p.colorLocks['#22d3ee'],undefined);
+ assert.equal(p.colorLocks['#f472b6'],undefined);
+ assert.equal(Lines.plan(p,defs,{c:'loadcell',p:'EX+'},{c:'loadcell',p:'EX−'},'#808080',1.5).ok,false);
  assert.equal(Lines.powerTerminalPolarity(defs.loadcell,{id:'SIG+'}),null);
  assert.equal(Lines.powerTerminalPolarity(defs.loadcell,{id:'SIG−'}),null);
+});
+test('external DC/rectifier supply still fixes colors on a free EX net',()=>{
+ const p=fresh();p.wires=[
+  wire('source-plus','dc','P','loadcell','EX+','#ffffff'),
+  wire('source-minus','dc','M','loadcell','EX−','#ffffff'),
+  wire('rect-plus','rect','+','load','1','#ffffff')
+ ];
+ Lines.initialize(p,defs);
+ assert.deepEqual(p.wires.map(w=>w.color),[rgb.pos,rgb.neg,rgb.pos]);
+ assert.equal(Lines.recolor(p,defs,'source-plus','#22d3ee').ok,false);
+ assert.equal(Lines.recolor(p,defs,'source-minus','#f472b6').ok,false);
+ assert.equal(Lines.plan(p,defs,{c:'dc',p:'M'},{c:'loadcell',p:'EX+'},'#ffffff',1.5).ok,false);
+ const rectNet=fresh();rectNet.wires=[wire('rect-ex','rect','+','loadcell','EX+','#ffffff')];
+ Lines.initialize(rectNet,defs);assert.equal(rectNet.wires[0].color,rgb.pos);
 });

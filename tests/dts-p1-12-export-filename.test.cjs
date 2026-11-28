@@ -25,11 +25,22 @@ test('P1-12: direct download button uses corrected file name',()=>{
  const result=manager.download(base());
  assert.equal(result.name,'Pano.odsdevre');assert.equal(filename,'Pano.odsdevre');
 });
-test('P1-12: Save As dialog suggests corrected file name before writing',async()=>{
+test('P1-12: safe Save As name prompt suggests corrected suffix before creating a file',async()=>{
  let suggestion=null;let written=null;
  const handle={name:'Pano.odsdevre',getFile:async()=>({size:0,lastModified:1}),createWritable:async()=>({write:async text=>{written=text},close:async()=>{}})};
- const env={showSaveFilePicker:async options=>{suggestion=options.suggestedName;return handle}};
+ let created=false;
+ const folder={name:'Projeler',async getFileHandle(name,{create=false}={}){
+   assert.equal(name,'Pano.odsdevre');
+   if(!created&&!create)throw Object.assign(Error('Not found'),{name:'NotFoundError'});
+   if(create)created=true;
+   return handle;
+ }};
+ const env={
+   showDirectoryPicker:async()=>folder,
+   prompt:(_message,defaultName)=>{suggestion=defaultName;return defaultName},
+   showSaveFilePicker:async()=>{throw Error('Unsafe native Save picker must not be called')}
+ };
  const manager=Store.create({storage:storage(),indexedDB:null,env});
  const result=await manager.save(base(),{saveAs:true});
- assert.equal(suggestion,'Pano.odsdevre');assert.equal(result.saved,true);assert.ok(written.includes('projectId'));
+ assert.equal(suggestion,'Pano.odsdevre');assert.equal(result.saved,true);assert.equal(created,true);assert.ok(written.includes('projectId'));
 });

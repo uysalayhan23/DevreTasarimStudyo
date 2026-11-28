@@ -28,7 +28,7 @@ function ui(){
   ...Array.from({length:6},(_,i)=>({id:'X10:'+(i+7),signalType:'DI'})),
   ...Array.from({length:4},(_,i)=>({id:'X12:'+(i+3),signalType:'DO'}))
  ]};
- const messages=[],editor={running:false,byId:{cpu},getProject(){return project},toast(msg){messages.push(msg)}};
+ const messages=[],editor={running:false,byId:{cpu},getProject(){return project},guardEdit(){return true},toast(msg){messages.push(msg)}};
  const root={document:doc,DTSEditor:editor,setInterval(){return 1},clearInterval(){}};
  const deps={'./ladder-runtime.js':{...L,supportedPLC:()=>true},
   './ladder-toolbox.js':T,'./fbd-view.js':F,'./ladder-diagram.js':{render:()=>'<svg/>'},

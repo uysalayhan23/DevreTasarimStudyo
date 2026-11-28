@@ -6,14 +6,28 @@ const Projects=require('../dist/project-store.js');
 const project=()=>({version:7,projectId:'original',name:'Eski Proje',workspaceMode:'control',components:[],wires:[],junctions:[]});
 function fixture(fileName='Yeni Kopya.odsdevre'){
   let written='',modified=0;
-  const handle={name:fileName,kind:'file',
+  const safeFileName=Projects.filename(fileName);
+  const handle={name:safeFileName,kind:'file',
     getFile:async()=>({size:Buffer.byteLength(written),lastModified:modified,text:async()=>written}),
     createWritable:async()=>({write:async text=>{written=text},close:async()=>{modified++},abort:async()=>{}})};
-  const folder={name:'Projeler',async *entries(){yield [fileName,handle]}};
+  let present=false;
+  const folder={name:'Projeler',
+    async getFileHandle(name,options={}){
+      assert.equal(name,safeFileName);
+      if(!present&&!options.create)throw Object.assign(Error('Not found'),{name:'NotFoundError'});
+      if(options.create)present=true;
+      return handle;
+    },
+    async *entries(){if(present)yield [safeFileName,handle]}
+  };
   const items=new Map(),storage={getItem:k=>items.get(k)||null,setItem:(k,v)=>items.set(k,String(v)),removeItem:k=>items.delete(k)};
-  const env={showSaveFilePicker:async()=>handle,showOpenFilePicker:async()=>[handle],showDirectoryPicker:async()=>folder};
+  const env={
+    showSaveFilePicker:async()=>{throw Error('Unsafe native Save picker must not be called')},
+    showOpenFilePicker:async()=>[handle],showDirectoryPicker:async()=>folder,
+    prompt:()=>fileName
+  };
   const store=Projects.create({storage,indexedDB:null,env});
-  return {store,handle,seed:p=>{written=JSON.stringify(p);modified++},read:()=>written&&JSON.parse(written)};
+  return {store,handle,seed:p=>{written=JSON.stringify(p);modified++;present=true},read:()=>written&&JSON.parse(written)};
 }
 
 test('P0-04 Save As uses the chosen file name for its new project tab and stored metadata',async()=>{
@@ -24,6 +38,15 @@ test('P0-04 Save As uses the chosen file name for its new project tab and stored
   assert.equal(f.store.list()[0].name,'Yeni Kopya');
   assert.equal(original.name,'Eski Proje','source title remains unchanged');
   assert.notEqual(saved.project.projectId,original.projectId);
+});
+
+test('P0-04 ordinary Save after safe Save As continues writing the chosen copy',async()=>{
+  const f=fixture(),saved=await f.store.save(project(),{saveAs:true});
+  const changed={...saved.project,name:'Düzenlenen Kopya'};
+  const next=await f.store.save(changed);
+  assert.equal(next.saved,true,'normal Save must reuse the owned file handle, not download');
+  assert.equal(next.name,'Yeni Kopya.odsdevre');
+  assert.equal(f.read().name,'Düzenlenen Kopya');
 });
 
 test('P0-04 new copy is labelled consistently after reopening and dashboard folder scan',async()=>{

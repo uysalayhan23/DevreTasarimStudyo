@@ -7,6 +7,7 @@ const Projects=require('../dist/project-store.js');
 async function scenario({saveAs=false,storageFails=false,diskFails=false,existing=false,protectedProject=false,noPicker=false}={}){
   let raw=existing?JSON.stringify({version:7,projectId:'p',components:[],wires:[]}):'';
   let modified=1,writes=0,clicks=0,closed=false;
+  let present=existing;
   const handle={
     name:'sample.odsdevre',
     getFile:async()=>({size:raw.length,lastModified:modified,text:async()=>raw}),
@@ -16,8 +17,15 @@ async function scenario({saveAs=false,storageFails=false,diskFails=false,existin
       abort:async()=>{}
     })
   };
+  const folder={name:'Project folder',async getFileHandle(name,options={}){
+    assert.equal(name,handle.name);
+    if(!present&&!options.create)throw Object.assign(Error('Not found'),{name:'NotFoundError'});
+    if(options.create)present=true;
+    return handle;
+  }};
   const env={
-    ...(noPicker?{}:{showSaveFilePicker:async()=>handle}),
+    ...(noPicker?{}:{showDirectoryPicker:async()=>folder,prompt:()=>handle.name}),
+    showSaveFilePicker:async()=>{throw Error('Unsafe native Save picker must not be called')},
     Blob:class{},document:{createElement:()=>({click(){clicks++}})},
     URL:{createObjectURL:()=>'/blob',revokeObjectURL(){}},setTimeout(){}
   };
@@ -27,6 +35,7 @@ async function scenario({saveAs=false,storageFails=false,diskFails=false,existin
     version:7,projectId:'p',name:'Project',components:[],wires:[],junctions:[],
     ...(protectedProject?{defaultTemplate:{id:'starter:control',readOnly:true}}:{})
   };
+  if(!noPicker&&!saveAs)await store.remember(project,handle,modified);
   try{return {result:await store.save(project,{saveAs}),writes,closed,clicks}}
   catch(e){return {error:String(e),writes,closed,clicks}}
 }
@@ -59,9 +68,9 @@ test('P0-03 protected example cannot be overwritten by normal Save',async()=>{
   const r=await scenario({protectedProject:true});
   assert.match(r.error,/Hazır örnek korunuyor/);assert.equal(r.writes,0);
 });
-test('P7-04 Save As cannot overwrite a nonempty project file',async()=>{
+test('P7-04 Save As cannot select an existing nonempty project file',async()=>{
   const r=await scenario({saveAs:true,existing:true});
-  assert.match(r.error,/mevcut bir proje dosyasının üzerine yazamaz/);
+  assert.match(r.error,/mevcut bir dosyanın üzerine yazamaz/);
   assert.equal(r.writes,0);
 });
 test('P0-04 fallback download remains unconfirmed and warns if draft cache fails',async()=>{
@@ -76,23 +85,24 @@ test('P0-04 fallback download preserves its unconfirmed state with healthy cache
 });
 
 async function postCloseMetadataScenario({failBefore=false,failAfter=false,failClose=false}={}){
-  const map=new Map();let data='',reads=0,writes=0,closed=false;
+  const map=new Map();let data='',reads=0,writes=0,closed=false,lastModified=1;
   const handle={
     name:'verified.odsdevre',
     getFile:async()=>{
       reads++;
-      if((failBefore&&reads===1)||(failAfter&&reads>1))throw Error('metadata unavailable');
-      return {size:data.length,lastModified:reads,text:async()=>data};
+      if((failBefore&&reads===1)||(failAfter&&reads>2))throw Error('metadata unavailable');
+      return {size:data.length,lastModified,text:async()=>data};
     },
     createWritable:async()=>({
       write:async value=>{data=value;writes++},
-      close:async()=>{if(failClose)throw Error('close failed');closed=true},
+      close:async()=>{if(failClose)throw Error('close failed');closed=true;lastModified++},
       abort:async()=>{}
     })
   };
   const storage={getItem:key=>map.get(key)||null,setItem:(key,value)=>map.set(key,value)};
-  const store=Projects.create({storage,indexedDB:null,env:{showSaveFilePicker:async()=>handle}});
+  const store=Projects.create({storage,indexedDB:null,env:{showSaveFilePicker:async()=>{throw Error('Unsafe native Save picker must not be called')}}});
   const project={version:7,projectId:'p',name:'Verified',components:[],wires:[],junctions:[]};
+  await store.remember(project,handle,1);
   try{
     const result=await store.save(project);
     return {result,writes,reads,closed,recovered:(await store.get('p'))?.projectId};

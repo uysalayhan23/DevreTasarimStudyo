@@ -12,27 +12,36 @@ function fileHandle(initial,{size=initial.length,failRead=false}={}){
   get reads(){return reads},get writes(){return writes},get data(){return data}};
  return handle;
 }
-const store=picker=>Projects.create({storage:storage(),indexedDB:null,env:{showSaveFilePicker:picker}});
+const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'});
+const store=(picker,{exists=true}={})=>{
+ let chosen;
+ return Projects.create({storage:storage(),indexedDB:null,env:{
+  showDirectoryPicker:async()=>{chosen=await picker();return {name:'Projeler',getFileHandle:async(name,options={})=>{
+   if(name!==chosen.name||(!exists&&!options.create))throw missing();return chosen;
+  }}},
+  prompt:()=>chosen.name
+ }});
+};
 test('P0-04 Save As rejects malformed existing target without overwriting',async()=>{
- const h=fileHandle('{');await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/geçersiz veya okunamadı/);
+ const h=fileHandle('{');await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
  assert.equal(h.writes,0);assert.equal(h.data,'{');
 });
 test('P0-04 Save As rejects oversized existing target before reading',async()=>{
  const h=fileHandle('{}',{size:LIMIT+1});
- await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/20 MB/);
+ await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
  assert.equal(h.reads,0);assert.equal(h.writes,0);
 });
 test('P0-04 Save As accepts genuinely empty newly created file',async()=>{
- const h=fileHandle('');const result=await store(async()=>h).save(project(),{saveAs:true});
+ const h=fileHandle('');const result=await store(async()=>h,{exists:false}).save(project(),{saveAs:true});
  assert.equal(result.saved,true);assert.equal(h.writes,1);
 });
-test('P0-04 Save As still accepts valid editable existing target',async()=>{
- const h=fileHandle(JSON.stringify(project()));const result=await store(async()=>h).save(project(),{saveAs:true});
- assert.equal(result.saved,true);assert.equal(h.writes,1);
+test('P0-04 Save As protects even valid editable existing target',async()=>{
+ const h=fileHandle(JSON.stringify(project()));await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
+ assert.equal(h.writes,0);
 });
 test('P0-04 Save As refuses existing non-project JSON',async()=>{
  const h=fileHandle('{"unrelated":true}');
- await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/geçersiz veya okunamadı/);
+ await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
  assert.equal(h.writes,0);
 });
 test('P0-04 normal Save refuses malformed source without overwriting',async()=>{
@@ -43,11 +52,11 @@ test('P0-04 normal Save refuses malformed source without overwriting',async()=>{
 });
 test('P0-04 Save As refuses unreadable target without overwriting',async()=>{
  const h=fileHandle('{}',{failRead:true});
- await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/disk read failure/);
+ await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
  assert.equal(h.writes,0);
 });
 test('P0-04 Save As retains protected target guard',async()=>{
  const h=fileHandle(JSON.stringify({...project(),defaultTemplate:{id:'example',readOnly:true}}));
- await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/korunan bir hazır örnek/);
+ await assert.rejects(store(async()=>h).save(project(),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
  assert.equal(h.writes,0);
 });

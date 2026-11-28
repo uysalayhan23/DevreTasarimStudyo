@@ -6,18 +6,21 @@ cd /d "%~dp0"
 set "ROOT=%CD%\"
 set "INDEX=%ROOT%dist\index.html"
 
-if not exist "%INDEX%" (
-  echo.
-  echo HATA: dist\index.html bulunamadi.
-  echo ZIP arsivinin icinden dogrudan calistirilamaz.
-  echo ZIP dosyasini tamamen yeni ve bos bir klasore cikarin.
-  echo.
-  echo Beklenen dosya:
-  echo   %INDEX%
-  echo.
-  pause
-  exit /b 2
-)
+rem Keep expanded paths out of parenthesized CMD blocks: extracted folder names
+rem such as "DTS (1) & Test" must not affect command parsing.
+if exist "%INDEX%" goto :index_found
+echo.
+echo HATA: dist\index.html bulunamadi.
+echo ZIP arsivinin icinden dogrudan calistirilamaz.
+echo ZIP dosyasini tamamen yeni ve bos bir klasore cikarin.
+echo.
+echo Beklenen dosya:
+echo   "%INDEX%"
+echo.
+pause
+exit /b 2
+
+:index_found
 
 rem Karisik/eski paketleri tarayici acilmadan once reddet.
 findstr /C:"arduino-card" "%INDEX%" >nul 2>&1 || goto :stale_package
@@ -67,18 +70,22 @@ if not defined BROWSER (
   if not errorlevel 1 set "BROWSER=firefox.exe"
 )
 
-if defined BROWSER (
-  rem Quoted path avoids CMD parsing the '(x86)' folder as an IF-block terminator.
-  echo Tarayici dogrudan baslatiliyor: "%BROWSER%"
-  start "" "%BROWSER%" --new-window "%INDEX%"
-  if not errorlevel 1 (
-    call :confirm_browser_window
-    if not errorlevel 1 exit /b 0
-  )
-  echo UYARI: Tarayici baslatma hatasi; yedek acilis deneniyor.
-)
+rem Browser paths can contain "(x86)" and the index path can contain "(1)".
+rem Do not expand either variable inside a parenthesized IF block.
+if not defined BROWSER goto :try_default_html
+echo Tarayici dogrudan baslatiliyor: "%BROWSER%"
+start "" "%BROWSER%" --new-window "%INDEX%"
+if errorlevel 1 goto :direct_launch_failed
+call :confirm_browser_window
+if not errorlevel 1 exit /b 0
+
+:direct_launch_failed
+echo UYARI: Tarayici baslatma hatasi veya DTS penceresi dogrulanamadi.
+
+:try_default_html
 
 rem Windows HTML handler is a fallback; never an early-success shortcut.
+echo Yedek acilis: HTML dosya iliskilendirmesi deneniyor...
 start "" "%INDEX%"
 if not errorlevel 1 (
     call :confirm_browser_window
@@ -86,6 +93,7 @@ if not errorlevel 1 (
   )
 
 rem 1. fallback: Windows'un URL protokol isleyicisi ile ayni file:/// hedefi.
+echo Yedek acilis: Windows URL protokolu deneniyor...
 rundll32.exe url.dll,FileProtocolHandler "%FILEURL%" >nul 2>&1
 if not errorlevel 1 (
     call :confirm_browser_window
@@ -93,14 +101,16 @@ if not errorlevel 1 (
   )
 
 rem 2. fallback: PowerShell ile dogrudan dist/index.html dosyasini ac.
+echo Yedek acilis: PowerShell ile HTML dosyasi deneniyor...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$p=[IO.Path]::GetFullPath($env:INDEX); Start-Process -FilePath $p" >nul 2>&1
+  "$p=[IO.Path]::GetFullPath($env:INDEX); Start-Process -FilePath $p"
 if not errorlevel 1 (
     call :confirm_browser_window
     if not errorlevel 1 exit /b 0
   )
 
 rem 3. fallback: varsayilan HTML uygulamasina dogrudan dist/index.html devri.
+echo Yedek acilis: son HTML denemesi...
 start "" "%INDEX%"
 if not errorlevel 1 (
     call :confirm_browser_window
@@ -122,7 +132,7 @@ echo.
 echo HATA: Uygulama otomatik olarak acilamadi.
 echo.
 echo Denenen hedef:
-echo   %FILEURL%
+echo   "%FILEURL%"
 echo.
 echo Microsoft Edge, Google Chrome veya Firefox kurulu oldugundan emin olun.
 echo Ardindan dist\index.html dosyasini dogrudan acin.

@@ -37,6 +37,14 @@
     for(const {c,p} of members){const v=powerTerminalPolarity(byId[c?.typeId],p);if(v)polarity.add(v)}
     return polarity.size>1?'CONFLICT':polarity.has('positive')?DC_POSITIVE:polarity.has('negative')?DC_NEGATIVE:null;
   }
+  // EX/SIG wires are independently colored, but an actual supply or grounded
+  // terminal in the same net must keep its fixed polarity color.
+  function isolatedFreeColor(net,byId){
+    return !!net.freeColor&&!net.anchors?.length&&!net.members.some(({c,p})=>{
+      const d=byId[c.typeId];
+      return !!powerTerminalPolarity(d,p)&&!freePins(d).includes(p.id);
+    });
+  }
   function endpointPowerColor(project,byId,...refs){
     const members=[];
     for(const ref of refs){if(!ref?.c||!ref?.p)continue;
@@ -160,9 +168,10 @@
   function plan(project,byId,from,to,preferred,size,ignoreWireId){
     const result=check(project,byId,from,to,ignoreWireId);if(!result.ok)return result;
     if(result.probeLead)return {...result,size:'6 mm²'};
-    const fixed=netPowerColor(project,byId,[...result.a.members,...result.b.members]);
+    const members=[...result.a.members,...result.b.members];
+    const fixed=netPowerColor(project,byId,members);
     if(fixed==='CONFLICT')return {ok:false,reason:'DC+ ile DC−/GND besleme uçları doğrudan birleştirilemez.'};
-    if(fixed)return {...result,role:result.role|| (fixed===DC_POSITIVE?'+24V':'0V'),color:fixed,size:sizeLabel(project.colorSizes?.[fixed]||size)};
+    if(fixed&&!isolatedFreeColor({freeColor:result.freeColor,anchors:[...result.a.anchors,...result.b.anchors],members},byId))return {...result,freeColor:false,role:result.role|| (fixed===DC_POSITIVE?'+24V':'0V'),color:fixed,size:sizeLabel(project.colorSizes?.[fixed]||size)};
     if(result.freeColor)return {...result,role:'FREE',color:normalizeColor(preferred),size:sizeLabel(project.colorSizes?.[preferred]||size)};
     const role=result.role||project.colorLocks?.[preferred]||project.colorRoles?.[preferred]||'CONTROL';
     const color=chooseColor(project,role,result.b.color||result.a.color||preferred);
@@ -177,7 +186,7 @@
       const fixed=netPowerColor(project,byId,n.members);
       if(n.roles.size>1||n.domains.size>1||fixed==='CONFLICT'){warnings.push(n);for(const w of n.wires)w._lineConflict=true;continue}
       if(!n.wires.length)continue;
-      if(fixed){
+      if(fixed&&!isolatedFreeColor(n,byId)){
         const role=[...n.roles][0]|| (fixed===DC_POSITIVE?'+24V':'0V');
         if(!project.colorSizes[fixed])project.colorSizes[fixed]=sizeLabel(n.wires.find(w=>w.size)?.size||1.5);
         const bound=!!n.anchors.length||n.wires.some(w=>w.roleBound);
@@ -210,7 +219,7 @@
     const net=graph.at(w.from);
     const fixed=netPowerColor(project,byId,net.members);
     if(fixed==='CONFLICT')return {ok:false,reason:'DC+ ve DC−/GND polariteleri aynı hatta bağlanmış.'};
-    if(fixed){if(normalizeColor(color)!==fixed)return {ok:false,reason:'DC besleme ucu sabit kablo rengi: '+(fixed===DC_POSITIVE?'kırmızı':'siyah')+'.'};
+    if(fixed&&!isolatedFreeColor(net,byId)){if(normalizeColor(color)!==fixed)return {ok:false,reason:'DC besleme ucu sabit kablo rengi: '+(fixed===DC_POSITIVE?'kırmızı':'siyah')+'.'};
       if(size)project.colorSizes[fixed]=sizeLabel(size);synchronize(project,byId);return {ok:true,role:net.role||(fixed===DC_POSITIVE?'+24V':'0V'),color:fixed};}
     if(net.freeColor){w.color=normalizeColor(color);if(size)setSize(project,w.color,size);synchronize(project,byId);return {ok:true,role:'FREE',color:w.color}}
     const role=net.role||w.role;
@@ -227,6 +236,6 @@
   }
   function setVoltage(project,color,value){if(!voltageOptions.includes(value))return false;state(project);project.colorVoltages[normalizeColor(color)]=value;return true}
   const voltageLabel=(project,color)=>project.colorVoltages?.[color]&&project.colorVoltages[color]!=='Otomatik'?project.colorVoltages[color]:'';
-  const api={colorNames,voltageOptions,freePins,configureColor,setVoltage,voltageLabel,defaults,sizes,key,sizeNumber,sizeLabel,width,sourceLines,permanentPairs,powerTerminalPolarity,endpointPowerColor,netPowerColor,DC_POSITIVE,DC_NEGATIVE,analyze,check,plan,bind,initialize,synchronize,recolor,setSize,chooseColor};
+  const api={colorNames,voltageOptions,freePins,isolatedFreeColor,configureColor,setVoltage,voltageLabel,defaults,sizes,key,sizeNumber,sizeLabel,width,sourceLines,permanentPairs,powerTerminalPolarity,endpointPowerColor,netPowerColor,DC_POSITIVE,DC_NEGATIVE,analyze,check,plan,bind,initialize,synchronize,recolor,setSize,chooseColor};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.CCSConductors=api;
 })(typeof window==='undefined'?globalThis:window);

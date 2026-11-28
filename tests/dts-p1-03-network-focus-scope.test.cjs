@@ -22,7 +22,7 @@ function setup(){
   createElement(){return overlay},
   getElementById(id){return id==='dtsLadderBtn'?btn:id==='simulateBtn'?{disabled:false}:id==='scene'?{addEventListener(){}}:null}};
  const cpu={name:'CPU',pins:[{id:'IN',signalType:'DI'},{id:'OUT',signalType:'DO'}]};
- const editor={running:false,byId:{cpu},getProject(){return project},toast(){}};
+ const editor={running:false,byId:{cpu},getProject(){return project},guardEdit(){return true},toast(){}};
  const Ladder={...Runtime,supportedPLC:()=>true};
  const deps={
   './ladder-runtime.js':Ladder,

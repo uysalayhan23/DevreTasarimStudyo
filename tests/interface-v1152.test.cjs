@@ -29,6 +29,33 @@ test('20-color sidebar and voltage labels persist while EX/SIG colors remain fre
  down(a,wireNode(a,w.id),{button:2,buttons:2});assert.equal(a.$('#contextWireRole').value,'FREE');const color=a.$('#contextWireColor');assert.ok(!color.querySelector('[value="#1e88e5"]').disabled);color.value='#1e88e5';a.$('#applyWireContext').click();assert.equal(w.color,'#1e88e5');assert.equal(w.freeColor,true);
  const restored=createApp({project:a.save(),appearance:'material'});restored.$('[data-color="#ffffff"]').click();assert.equal(restored.$('#wireVoltage').value,'0–10 V DC');assert.equal(restored.save().wires.find(x=>x.id===w.id).color,'#1e88e5');
 });
+test('choosing a free EX wire color before the first terminal keeps it through connection and reopen',()=>{
+ const source=fixture(),tx=source.components.find(c=>c.typeId==='weighing-indicator'),cell=source.components.find(c=>c.typeId==='load-cell');
+ source.wires=source.wires.filter(w=>![w.from,w.to].some(r=>
+  (r.c===tx.id||r.c===cell.id)&&r.p==='EX+'));
+ const a=createApp({project:source,appearance:'material'});
+ a.$('[data-color="#22d3ee"]').click();
+ down(a,scene(a,tx.id).querySelector('[data-port="EX+"]'));
+ down(a,scene(a,cell.id).querySelector('[data-port="EX+"]'));
+ const saved=a.save(),wire=saved.wires.find(w=>
+  w.from.c===tx.id&&w.from.p==='EX+'&&w.to.c===cell.id&&w.to.p==='EX+');
+ assert.ok(wire,'EX+ bağlantısı oluşturulmalı');
+ assert.equal(wire.color,'#22d3ee');assert.equal(wire.role,'FREE');assert.equal(wire.freeColor,true);
+ const reopened=createApp({project:saved,appearance:'material'}).save();
+ assert.equal(reopened.wires.find(w=>w.id===wire.id).color,'#22d3ee');
+});
+test('choosing a free palette color cannot override an actual DC supply terminal',()=>{
+ const source=fixture();source.components.push(
+  {id:'fixed-supply',typeId:'supply-dc-plus',x:260,y:360},
+  {id:'fixed-lamp',typeId:'lamp-green',x:730,y:360});
+ const a=createApp({project:source,appearance:'material'});
+ a.$('[data-color="#22d3ee"]').click();
+ down(a,scene(a,'fixed-supply').querySelector('[data-port="P"]'));
+ down(a,scene(a,'fixed-lamp').querySelector('[data-port="X1"]'));
+ const wire=a.save().wires.find(w=>w.from.c==='fixed-supply'&&w.to.c==='fixed-lamp');
+ assert.ok(wire);assert.equal(wire.color,'#e53935');assert.equal(wire.role,'+24V');
+ assert.notEqual(wire.freeColor,true);
+});
 test('red jack dropdown moves the existing lead and range changes clear hold and rescale',()=>{
  const a=createApp({appearance:'material'});a.drop('unit-ut33d-plus',350,200);const p=a.window.DTSEditor.getProject(),m=p.components[0],r=p.components.find(c=>c.typeId==='test-probe-red'),red=p.wires.find(w=>w.to.c===r.id);
  for(const [c,pin]of [[m,'10A'],[r,'PLUG']])down(a,scene(a,c.id).querySelector('[data-port="'+pin+'"]'));assert.equal(p.wires.length,2);assert.equal(red.from.p,'V');assert.match(a.$('#toast').textContent,/zaten|aynı anda/);a.document.emit('keydown',{key:'Escape'});

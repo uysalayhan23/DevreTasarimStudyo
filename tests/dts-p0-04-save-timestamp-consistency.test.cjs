@@ -11,7 +11,7 @@ function fixture({initial=null,cancel=false,writeFails=false,metadataFails=false
     setItem:(k,v)=>{if(cacheFails)throw Error('cache failed');cache.set(k,v)},
     removeItem:k=>cache.delete(k)
   };
-  let disk=initial?JSON.stringify(initial):'',lastModified=100,closed=false;
+  let disk=initial?JSON.stringify(initial):'',lastModified=100,closed=false,exists=!!initial;
   const handle={
     name:'test.odsdevre',
     async getFile(){
@@ -26,11 +26,17 @@ function fixture({initial=null,cancel=false,writeFails=false,metadataFails=false
       };
     }
   };
+  const folder={name:'Proje klasörü',async getFileHandle(_name,{create=false}={}){
+    if(!exists&&!create)throw Object.assign(Error('missing'),{name:'NotFoundError'});
+    if(create)exists=true;
+    return handle;
+  }};
   const env={
-    async showSaveFilePicker(){
+    async showDirectoryPicker(){
       if(cancel){const error=Error('cancelled');error.name='AbortError';throw error;}
-      return handle;
-    }
+      return folder;
+    },
+    prompt:()=> 'test.odsdevre'
   };
   return {
     store:Projects.create({storage,indexedDB:null,env}),handle,cache,
@@ -40,7 +46,8 @@ function fixture({initial=null,cancel=false,writeFails=false,metadataFails=false
 }
 
 test('new project: disk, draft cache, memory and return have the same timestamp',async()=>{
-  const p=project(),f=fixture(),result=await f.store.save(p),disk=f.disk();
+  const p=project(),f=fixture();await f.store.chooseFolder();
+  const result=await f.store.save(p),disk=f.disk();
   assert.equal(result.saved,true);
   assert.ok(p.projectId);
   assert.equal(p.updatedAt,disk.updatedAt);
@@ -65,24 +72,27 @@ test('Save As leaves the protected original untouched',async()=>{
   assert.equal(result.project.updatedAt,f.disk().updatedAt);
   assert.equal(f.disk().defaultTemplate,undefined);
 });
-test('cancelled picker does not publish ID or timestamp',async()=>{
+test('cancelled Save As directory selection does not publish ID or timestamp',async()=>{
   const p=project(),before=JSON.parse(JSON.stringify(p)),f=fixture({cancel:true});
-  assert.equal((await f.store.save(p)).cancelled,true);
+  assert.equal((await f.store.save(p,{saveAs:true})).cancelled,true);
   assert.deepEqual(p,before);
 });
 test('failed disk write does not publish ID or timestamp',async()=>{
   const p=project(),before=JSON.parse(JSON.stringify(p)),f=fixture({writeFails:true});
+  await f.store.chooseFolder();
   await assert.rejects(()=>f.store.save(p),/write failed/);
   assert.deepEqual(p,before);
 });
 test('post-write metadata failure still publishes confirmed disk timestamp',async()=>{
-  const p=project(),f=fixture({metadataFails:true}),result=await f.store.save(p);
+  const p=project(),f=fixture({metadataFails:true});await f.store.chooseFolder();
+  const result=await f.store.save(p);
   assert.equal(result.saved,true);
   assert.equal(result.cacheWarning,true);
   assert.equal(p.updatedAt,f.disk().updatedAt);
 });
 test('post-write cache failure still publishes confirmed disk timestamp',async()=>{
-  const p=project(),f=fixture({cacheFails:true}),result=await f.store.save(p);
+  const p=project(),f=fixture({cacheFails:true});await f.store.chooseFolder();
+  const result=await f.store.save(p);
   assert.equal(result.saved,true);
   assert.equal(result.cacheWarning,true);
   assert.equal(p.updatedAt,f.disk().updatedAt);
@@ -95,7 +105,7 @@ test('ordinary draft put still refreshes timestamp',async()=>{
 });
 test('Save As refuses to overwrite an existing project',async()=>{
   const p={...project(),projectId:'a'},f=fixture({initial:{...project(),projectId:'b'}});
-  await assert.rejects(()=>f.store.save(p,{saveAs:true}),/mevcut bir proje/);
+  await assert.rejects(()=>f.store.save(p,{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
   assert.equal(p.updatedAt,undefined);
   assert.equal(f.disk().projectId,'b');
 });

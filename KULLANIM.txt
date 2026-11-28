@@ -27,6 +27,17 @@ Kısayol otomatik kurulmaz; yalnız bu işlemi başlattığınızda oluşturulur
 Alternatif başlatıcı: BASLAT.html
 Doğrudan alternatif: dist/index.html dosyasını güncel Chrome veya Edge ile açın.
 
+EDGE ACILMAZSA
+1) Tum dosyalari ZIP'ten yeni ve bos bir klasore ayiklayin; icinden calistirmayin.
+2) Bu klasoru Dosya Gezgini'nde acin, adres cubuguna cmd yazip Enter'a basin.
+3) Acilan komut penceresinde BASLAT.bat yazip Enter'a basin.
+4) "HATA", "UYARI" veya "Yedek acilis" satirlarini ve son gorunen mesaji
+   not edin. Bunlar eksik paket ile tarayici acilis sorununu ayirmak icindir.
+5) Gerekirse dist\index.html dosyasina sag tiklayip Edge ile acin.
+Masaustu kisayolu calismiyorsa ama BASLAT.bat aciliyorsa, klasoru son yerine
+tasidiktan sonra KISAYOL_OLUSTUR.bat dosyasini yeniden calistirin.
+Komut penceresi calissa bile Edge penceresi gercekten acilmadan acilis PASS degildir.
+
 Faz 11'de doğrulanan Windows paketi için GitHub Actions'taki en son başarılı
 "Test ve Windows ZIP" çalışmasının Artifacts bölümündeki
 "Devre-Tasarim-Studyosu-Windows" paketini tercih edebilirsiniz.

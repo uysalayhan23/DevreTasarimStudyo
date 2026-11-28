@@ -5,7 +5,7 @@ const Projects = require('../dist/project-store.js');
 
 function fixture({metadataFailure=false,pickerForeign=false}={}){
   const project={projectId:'p-1',name:'Kayıt',components:[],wires:[]};
-  let content=JSON.stringify(project),stamp=10,reads=0,writes=0,pickers=0;
+  let content=JSON.stringify(project),stamp=10,reads=0,writes=0,pickers=0,downloads=0;
   const handle={
     name:'original.odsdevre',
     async getFile(){
@@ -31,9 +31,17 @@ function fixture({metadataFailure=false,pickerForeign=false}={}){
     setItem:(key,value)=>data.set(key,String(value)),
     removeItem:key=>data.delete(key)
   };
-  const env={async showSaveFilePicker(){pickers++;return pickerForeign?foreign:handle}};
+  const env={
+    // A native Save picker is unsafe: Chromium may empty an existing file
+    // before returning its handle. Record any unexpected call to this trap.
+    async showSaveFilePicker(){pickers++;return pickerForeign?foreign:handle},
+    Blob:class{constructor(parts){this.parts=parts}},
+    URL:{createObjectURL:()=> 'blob:local',revokeObjectURL:()=>{}},
+    document:{createElement:()=>({click(){downloads++}})},
+    setTimeout:()=>{}
+  };
   const store=Projects.create({storage,indexedDB:null,env});
-  return {project,store,handle,stats:()=>({reads,writes,pickers}),touch:()=>{stamp+=100}};
+  return {project,store,handle,stats:()=>({reads,writes,pickers,downloads}),touch:()=>{stamp+=100}};
 }
 
 test('P0-04: successful disk write survives missing post-write metadata',async()=>{
@@ -45,14 +53,15 @@ test('P0-04: successful disk write survives missing post-write metadata',async()
   assert.equal(f.stats().writes,1);
 });
 
-test('P0-04: metadata failure invalidates stale guard and reopens picker safely',async()=>{
+test('P0-04: metadata failure invalidates stale guard and falls back to safe download',async()=>{
   const f=fixture({metadataFailure:true});
   await f.store.remember(f.project,f.handle,10);
   await f.store.save(f.project);
   const second=await f.store.save(f.project);
-  assert.equal(second.saved,true);
-  assert.equal(f.stats().pickers,1);
-  assert.equal(f.stats().writes,2);
+  assert.equal(second.download,true);
+  assert.equal(f.stats().pickers,0);
+  assert.equal(f.stats().writes,1);
+  assert.equal(f.stats().downloads,1);
 });
 
 test('P0-04: valid fresh metadata retains the remembered handle',async()=>{
@@ -74,13 +83,15 @@ test('P0-04: external modification still blocks overwrite',async()=>{
   assert.equal(f.stats().writes,1);
 });
 
-test('P0-04: picker after metadata failure cannot overwrite another project',async()=>{
+test('P0-04: metadata retry cannot invoke a destructive picker or overwrite a foreign project',async()=>{
   const f=fixture({metadataFailure:true,pickerForeign:true});
   await f.store.remember(f.project,f.handle,10);
   await f.store.save(f.project);
-  await assert.rejects(f.store.save(f.project),/başka bir projeye ait/);
+  const second=await f.store.save(f.project);
+  assert.equal(second.download,true);
   assert.equal(f.stats().writes,1);
-  assert.equal(f.stats().pickers,1);
+  assert.equal(f.stats().pickers,0);
+  assert.equal(f.stats().downloads,1);
 });
 
 test('P0-04: protected template remains read-only',async()=>{

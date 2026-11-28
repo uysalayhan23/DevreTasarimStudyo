@@ -34,7 +34,7 @@ function setup(){
    s==='scene'?{addEventListener(){}}:null}};
  const cpu={pins:[...Array.from({length:6},(_,i)=>({id:'X10:'+(i+7),signalType:'DI'})),
   ...Array.from({length:4},(_,i)=>({id:'X12:'+(i+3),signalType:'DO'}))]};
- const editor={running:false,byId:{cpu},getProject(){return project},toast(){}};
+ const editor={running:false,byId:{cpu},getProject(){return project},guardEdit(){return true},toast(){}};
  const deps={'./ladder-runtime.js':{...Runtime,supportedPLC:()=>true},
   './ladder-toolbox.js':require('../dist/ladder-toolbox.js'),
   './fbd-view.js':require('../dist/fbd-view.js'),

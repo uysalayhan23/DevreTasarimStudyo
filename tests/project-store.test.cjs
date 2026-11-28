@@ -13,17 +13,17 @@ test('folder scan lists only project files, opening reads current disk state and
   a.externalChange({...project(),name:'Diskteki güncel ad'});const p=await store.readEntry(scan.entries[0]);assert.equal(p.name,'Diskteki güncel ad');p.name='Yeni ad';p._derived={bad:true};assert.equal((await store.save(p)).saved,true);assert.equal(a.data.name,'Yeni ad');assert.equal(a.data._derived,undefined);assert.equal(a.writes,1);
   assert.equal((await store.get('p1')).name,'Yeni ad');assert.equal(store.list().length,1);
 });
-test('denied file permission, external edits, save dialog cancel and write failure never report a successful save',async()=>{
-  let handle=file('p.odsdevre');const env={showOpenFilePicker:async()=>[handle],showSaveFilePicker:async()=>{throw Object.assign(Error('cancel'),{name:'AbortError'})}},store=Projects.create({storage:storage(),env});
+test('denied file permission, external edits, safe folder cancel and write failure never report a successful save',async()=>{
+  let handle=file('p.odsdevre');const env={showOpenFilePicker:async()=>[handle],showDirectoryPicker:async()=>{throw Object.assign(Error('cancel'),{name:'AbortError'})}},store=Projects.create({storage:storage(),env});
   let p=(await store.openFile()).project;handle.deny();await assert.rejects(store.save(p),/yazma izni/);assert.equal(handle.writes,0);
   handle=file('p.odsdevre');p=(await store.openFile()).project;handle.externalChange({...project(),name:'Başka uygulama'});await assert.rejects(store.save(p),/başka bir uygulamada/);assert.equal(handle.data.name,'Başka uygulama');assert.equal(handle.writes,0);
   assert.equal((await store.save(p,{saveAs:true})).cancelled,true);assert.equal(handle.writes,0);
   handle=file('p.odsdevre');p=(await store.openFile()).project;let aborted=false;handle.createWritable=async()=>({write:async()=>{throw Error('disk dolu')},close:async()=>{},abort:async()=>{aborted=true}});await assert.rejects(store.save(p),/disk dolu/);assert.equal(aborted,true);
 });
 test('new folder saves avoid existing filenames and Save As copies to the selected destination',async()=>{
-  const existing=file('Yakub.odsdevre',{...project(),name:'Değerli eski proje'}),files=new Map([[existing.name,existing]]),destination=file('Diger.odsdevre',null),env={showDirectoryPicker:async()=>directory(files),showSaveFilePicker:async()=>destination},store=Projects.create({storage:storage(),env});await store.chooseFolder();const p=project();
+  const existing=file('Yakub.odsdevre',{...project(),name:'Değerli eski proje'}),files=new Map([[existing.name,existing]]),env={showDirectoryPicker:async()=>directory(files),prompt:()=> 'Diger.odsdevre'},store=Projects.create({storage:storage(),env});await store.chooseFolder();const p=project();
   const result=await store.save(p);assert.equal(result.name,'Yakub (2).odsdevre');assert.equal(existing.writes,0);assert.equal(existing.data.name,'Değerli eski proje');
-  const savedCopy=(await store.save(p,{saveAs:true})).project;assert.notEqual(savedCopy.projectId,p.projectId);assert.equal(savedCopy.name,'Diger');assert.equal(destination.data.name,'Diger');assert.equal(p.name,'Yakub');savedCopy.name='Sonraki kayıt';await store.save(savedCopy);assert.equal(destination.data.name,'Sonraki kayıt');assert.equal(files.get('Yakub (2).odsdevre').data.name,'Yakub');
+  const savedCopy=(await store.save(p,{saveAs:true})).project,destination=files.get('Diger.odsdevre');assert.notEqual(savedCopy.projectId,p.projectId);assert.equal(savedCopy.name,'Diger');assert.equal(destination.data.name,'Diger');assert.equal(p.name,'Yakub');savedCopy.name='Sonraki kayıt';await store.save(savedCopy);assert.equal(destination.data.name,'Sonraki kayıt');assert.equal(files.get('Yakub (2).odsdevre').data.name,'Yakub');
 });
 test('fallback folder selection is readable and unsupported save uses a downloadable project plus local draft',async()=>{
   const memory=storage();let downloads=0,downloadName;const env={Blob,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:fn=>fn(),document:{createElement:()=>({click(){downloads++;downloadName=this.download}})}};

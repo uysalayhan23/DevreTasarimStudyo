@@ -420,6 +420,10 @@
       const selectedDirectory=directory,selectedEpoch=folderChoiceEpoch;
       const ensureSelectedFolder=()=>{if(selectedDirectory!==directory||selectedEpoch!==folderChoiceEpoch)throw Error('Proje klasörü değişti; yeniden kaydedin.');};
       let existing=handles.get(project.projectId),handle,createdFolderFile=null;
+      let saveAsDirectory=null,saveAsName=null;
+      // showSaveFilePicker clears an existing file BEFORE returning its handle.
+      // Its post-picker size check cannot protect user data. Pick a directory
+      // instead and refuse any pre-existing name before creating a new entry.
       // Old persisted handle records have no provenance. With a selected folder,
       // use one only when it can be proven to belong to that folder. Picker
       // handles created by this version retain their explicit independent scope.
@@ -445,12 +449,35 @@
         }catch{return null}
       };
       try{
-        // Save As opens its picker before any IndexedDB work loses the user gesture.
-        if(saveAs&&env.showSaveFilePicker)handle=await env.showSaveFilePicker({id:'dts-save-project',suggestedName:filename(copy.name),types:[{description:'Devre projesi',accept:{'application/json':['.odsdevre']}}],...(directory?{startIn:directory}:{})});
+        // Open the safe folder picker before IndexedDB/permissions can consume
+        // the click activation required by Chromium's native picker.
+        if(saveAs&&typeof env.showDirectoryPicker==='function'){
+          saveAsDirectory=await env.showDirectoryPicker({id:'dts-save-project-folder',mode:'readwrite',...(directory?{startIn:directory}:{})});
+          const requested=typeof env.prompt==='function'
+            ?env.prompt('Yeni proje dosyasının adını yazın. Mevcut dosyaların üzerine yazılmaz:',filename(copy.name))
+            :filename(copy.name);
+          if(requested===null)return {cancelled:true};
+          if(!String(requested).trim())throw Error('Yeni proje dosyası adı boş olamaz.');
+          saveAsName=filename(requested);
+        }
+        // A native Save picker is deliberately never used: selecting an
+        // existing file there can truncate it before our guards are reached.
         let detached=false;try{detached=storage.getItem(unboundKey(project.projectId))==='1'}catch{}
         const unbound=existing?.scope==='readonly'||(!existing&&detached);
         existing=await usableRecord(existing);
         if(!handle&&!saveAs){if(!existing&&!unbound){try{existing=await usableRecord(await db('get','handle:'+project.projectId))}catch{}}handle=existing?.handle}
+        if(saveAsDirectory){
+          if(!await permission(saveAsDirectory,'readwrite',true))throw Error('Klasöre yazma izni verilmedi.');
+          try{
+            await saveAsDirectory.getFileHandle(saveAsName);
+            throw Error('Farklı Kaydet mevcut bir dosyanın üzerine yazamaz. Yeni bir dosya adı seçin.');
+          }catch(e){if(e.name!=='NotFoundError')throw e}
+          handle=await saveAsDirectory.getFileHandle(saveAsName,{create:true});
+          createdFolderFile={directory:saveAsDirectory,name:saveAsName,handle,initialLastModified:null};
+          const createdMetadata=await handle.getFile();
+          if(createdMetadata.size===0&&Number.isFinite(createdMetadata.lastModified))
+            createdFolderFile.initialLastModified=createdMetadata.lastModified;
+        }
         if(!handle&&selectedDirectory&&!saveAs){
           ensureSelectedFolder();
           if(!await permission(selectedDirectory,'readwrite',true))throw Error('Klasöre yazma izni verilmedi.');
@@ -477,7 +504,8 @@
             createdFolderFile.initialLastModified=createdMetadata.lastModified;
           ensureSelectedFolder();
         }
-        if(!handle&&env.showSaveFilePicker)handle=await env.showSaveFilePicker({id:'dts-save-project',suggestedName:filename(copy.name),types:[{description:'Devre projesi',accept:{'application/json':['.odsdevre']}}]});
+        // Without a selected folder or an owned file handle, fall back to a
+        // browser download. It cannot be mistaken for a confirmed disk save.
         if(saveAs&&typeof handle?.name==='string'&&/\.odsdevre$/i.test(handle.name)){
           // The user renamed the file in Save As. Give the new editable copy
           // the same visible title so its tab, draft and dashboard agree.
@@ -536,7 +564,9 @@
         // read failure must not turn that confirmed save into a false failure.
         try{saved=await handle.getFile()}catch{cacheWarning=true}
         // Without fresh metadata, do not cache a stale lastModified guard.
-        if(saved)try{await remember(copy,handle,saved.lastModified,{sourceDirectory:createdFolderFile?.directory||existing?.sourceDirectory||null})}catch{cacheWarning=true}
+        // A Save As directory is selected independently of the dashboard
+        // folder. Its new file handle must remain usable for ordinary Save.
+        if(saved)try{await remember(copy,handle,saved.lastModified,{sourceDirectory:saveAs?null:(createdFolderFile?.directory||existing?.sourceDirectory||null)})}catch{cacheWarning=true}
         else{
           // Disk write succeeded, but the old lastModified guard is now stale.
           // Forget it so the next save requires a fresh picker, not a false conflict.

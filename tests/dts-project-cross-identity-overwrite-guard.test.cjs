@@ -13,11 +13,19 @@ function fileHandle(initial){
     get data(){return data},get writes(){return writes}};
   return handle;
 }
-const store=handle=>Projects.create({storage:{getItem:()=>null,setItem(){}},indexedDB:null,env:{showSaveFilePicker:async()=>handle}});
+const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'});
+const store=(handle,{exists=true}={})=>Projects.create({storage:{getItem:()=>null,setItem(){}},indexedDB:null,env:{
+  prompt:()=>handle.name,
+  showDirectoryPicker:async()=>({name:'Projeler',getFileHandle:async(name,options={})=>{
+    if(name!==handle.name)throw missing();
+    if(!exists&&!options.create)throw missing();
+    return handle;
+  }})
+}});
 
 test('P0-04 Save As must never overwrite a different valid project identity',async()=>{
   const source=project('a','A'),target=project('b','B'),saved=JSON.stringify(target),handle=fileHandle(saved);
-  await assert.rejects(store(handle).save(source,{saveAs:true}),/başka bir projeye ait/);
+  await assert.rejects(store(handle).save(source,{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
   assert.equal(handle.writes,0);assert.equal(handle.data,saved);
 });
 test('P0-04 normal Save must reject a valid target whose identity changed since opening',async()=>{
@@ -26,14 +34,18 @@ test('P0-04 normal Save must reject a valid target whose identity changed since 
   await assert.rejects(instance.save(source),/başka bir projeye ait/);
   assert.equal(handle.writes,0);assert.equal(handle.data,saved);
 });
-test('P0-04 Save As accepts a valid different file that belongs to the SAME source identity',async()=>{
+test('P0-04 Save As also protects an existing different file with the SAME source identity',async()=>{
   const source=project('a','A'),handle=fileHandle(JSON.stringify(project('a','Old A')));
-  const result=await store(handle).save(source,{saveAs:true});
-  assert.equal(result.saved,true);assert.equal(handle.writes,1);
-  assert.notEqual(JSON.parse(handle.data).projectId,'a');
+  const original=handle.data;
+  await assert.rejects(store(handle).save(source,{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
+  assert.equal(handle.writes,0);assert.equal(handle.data,original);
 });
-test('P0-04 Save As accepts a genuinely empty target',async()=>{
-  const handle=fileHandle('');const result=await store(handle).save(project('a','A'),{saveAs:true});
+test('P0-04 Save As rejects even an existing empty target',async()=>{
+  const handle=fileHandle('');await assert.rejects(store(handle).save(project('a','A'),{saveAs:true}),/mevcut bir dosyanın üzerine yazamaz/);
+  assert.equal(handle.writes,0);
+});
+test('P0-04 Save As accepts a newly created empty target',async()=>{
+  const handle=fileHandle('');const result=await store(handle,{exists:false}).save(project('a','A'),{saveAs:true});
   assert.equal(result.saved,true);assert.equal(handle.writes,1);
 });
 test('P0-04 ordinary Save keeps legacy files without projectId editable',async()=>{

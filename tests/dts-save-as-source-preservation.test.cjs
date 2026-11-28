@@ -11,15 +11,24 @@ function fileHandle(initial,name='devrem.odsdevre'){
   get writes(){return writes},get project(){return JSON.parse(data)}};
  return handle;
 }
-const storeWith=picker=>Projects.create({storage:storage(),indexedDB:null,env:{showSaveFilePicker:picker}});
+const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'});
+const storeWith=(picker,{exists=true}={})=>{
+ let chosen;
+ return Projects.create({storage:storage(),indexedDB:null,env:{
+  showDirectoryPicker:async()=>{chosen=await picker();return {name:'Projeler',getFileHandle:async(name,options={})=>{
+   if(name!==chosen.name||(!exists&&!options.create))throw missing();return chosen;
+  }}},
+  prompt:()=>chosen.name
+ }});
+};
 test('Save As refuses its own editable source file without writing',async()=>{
  const p=project(),source=fileHandle(p),store=storeWith(async()=>source);
  await store.remember(p,source,1);
- await assert.rejects(store.save(p,{saveAs:true}),/Farklı Kaydet mevcut bir proje/);
+ await assert.rejects(store.save(p,{saveAs:true}),/Farklı Kaydet mevcut bir dosyanın/);
  assert.equal(source.writes,0);assert.equal(source.project.projectId,p.projectId);
 });
 test('Save As writes a different file with a new project ID',async()=>{
- const p=project(),source=fileHandle(p),dest=fileHandle(null,'kopya.odsdevre'),store=storeWith(async()=>dest);
+ const p=project(),source=fileHandle(p),dest=fileHandle(null,'kopya.odsdevre'),store=storeWith(async()=>dest,{exists:false});
  await store.remember(p,source,1);
  const result=await store.save(p,{saveAs:true});
  assert.equal(result.saved,true);assert.equal(dest.writes,1);assert.equal(source.writes,0);
@@ -35,12 +44,12 @@ test('Normal Save still writes its own editable source',async()=>{
 test('Protected source cannot be overwritten and remains protected',async()=>{
  const p={...project(),defaultTemplate:{id:'starter:sample',readOnly:true}},source=fileHandle(p),store=storeWith(async()=>source);
  await store.remember(p,source,1);
- await assert.rejects(store.save(p,{saveAs:true}),/korunan bir hazır örnek|Özgün örneğin/);
+ await assert.rejects(store.save(p,{saveAs:true}),/Farklı Kaydet mevcut bir dosyanın/);
  assert.equal(source.writes,0);assert.equal(Projects.isProtected(p),true);
 });
 test('Protected target file cannot be replaced by Save As',async()=>{
  const p=project(),target=fileHandle({...project(),defaultTemplate:{id:'starter:other',readOnly:true}}),store=storeWith(async()=>target);
- await assert.rejects(store.save(p,{saveAs:true}),/korunan bir hazır örnek/);
+ await assert.rejects(store.save(p,{saveAs:true}),/Farklı Kaydet mevcut bir dosyanın/);
  assert.equal(target.writes,0);
 });
 test('Cancelled Save As leaves source unchanged',async()=>{
@@ -50,7 +59,7 @@ test('Cancelled Save As leaves source unchanged',async()=>{
  assert.equal(result.cancelled,true);assert.equal(source.writes,0);
 });
 test('Same-entry alias cannot bypass Save As source protection',async()=>{
- const p=project(),source=fileHandle(p),alias=fileHandle(null,'alias.odsdevre'),store=storeWith(async()=>alias);
+ const p=project(),source=fileHandle(p),alias=fileHandle(null,'alias.odsdevre'),store=storeWith(async()=>alias,{exists:false});
  alias.isSameEntry=async other=>other===source;
  await store.remember(p,source,1);
  await assert.rejects(store.save(p,{saveAs:true}),/Farklı Kaydet.*özgün/);

@@ -16,10 +16,14 @@ function fixture(cancel=false){
     getFile:async()=>({size:written?written.length:0,lastModified:1,text:async()=>written}),
     createWritable:async()=>({write:async value=>{written=value},close:async()=>{},abort:async()=>{}})
   };
-  const env={showSaveFilePicker:async()=>{
-    if(cancel)throw Object.assign(Error('cancelled'),{name:'AbortError'});
+  const directory={name:'Proje klasörü',async getFileHandle(name,options={}){
+    if(!options.create)throw Object.assign(Error('not found'),{name:'NotFoundError'});
     return handle;
   }};
+  const env={showDirectoryPicker:async()=>{
+    if(cancel)throw Object.assign(Error('cancelled'),{name:'AbortError'});
+    return directory;
+  },prompt:()=> 'copy.odsdevre'};
   const storage={
     getItem:key=>data.get(key)||null,
     setItem:(key,value)=>data.set(key,String(value)),
@@ -74,6 +78,7 @@ test('P0-03: ordinary Save still refuses to overwrite a protected example',async
 });
 test('P0-04: ordinary Save still assigns the live project ID for new projects',async()=>{
   const project=sample(),{store}=fixture();
+  await store.chooseFolder();
   const result=await store.save(project);
   assert.equal(result.saved,true);
   assert.ok(project.projectId);

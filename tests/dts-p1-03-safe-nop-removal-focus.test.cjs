@@ -36,7 +36,7 @@ function ui({type='TON',two=true,view='ladder',running=false}={}){
    id==='simulateBtn'?{disabled:false}:id==='scene'?{addEventListener(){}}:null}};
  const catalog={pins:[...Array.from({length:6},(_,i)=>({id:'DI'+i,signalType:'DI'})),
   ...Array.from({length:4},(_,i)=>({id:'DO'+i,signalType:'DO'}))]};
- const editor={running,byId:{cpu:catalog},getProject(){return project},toast(m){notices.push(m)}};
+ const editor={running,byId:{cpu:catalog},getProject(){return project},guardEdit(){return true},toast(m){notices.push(m)}};
  const root={document:doc,DTSEditor:editor,setInterval(){return 1},clearInterval(){}};
  const deps={
   './ladder-runtime.js':{...Ladder,supportedPLC:()=>true},
