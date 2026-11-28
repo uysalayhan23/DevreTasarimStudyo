@@ -41,12 +41,12 @@ test('SC202 normal STOP holds motor for 3000 ms; safety E-STOP is not simulated'
   assert.equal(res.stable,true);
   assert.equal(!!res.blocked,false);
   assert.equal(!!res.shortCircuit,false);
-  assert.equal(c.plc._plcRuntime.program,'delayed-stop-sc202');
+  assert.equal(c.plc._plcRuntime.program,'dts-ladder-v1');
   assert.equal(c.plc._plcRuntime.outputs['X12:3'],running);
   assert.equal(!!c.coil._active,running);
   assert.equal(!!c.motor._active,running);
  }
- assert.equal(c.plc.plcTimerMs,3000);
+ assert.equal(c.plc.ladderProgram.rungs.find(r=>r.coil.type==='TOF')?.coil.presetMs,3000);
  assert.ok(!p.components.some(c=>/timer|ton|tof/i.test(c.typeId)));
  assert.equal(get(21).pedagogyReview.physicalAcceptance,false);
 });

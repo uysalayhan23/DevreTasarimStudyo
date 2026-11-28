@@ -1,7 +1,7 @@
 'use strict';
 // Scoped virtual PLC motor test: power-loss restart inhibit vs ordinary 3 s delayed STOP.
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const QA=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs'),Native=require('../dist/simulation.js');
+const QA=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs'),Native=require('../dist/simulation.js'),Ladder=require('../dist/ladder-runtime.js'),PLC=require('../dist/plc-runtime.js');
 const L=QA.curriculum(),defs=QA.catalog();
 const clone=x=>structuredClone(x),part=(p,id)=>p.components.find(c=>c.id===id);
 const target=L.byId['plc-hardware-programming-src-21'];
@@ -18,7 +18,10 @@ function cutSupply(p){
 test('SC331 original 8-part 18-wire catalogue circuit and REVIEW lock retained',()=>{
  assert.equal(target.kind,'wiring');
  assert.equal(target.project.components.length,8);assert.equal(target.project.wires.length,18);
- assert.equal(part(target.project,'plc').plcProgram,'delayed-stop-sc202');
+ const plc=part(target.project,'plc');
+ assert.equal(plc.plcProgram,'dts-ladder-v1');
+ assert.equal(Ladder.validate(plc.ladderProgram,{inputCount:6,outputCount:4}).ok,true);
+ assert.equal(plc.ladderProgram.rungs.find(r=>r.coil.type==='TOF')?.coil.presetMs,3000);
  assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
  assert.notEqual(target.pedagogyReview?.nativeDynamicAcceptance,true);
  for(const w of target.project.wires)for(const end of [w.from,w.to]){
@@ -36,15 +39,15 @@ test('SC331 normal NC STOP still releases Q0 after exactly 3s',()=>{
  part(p,'start').state=true;run(p,4500,true);
 });
 test('SC331 PLC power loss cancels latch and restoration requires fresh START',()=>{
- const p=fixture();part(p,'start').state=true;run(p,1100,true);
+ const p=fixture();run(p,1000,false);part(p,'start').state=true;run(p,1100,true);
  part(p,'start').state=false;run(p,1200,true);
  const missing=cutSupply(p);run(p,1300,false);
- assert.equal(!!part(p,'plc')._plcLatch,false);
+ assert.equal(!!part(p,'plc')._dtsLadderMemory?.values?.M1,false);
  p.wires.push(missing);run(p,1400,false);run(p,1500,false);
  part(p,'start').state=true;run(p,1600,true);
 });
 test('SC331 START held across power loss does not restart without release',()=>{
- const p=fixture();part(p,'start').state=true;run(p,1100,true);
+ const p=fixture();run(p,1000,false);part(p,'start').state=true;run(p,1100,true);
  part(p,'start').state=false;run(p,1200,true);
  const missing=cutSupply(p);run(p,1300,false);
  part(p,'start').state=true;run(p,1400,false);
@@ -52,17 +55,39 @@ test('SC331 START held across power loss does not restart without release',()=>{
  part(p,'start').state=false;run(p,1700,false);
  part(p,'start').state=true;run(p,1800,true);
 });
-test('SC322 default PLC start/stop program keeps existing power-loss behavior',()=>{
- const p=fixture(322);part(p,'start').state=true;run(p,1100,true);
- part(p,'start').state=false;run(p,1200,true);
+test('SC322 verified PLC without a Ladder program remains safely idle after power restoration',()=>{
+ const p=fixture(322);run(p,1000,false);part(p,'start').state=true;run(p,1100,false);
+ part(p,'start').state=false;run(p,1200,false);
  const missing=cutSupply(p);run(p,1300,false);
  p.wires.push(missing);run(p,1400,false);
- part(p,'start').state=true;run(p,1500,true);
+ part(p,'start').state=true;run(p,1500,false);
+ assert.equal(part(p,'plc')._plcRuntime.program,'dts-ladder-idle');
 });
 test('SC331 PLC output cable interruption cuts motor despite latched program',()=>{
- const p=fixture();part(p,'start').state=true;run(p,1100,true);
+ const p=fixture();run(p,1000,false);part(p,'start').state=true;run(p,1100,true);
  part(p,'start').state=false;run(p,1200,true);
  const broken=p.wires.filter(w=>w.from?.c==='plc'&&w.from?.p==='X12:3'&&w.to?.c==='coil');
  assert.equal(broken.length,1);p.wires=p.wires.filter(w=>!broken.includes(w));
  run(p,1300,false);assert.equal(part(p,'plc')._plcRuntime.outputs['X12:3'],true);
+});
+test('SC331 requires a released START at cold power-up and rejects its former legacy program',()=>{
+ const held=fixture();part(held,'start').state=true;run(held,1000,false);
+ run(held,1100,false);part(held,'start').state=false;run(held,1200,false);
+ part(held,'start').state=true;run(held,1300,true);
+ const legacy=fixture(),plc=part(legacy,'plc');plc.plcProgram='delayed-stop-sc202';
+ assert.equal(PLC.simulationGate(legacy,defs).blocked,true);
+ run(legacy,1000,false);part(legacy,'start').state=true;run(legacy,1100,false);
+ assert.equal(plc._plcRuntime.outputs['X12:3'],false);
+});
+test('SC331 momentary normal STOP still expires after 3000 ms and output bank loss drops the motor',()=>{
+ const p=fixture();run(p,1000,false);part(p,'start').state=true;run(p,1100,true);
+ part(p,'start').state=false;run(p,1200,true);
+ part(p,'stop').state=true;run(p,1300,true);
+ part(p,'stop').state=false;run(p,1400,true);
+ run(p,4299,true);run(p,4300,false);
+ part(p,'start').state=true;run(p,4500,true);
+ const bank=p.wires.find(w=>w.from?.c==='ps'&&w.to?.c==='plc'&&w.to?.p==='X12:1');
+ assert.ok(bank,'missing output-bank supply wire');
+ p.wires=p.wires.filter(w=>w!==bank);run(p,4600,false);
+ assert.equal(part(p,'plc')._plcRuntime.outputs['X12:3'],false);
 });

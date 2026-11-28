@@ -54,6 +54,19 @@
         "Uygulama arama değişikliğinin Chrome'da doğrulanması"
       ],
       "note": "Native ve pedagojik ilerleme vardır; zorunlu görsel kabul yokken COMPLETE ilan edilmez."
+    },
+    {
+      "lessonId": "plc-hardware-programming-src-21",
+      "sequence": 331,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-pedagogy.js",
+      "sourceBlobSha": "06cff190e054677c9ae6a11c356448468604501b",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde Ladder editörü, STOP ve enerji kesintisi görsel kabulü",
+        "Çıkış bankası 3L+ kaybolup geri gelirse CPU belleği korunurken yeni START olmadan motorun çalışması: donanım geri bildirimi/safety tasarımı açık",
+        "Fiziksel Siemens donanımı ve bağımsız pedagojik kabul; normal STOP, E-STOP değildir"
+      ],
+      "note": "SC331 sanal 1211C için 9 network DTS Ladder V1 ve hedefli native pozitif/negatif kanıt var; bütün zorunlu kabul kapıları geçilmedi. Tarihsel 77 ve sıralı SC078 beklemesi korunur."
     }
   ],
   "note": "78–81 REVIEW durumunda. Teknik inceleme 82'ye geçebilir, sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",

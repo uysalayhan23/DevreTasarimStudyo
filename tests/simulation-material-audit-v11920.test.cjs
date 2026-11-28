@@ -49,15 +49,15 @@ test('simulation audit: thermal lesson materials have live solver models',()=>{
   assert.ok(byId.thermocouple,'thermocouple missing');assert.match(sim,/Passive thermocouples produce an EMF/);
 });
 
-test('PLC lessons: START latches DQ, STOP releases it, contactor and motor follow',()=>{
+test('PLC lesson without an explicit Ladder program never invents a motor latch',()=>{
   const l=Lessons.byId['plc-hardware-programming-src-12'],p=clone(l.project);
   const plc=p.components.find(c=>c.id==='plc'),start=p.components.find(c=>c.id==='start'),stop=p.components.find(c=>c.id==='stop'),coil=p.components.find(c=>c.id==='coil'),motor=p.components.find(c=>c.id==='motor');
   let r=Simulation.solve(p,byId,{now:0});
   assert.equal(r.blocked,false);assert.equal(plc._plcRuntime?.powered,true);assert.equal(plc._plcRuntime?.outputs?.['X12:3'],false);
   start.state=true;r=Simulation.solve(p,byId,{now:100});
-  assert.equal(r.stable,true);assert.equal(plc._plcRuntime.outputs['X12:3'],true);assert.equal(coil._active,true);assert.equal(motor._active,true);
+  assert.equal(r.stable,true);assert.equal(plc._plcRuntime.program,'dts-ladder-idle');assert.equal(plc._plcRuntime.outputs['X12:3'],false);assert.equal(coil._active,false);assert.equal(motor._active,false);
   start.state=false;r=Simulation.solve(p,byId,{now:200});
-  assert.equal(plc._plcRuntime.outputs['X12:3'],true);assert.equal(coil._active,true);
+  assert.equal(plc._plcRuntime.outputs['X12:3'],false);assert.equal(coil._active,false);
   stop.state=true;r=Simulation.solve(p,byId,{now:300});
   assert.equal(plc._plcRuntime.outputs['X12:3'],false);assert.equal(coil._active,false);assert.equal(motor._active,false);
 });
@@ -66,8 +66,9 @@ test('SC202 delayed normal STOP begins at STOP press, never at START; no E-STOP 
   const l=Lessons.byId['plc-hardware-programming-src-21'],p=clone(l.project);
   const plc=p.components.find(c=>c.id==='plc'),start=p.components.find(c=>c.id==='start'),
     stop=p.components.find(c=>c.id==='stop'),coil=p.components.find(c=>c.id==='coil');
+  Simulation.solve(p,byId,{now:0});
   start.state=true;Simulation.solve(p,byId,{now:100});
-  assert.equal(plc._plcRuntime?.program,'delayed-stop-sc202');
+  assert.equal(plc._plcRuntime?.program,'dts-ladder-v1');
   assert.equal(plc._plcRuntime.outputs['X12:3'],true);
   start.state=false;Simulation.solve(p,byId,{now:2000});
   assert.equal(plc._plcRuntime.outputs['X12:3'],true,'start release is not STOP');

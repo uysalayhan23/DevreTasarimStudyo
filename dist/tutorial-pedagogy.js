@@ -2606,18 +2606,31 @@ for(const [suffix,issue,wired,concept,limits] of mq07PlcFollowup201to203){
 }
 
 
-/* SC202: replace the previous plain DOL latch with an isolated
- * educational 3-second delayed STOP PLC program. This is not E-STOP. */
+/* SC331 / legacy SC202: the verified 1211C executes explicit DTS Ladder,
+ * never the former named virtual program. Normal STOP is not E-STOP. */
 {
  const id='plc-hardware-programming-src-21',lesson=L.byId[id],p=lesson?.project;
  const plc=p?.components?.find(c=>c.typeId==='plc-hw-6es7211-1ae40-0xb0');
  if(!lesson||lesson.kind!=='wiring'||p.wires.length!==18||!plc||
     plc.plcProgram&&plc.plcProgram!=='start-stop-latch')
   throw Error('SC202 delayed-stop PLC source changed');
- plc.plcProgram='delayed-stop-sc202';
- plc.plcTimerMs=3000;
+ const contact=(ref,type='NO')=>({type,ref});
+ const rung=(id,paths,coil,comment)=>({id,paths,coil,comment});
+ const freshStart=()=>[contact('I1'),contact('I2'),contact('M3')];
+ plc.plcProgram='dts-ladder-v1';
+ plc.ladderProgram={version:1,rungs:[
+  rung('R1',[[contact('I1','NC')]],{type:'SET',ref:'M3'},'START bırakılınca yeni basışa hazırla'),
+  rung('R2',[freshStart()],{type:'RESET',ref:'M2'},'Yeni START önce eski STOP isteğini temizler'),
+  rung('R3',[freshStart()],{type:'SET',ref:'M1'},'Sağlıklı STOP ile motor isteğini mühürle'),
+  rung('R4',[[contact('I1')]],{type:'RESET',ref:'M3'},'Basılı START yeniden tetiklenmesin'),
+  rung('R5',[[contact('I2','NC')]],{type:'SET',ref:'M2'},'Normal STOP isteğini bir kez sakla'),
+  rung('R6',[[contact('M1'),contact('M2','NC')]],{type:'TOF',ref:'T1',presetMs:3000},'STOP sonrası 3 saniye gecikmeli bırak'),
+  rung('R7',[[contact('T1')]],{type:'OUT',ref:'Q1'},'Gecikme boyunca kontaktörü sür'),
+  rung('R8',[[contact('T1','NC')]],{type:'RESET',ref:'M1'},'Gecikme bitince mühürü kaldır'),
+  rung('R9',[[contact('T1','NC')]],{type:'RESET',ref:'M2'},'Sonraki STOP için isteği temizle')
+ ]};
  lesson.summary='PLC START komutuyla motoru çalıştırır; normal STOP isteğinden 3 saniye sonra kontaktör çıkışını bırakır.';
- lesson.explanation='Kaydedilmiş X10:7 START, X10:8 NC STOP ve X12:3 çıkış devresi üzerinde yalnız SC202 için 3 saniyelik gecikmeli bırakma programı tanımlanır. Normal STOP sonrasında motor gecikme süresince çalışır; bu program acil durdurma veya güvenlik devresi değildir. Fiziksel PLC ve gerçek motor kabulü yapılmamıştır.';
+ lesson.explanation='Kaydedilmiş X10:7 START, X10:8 NC STOP ve X12:3 çıkış devresinde özgün DTS Ladder V1 kullanılır. İlk başlatmada START bırakılmış olmalı; basılı tutulmuş START enerji geri gelince motoru kendiliğinden çalıştırmaz. Normal STOP isteği TOF zamanlayıcısıyla 3 saniye sonra motoru bırakır; bu program acil durdurma veya güvenlik devresi değildir. Fiziksel PLC ve gerçek motor kabulü yapılmamıştır.';
  lesson.learningGoal='Normal STOP sonrası üç saniyelik yazılımsal gecikmeli bırakma ile anında enerjiyi kesmesi gereken emniyet durdurmasını ayırt etmek.';
  lesson.pedagogyReview={...(lesson.pedagogyReview||{}),
   titleTopologyStatus:'SOURCE_REPAIRED_NATIVE_PENDING',
