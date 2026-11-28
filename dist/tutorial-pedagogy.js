@@ -2607,18 +2607,19 @@ for(const [suffix,issue,wired,concept,limits] of mq07PlcFollowup201to203){
 
 
 /* SC331 / legacy SC202: the verified 1211C executes explicit DTS Ladder,
- * never the former named virtual program. A physical DI senses X12:1 3L+;
- * generic PLC output-bank memory and normal STOP behavior remain unchanged.
+ * never the former named virtual program. I3 senses bank 3L+; a separate
+ * virtual relay across 3L+/3M drives I4 without bridging the bank's 3M
+ * to CPU 1M. Generic PLC memory and normal STOP remain unchanged.
  * This is neither E-STOP nor certified restart prevention. */
 {
  const id='plc-hardware-programming-src-21',lesson=L.byId[id],p=lesson?.project;
  const plc=p?.components?.find(c=>c.typeId==='plc-hw-6es7211-1ae40-0xb0');
- if(!lesson||lesson.kind!=='wiring'||p.wires.length!==18||lesson.steps?.length!==18||!plc||
+ if(!lesson||lesson.kind!=='wiring'||p.components.length!==8||p.wires.length!==18||lesson.steps?.length!==18||!plc||
     plc.plcProgram&&plc.plcProgram!=='start-stop-latch')
   throw Error('SC202 delayed-stop PLC source changed');
  const contact=(ref,type='NO')=>({type,ref});
  const rung=(id,paths,coil,comment)=>({id,paths,coil,comment});
- const freshStart=()=>[contact('I1'),contact('I2'),contact('I3'),contact('M3')];
+ const freshStart=()=>[contact('I1'),contact('I2'),contact('I3'),contact('I4'),contact('M3')];
  // The DI a.2 feedback is wired at the *load-bank terminal*, not at the PSU:
  // cutting the existing PSU→3L+ wire must make I3 LOW while X10 CPU stays ON.
  const feedback={from:{c:'plc',p:'X12:1'},to:{c:'plc',p:'X10:9'},
@@ -2627,31 +2628,54 @@ for(const [suffix,issue,wired,concept,limits] of mq07PlcFollowup201to203){
   color:'#e53935',role:'CONTROL',size:'1.5'};
  p.wires.push(W('plc','X12:1','plc','X10:9',feedback.hint,feedback.why,feedback.color,feedback.role,feedback.size));
  lesson.steps.push(feedback);
+ // A separate DC-voltage monitor is energized only if BOTH output-bank
+ // terminals have a supply path. Its dry NO contact reports this to a spare DI.
+ // The generic KV1 relay is an idealized teaching component, not a rated
+ // safety monitor or a substitute for contactor/mechanical feedback.
+ p.components.push(
+  C('kvCoil','coil-relay',790,680,'KV1','KV1 · 3L+/3M sanal izleme bobini'),
+  C('kvNO','contact-no',900,780,'KV1','KV1 NO · iki hat geri bildirimi',{auxFor:'kvCoil'})
+ );
+ const monitorWires=[
+  ['plc','X12:1','kvCoil','A1','3L+ → KV1 A1','3L+ üzerinden sanal izleme bobininin artı ucunu besler.','#e53935','CONTROL'],
+  ['kvCoil','A2','plc','X12:2','KV1 A2 → 3M','Sanal bobinin dönüşü 3M ucundadır; CPU 1M ucuna köprü değildir.','#111827','0V'],
+  ['ps','P','kvNO','13','+24 V → KV1 13','Sanal röle yardımcı kontağına bağımsız 24 V giriş sağlar.','#8b5a2b','CONTROL'],
+  ['kvNO','14','plc','X10:10','KV1 14 → I4','Yalnız sanal KV1 bobini çektiğinde 24 V, I4 girişine ulaşır.','#43a047','SIGNAL']
+ ];
+ for(const [from,fromPin,to,toPin,hint,why,color,role] of monitorWires){
+  p.wires.push(W(from,fromPin,to,toPin,hint,why,color,role,'1.5'));
+  lesson.steps.push({from:{c:from,p:fromPin},to:{c:to,p:toPin},hint,why,color,role,size:'1.5'});
+ }
+ lesson.materials.push(
+  {componentId:'kvCoil',typeId:'coil-relay',label:'KV1 · sanal iki hat izleme bobini',why:'X12:1 ve X12:2 arasındaki sanal 24 V besleme koşulunu izler; gerçek emniyet rölesi veya sertifikalı gerilim gözetimi değildir.'},
+  {componentId:'kvNO',typeId:'contact-no',label:'KV1 NO · I4 geri bildirimi',why:'KV1 bobini enerjilendiğinde kuru kontağı kapatıp CPU 1M referanslı DI a.3 girişine 24 V iletir; kontaktör mekanik durumu değildir.'}
+ );
  plc.plcProgram='dts-ladder-v1';
  plc.ladderProgram={version:1,rungs:[
-  rung('R1',[[contact('I1','NC'),contact('I3')]],{type:'SET',ref:'M3'},'Yalnız sağlam 3L+ ve bırakılmış START yeniden kurar'),
+  rung('R1',[[contact('I1','NC'),contact('I3'),contact('I4')]],{type:'SET',ref:'M3'},'Her iki banka hattı ve bırakılmış START yeniden kurar'),
   rung('R2',[freshStart()],{type:'RESET',ref:'M2'},'Yeni START önce eski STOP isteğini temizler'),
   rung('R3',[freshStart()],{type:'SET',ref:'M1'},'Sağlıklı STOP ile motor isteğini mühürle'),
   rung('R4',[[contact('I1')]],{type:'RESET',ref:'M3'},'Basılı START yeniden tetiklenmesin'),
   rung('R5',[[contact('I2','NC')]],{type:'SET',ref:'M2'},'Normal STOP isteğini bir kez sakla'),
-  rung('R6',[[contact('M1'),contact('M2','NC'),contact('I3')]],{type:'TOF',ref:'T1',presetMs:3000},'Normal STOP sonrası 3 saniye gecikmeli bırak'),
-  rung('R7',[[contact('I3','NC')]],{type:'RESET',ref:'T1'},'3L+ kaybında TOF hemen iptal olur'),
-  rung('R8',[[contact('I3','NC')]],{type:'RESET',ref:'M1'},'3L+ kaybında motor isteğini temizle'),
-  rung('R9',[[contact('I3','NC')]],{type:'RESET',ref:'M3'},'3L+ kaybında önceki START bırakma iznini sil'),
-  rung('R10',[[contact('I3','NC')]],{type:'RESET',ref:'M2'},'3L+ kaybında STOP isteğini temizle'),
-  rung('R11',[[contact('T1'),contact('I3')]],{type:'OUT',ref:'Q1'},'Yalnız 3L+ doğrulanınca kontaktörü sür'),
+  rung('R6',[[contact('M1'),contact('M2','NC'),contact('I3'),contact('I4')]],{type:'TOF',ref:'T1',presetMs:3000},'Normal STOP sonrası 3 saniye gecikmeli bırak'),
+  rung('R7',[[contact('I3','NC')],[contact('I4','NC')]],{type:'RESET',ref:'T1'},'Banka hatlarından biri yoksa TOF iptal olur'),
+  rung('R8',[[contact('I3','NC')],[contact('I4','NC')]],{type:'RESET',ref:'M1'},'Banka dönüşü kaybolursa motor isteğini temizle'),
+  rung('R9',[[contact('I3','NC')],[contact('I4','NC')]],{type:'RESET',ref:'M3'},'Banka kaybında START bırakma iznini sil'),
+  rung('R10',[[contact('I3','NC')],[contact('I4','NC')]],{type:'RESET',ref:'M2'},'Banka kaybında STOP isteğini temizle'),
+  rung('R11',[[contact('T1'),contact('I3'),contact('I4')]],{type:'OUT',ref:'Q1'},'Yalnız iki banka hattı doğrulanınca kontaktörü sür'),
   rung('R12',[[contact('T1','NC')]],{type:'RESET',ref:'M1'},'Gecikme bitince mühürü kaldır'),
   rung('R13',[[contact('T1','NC')]],{type:'RESET',ref:'M2'},'Sonraki STOP için isteği temizle')
  ]};
- lesson.summary='PLC START ile motoru çalıştırır; normal STOP isteğinden 3 saniye sonra durdurur. 3L+ geri bildirimli örnekte kesinti sonrası yeni START gerekir.';
- lesson.explanation='X10:7 START, X10:8 NC STOP ve X12:3 kontaktör çıkışı DTS Ladder V1 ile çalışır. Eklenen 19. kablo X12:1 (3L+) ucundan X10:9 (I3) girişine gerilim geri bildirimi verir; CPU çalışmaya devam etse bile bu pozitif hat kesilince program motor isteğini ve TOF zamanını temizler. 3L+ geri geldiğinde START önce bırakılıp yeniden basılmalıdır. Normal STOP isteğinde motor 3 saniye sonra bırakılır; bu bir acil durdurma (E-STOP) değildir. I3 tek başına 3M dönüş kaybını, bobin kablo kopmasını veya yapışmış kontaktörü algılamaz. Eski kaydedilmiş proje kopyaları otomatik güncellenmez. Gerçek donanım güvenlik, gerilim eşikleri ve Windows/Edge kabulü yapılmamıştır.';
- lesson.learningGoal='Normal STOP için üç saniyelik TOF ile 3L+ kaybında anlık yazılımsal bırakmayı karşılaştırmak; 3M ve kontaktör geri bildirim eksikliğini tanımak.';
+ lesson.summary='PLC START ile motoru çalıştırır; normal STOP isteğinden 3 saniye sonra durdurur. Sanal 3L+/3M gözetimi ile banka kesintisinde yeni START gerekir.';
+ lesson.explanation='X10:7 START, X10:8 NC STOP ve X12:3 kontaktör çıkışı DTS Ladder V1 ile çalışır. I3, X12:1 (3L+) pozitif gerilimini okur. Ek sanal KV1 rölesi X12:1 (3L+) ve X12:2 (3M) arasında beslenir; KV1 yardımcı NO kontağı ayrı +24 V üzerinden X10:10 (I4) girişine bilgi verir. Banka artı veya dönüş hattı kesilince sanal röle bırakır ve motor isteği/TOF temizlenir; geri dönüşte START bırakılıp tekrar basılmalıdır. Normal STOP motoru 3 saniye gecikmeyle bırakır ve E-STOP değildir. Bu sanal röle gerçek cihazın eşiklerini, gecikmesini veya yapışmasını modellemez. I4, K1 kontaktör bobin kablosu kopmasını, kaynak yapışmasını ya da motor faz sürekliliğini algılamaz. Eski .odsdevre kopyaları otomatik değişmez. Gerçek donanım ve Windows/Edge kabulü yapılmamıştır.';
+ lesson.learningGoal='Normal STOP için üç saniyelik TOF ile iki hatlı sanal besleme gözetimi kaybındaki bırakmayı karşılaştırmak; kontaktör geri bildirim eksikliğini tanımak.';
  lesson.beginnerSteps=[
   '24 V CPU beslemesini X10:1/2 ve çıkış bankası beslemesini X12:1/2 üzerinde ayrı ayrı bul.',
-  'Kırmızı 24 V geri bildirim kablosunu X12:1 (3L+) ile X10:9 (I3) arasında izle; bu kablo çıkış bankasının pozitif hattını ölçer.',
+  'Kırmızı 24 V kablosunu X12:1→X10:9 (I3), ek KV1 bobinini X12:1 (3L+)→X12:2 (3M) boyunca izle.',
+  'KV1 kuru NO 13–14 kontağının +24 V bilgisini X10:10 (I4) girişine ilettiğini göster.',
   'START bırakılmışken bas: motor çalışır. Normal STOP basılınca üç saniye sonra kontaktör bırakır.',
-  'Motor çalışırken 3L+ kablosunu kes: çıkış düşer. Geri bağla: START tekrar basılmadan motor çalışmamalı.',
-  'I3, 3M kopmasını ve yapışmış kontaktörü algılamaz. Normal STOP acil durdurma değildir; fiziksel veya güvenlik PASS verme.'
+  'Motor çalışırken 3L+ veya 3M bank kablosunu kesip geri bağla: yeni START olmadan motor çalışmamalı.',
+  'KV1 yalnız sanal iki hat izler; K1 bobini veya yapışmış kontaktör için gerçek geri bildirim değildir. E-STOP veya güvenlik PASS verme.'
  ];
  lesson.pedagogyReview={...(lesson.pedagogyReview||{}),
   titleTopologyStatus:'SOURCE_REPAIRED_NATIVE_PENDING',

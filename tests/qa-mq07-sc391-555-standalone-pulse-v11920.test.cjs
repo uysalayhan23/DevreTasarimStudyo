@@ -18,10 +18,22 @@ test('SC391: real terminal 5 V NE555 ideal astable and LED phase',()=>{
   hi+=Number(n.outHigh);lo+=Number(!n.outHigh);
  }
  assert.ok(hi>0&&lo>0);
+ const faultLead={
+  reset:['g1','P','u1','RESET'],trigger:['rb','2','u1','TRIG'],
+  threshold:['rb','2','u1','THRES'],discharge:['ra','2','u1','DISCH'],
+  led:['rl','2','h1','A'],ctrl:['u1','CTRL','cc','1']
+ };
  for(const fault of ['reset','trigger','threshold','discharge','led','ctrl','resistor','cap','supply','reversedLed','groundReset','disabled']){
   const p=clone(lesson.project),part=id=>p.components.find(c=>c.id===id),u=part('u1');
-  const wire={reset:'pgw44635',trigger:'pgw44640',threshold:'pgw44639',discharge:'pgw44637',led:'pgw44631',ctrl:'pgw44633'}[fault];
-  if(wire)p.wires=p.wires.filter(w=>w.id!==wire);
+  // Semantic terminal pairs survive unrelated earlier lessons adding wires;
+  // generated pgw numbers are NOT stable hardware or test identities.
+  const endpoint=faultLead[fault];
+  if(endpoint){
+   const [from,pin,to,toPin]=endpoint;
+   const matches=p.wires.filter(w=>w.from?.c===from&&w.from?.p===pin&&w.to?.c===to&&w.to?.p===toPin);
+   assert.equal(matches.length,1,'missing physical fault lead '+fault);
+   p.wires=p.wires.filter(w=>w!==matches[0]);
+  }
   if(fault==='resistor')part('ra').resistance=2200;
   if(fault==='cap')part('c1').capacitance=1e-6;
   if(fault==='supply')part('g1').dcVoltage=4;

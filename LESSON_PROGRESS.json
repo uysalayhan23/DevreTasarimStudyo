@@ -60,14 +60,15 @@
       "sequence": 331,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-pedagogy.js",
-      "sourceBlobSha": "d99a496f3a40d15d7e955fe599cf5735f440a970",
+      "sourceBlobSha": "701cbc4bbcd6d7a11b53f3458e0de784a4d25d0e",
       "pending": [
-        "Gerçek Windows/Edge üzerinde Ladder editörü, STOP ve enerji kesintisi görsel kabulü",
-        "3L+ geri bildirimli 19 kablolu yeni SC331 dersinde sanal yeniden başlatma testi başarılı; Windows/Edge, fiziksel Siemens DI eşikleri ve ortak referans uygulaması doğrulanmadı",
-        "3M dönüş hattı veya kontaktör kablosu kesilip geri gelirse otomatik yeniden çalışma riski açık; kontaktör yapışması ve bağımsız güvenlik donanımı izlenmiyor",
+        "Gerçek Windows/Edge üzerinde yeni 10 malzeme/23 kablolu dersin Ladder, STOP, 3L+/3M kesinti ve yeniden START görsel kabulü",
+        "Sanal KV1 röle üzerinden iki besleme ucu kontrolü yalnız Native.solve ile kanıtlı; gerçek 24 V gözetim ürünü, Siemens 15 V DI eşiği, röle toleransı, terminal/3D ve ortak referans uygulaması doğrulanmadı",
+        "Kontaktör Q→A1 / A2→M kablosu kesilip geri gelirse START olmadan yeniden çalışma riski sürüyor; K1 yardımcı/mirror kontak, kaynak/kontak yapışması ve motor faz geri bildirimi izlenmiyor",
+        "Sanal KV1 yardımcı NO kontağı kısa devre/yapışık kalırsa 3M kaybını gizleyebilir; bu güvenlik rölesi veya E-STOP değildir",
         "Eski kaydedilmiş proje kopyaları otomatik göç ettirilmez; bağımsız pedagojik kabul ve normal STOP ≠ E-STOP sınırı açık"
       ],
-      "note": "SC331 8 malzeme/19 kablo, X12:1→X10:9 DI a.2 geri bildirimli 13 network DTS Ladder V1: yalnız 3L+ yeniden enerji verme riski sanal testte engellendi. CPU/bank modeli değişmedi; 3M, gerçek donanım, Windows/Edge ve diğer kabul kapıları açık. Tarihsel 77 ve sıralı SC078 beklemesi korunur."
+      "note": "SC331 10 malzeme/23 kablo; özgün 3L+→I3 ve sanal KV1 (3L+–3M) NO→I4 geri bildirimi, 13 network DTS Ladder V1: yalnız iki banka besleme hattı kesilip geri geldiğinde START'sız çalışma Native.solve'da engellendi. Genel CPU/bank modeli değişmedi; kontaktör, kısa devre/yapışma, gerçek donanım, Windows/Edge ve diğer kabul kapıları açık. Tarihsel 77 ve sıralı SC078 beklemesi korunur."
     }
   ],
   "note": "78–81 REVIEW durumunda. Teknik inceleme 82'ye geçebilir, sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",

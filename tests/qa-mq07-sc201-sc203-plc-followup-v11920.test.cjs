@@ -12,7 +12,7 @@ const rows=[
 for(const [n,wired,issue,types] of rows)test('SC'+(181+n)+' real source topology and explicit unaccepted scope',()=>{
  const lesson=get(n),p=lesson?.project;
  assert.ok(lesson);assert.equal(lesson.kind,wired?'wiring':'quiz');
- assert.equal(p.wires.length,wired?19:0);
+ assert.equal(p.wires.length,wired?23:0);
  assert.ok(p.components.some(c=>c.typeId==='plc-hw-6es7211-1ae40-0xb0'));
  for(const type of types)assert.ok(p.components.some(c=>c.typeId===type),type);
  for(const c of p.components)assert.ok(defs[c.typeId],c.typeId);
