@@ -3,6 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const Projects=require('../dist/project-store.js');
 const PanelWiring=require('../dist/panel-wiring.js');
+const Panel=require('../dist/panel.js');
 
 const legacy=(first=7,second=8)=>({
  version:7,workspaceMode:'panel',components:[],wires:[],
@@ -27,6 +28,24 @@ test('P0-04 legacy panel is editable with matching item and wire IDs',()=>{
  PanelWiring.normalize(p.panel);
  assert.equal(p.panel.items[0].id,p.panel.wires[0].from.c);
  assert.equal(p.panel.items[1].id,p.panel.wires[0].to.c);
+});
+test('P0-04 legacy numeric panel opens through actual editor panel normalization',()=>{
+  const original=legacy();
+  for(const item of original.panel.items){item.mount='plate';item.depth=20}
+  const p=reopen(original);
+  assert.equal(typeof p.panel.items[0].id,'number','file reader keeps historical numeric item IDs');
+  const editable=Panel.normalize(p.panel);
+  assert.deepEqual(editable.items.map(i=>i.id),['7','8']);
+  assert.equal(editable.wires[0].id,'9');
+  assert.deepEqual([editable.wires[0].from.c,editable.wires[0].to.c],['7','8']);
+  assert.equal(p.panel.items[0].id,7,'normalization does not rewrite the imported panel item');
+  assert.equal(original.panel.items[0].id,7,'caller-owned saved project stays unchanged');
+});
+test('P0-04 editor rejects numeric/string panel identity collision without corrupting the input',()=>{
+  const p=legacy();for(const item of p.panel.items){item.mount='plate';item.depth=20}
+  p.panel.items.push({...p.panel.items[0],id:'7',x:100});
+  assert.throws(()=>Panel.normalize(p.panel),/Pano projesindeki konum veya ölçü bilgileri geçersiz/);
+  assert.equal(p.panel.items[0].id,7,'rejected import keeps its original identity');
 });
 test('P0-04 mixed numeric and string identities reopen',()=>{
  const p=reopen(legacy(7,'8'));

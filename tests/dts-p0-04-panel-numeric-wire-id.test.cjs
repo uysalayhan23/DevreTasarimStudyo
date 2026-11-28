@@ -37,9 +37,12 @@ test('P0-04 orphan endpoint remains rejected rather than opening a phantom cable
  const p=fixture();p.panel.wires[0].to.c='missing';
  assert.throws(()=>imported(p),/Pano kablo uç referansı/);
 });
-test('P0-04 numeric panel item cannot masquerade as a string terminal owner',()=>{
- const p=fixture();p.panel.items[0].id=17;p.panel.wires[0].from.c='17';
- assert.throws(()=>imported(p),/Pano kablo uç referansı/);
+test('P0-04 legacy numeric panel item remains a valid string terminal owner',()=>{
+ const p=fixture('wire-17');p.panel.items[0].id=17;p.panel.wires[0].from.c='17';
+ const original=imported(p),ready=Panel.normalize(original);
+ assert.equal(ready.items[0].id,'17');
+ assert.equal(ready.wires[0].from.c,'17');
+ assert.equal(ready.wires[0].id,'wire-17');
 });
 test('P0-04 nonfinite wire identity is not silently normalized',()=>{
  const p=fixture();p.panel.wires[0].id=Infinity;

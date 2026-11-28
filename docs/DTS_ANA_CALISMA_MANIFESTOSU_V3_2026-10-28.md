@@ -32,7 +32,7 @@ Yüklenen `EduVolt_Inceleme_Raporu.pdf`, `EduVolt_Test_Loglari.txt`, `EduVolt_DT
 | P0-01 | PNG/PDF dış kaynak, CSS url ve SVG veri güvenliği | 20 | KISMİ; saldırı/izinli içerik pozitif-negatif regresyonu |
 | P0-02 | PLC tarama hatasında güvenli Q ve yanıltıcı canlı LAD/FBD izinin sıfırlanması | 11,14,17,23 | KISMİ; hata/normal karşıt test |
 | P0-03 | Readonly örnek, taslak NOP/BOŞ, Undo/Redo ve program-yük kilidi | 09,15 | KISMİ; kaldırma/geri alma/readonly karşıt test |
-| P0-04 | `file:///` çevrimdışı kayıt ve proje bütünlüğü | 15,20 | KISMİ; bozuk/veri kaybı/geri yükleme testleri |
+| P0-04 | `file:///` çevrimdışı kayıt ve proje bütünlüğü | 15,20 | KISMİ / HEDEFLİ NATIVE PASS (452/452); sayısal eski pano kimliği açma onarıldı; gerçek Windows/Edge `file:///` ve uçtan uca geri yükleme REVIEW |
 | P1-01 | Üç çalışma görünümü ve panel tercihlerini geri yükleme | 01–05,08 | KOD/TEST; Windows Edge REVIEW |
 | P1-02 | Araç çubuğu, Ctrl/Cmd+K arama ve dar ekran | 06–07 | KISMİ; klavye odağı, tıklama, Edge REVIEW |
 | P1-03 | Ladder network/rung paleti, sürükle-bırak, seri/paralel, kopyalama/sıralama | 09–10 | KISMİ; UI + native Boolean pozitif-negatif |
@@ -99,3 +99,12 @@ Bu sözleşmeyi uygulamak, henüz ölçüsü doğrulanmamış tüm malzemelerin 
 ## 4. Kalıcılık ve sürüm
 
 Bu doküman, kullanıcının yüklediği EduVolt delilleri ve mevcut GitHub yol haritasından oluşturulmuş **V3 manifest taslağının ilk kaydıdır**. Sadece doküman değişikliği için GitHub `main` üzerinde rapor-only commit yapılmaz. Sonraki gerçek PASS kod teslimatı sırasında kanıtla birlikte repodaki `docs/` altına eklenebilir. İlgili işin kaynağı kontrol edilmeden PASS sayacı güncellenmez.
+
+## 5. P0-04 hedefli onarım ve kalan kabul kapısı — 28.11.2026
+
+- İnceleme başlangıcında yerel ve uzak `main` HEAD: `e66e39fc051ff45f2d8cfb8154615beb29e7f5e9`. Değişiklik yalnız mevcut aktif `main` üzerinde hazırlanmıştır; Golden/PASS/HOLD kayıtları değiştirilmemiştir.
+- İlk `tests/dts-p0-04-*.test.cjs` çalışması: **448 test / 436 PASS / 12 FAIL**. Bu 12 kayıt uygulama kusuru olarak doğrulanmadı; 2 eksik eski bağlantı sahibi, 2 eksik sayısal şema uç sahibi, 2 eski 10.000 ray/kanal beklentisi (gerçek üst sınır 1.000), 2 sayısal pano malzeme kimliğinin reddedilmesi yönündeki eski beklenti, 2 eski HTML revizyonu ve 2 asenkron test zamanlaması şeklinde ayrıştırıldı. Test fixture/beklentileri gerçek proje sözleşmesine hizalandı; eksik uç/çakışma ret testleri korundu ve genişletildi.
+- **İlk 12 dışında bağımsız, kanıtlı gerçek kusur:** `project-store.js` eski sayısal pano item kimliklerini kabul ederken `panel-wiring.js` kimlikleri dizeye çeviriyordu; fakat `app.js` tarafından çağrılan `DTSPanel.normalize` aynı item'ı dönüşümden önce yalnız `string` kabul edip dosyanın pano editöründe açılmasını engelliyordu. `dist/panel.js` içinde doğrulamadan hemen önce yalnız sonlu sayısal item kimliklerinin dizeye dönüştürülmesi eklendi. Silinmiş uç ve sayısal/dize kimlik çakışması retleri korunur.
+- Hedefli pozitif/negatif native Node testleri: **452/452 P0-04 PASS; 483/483 P0-04 + komşu pano PASS**, özellikle gerçek `DTSPanel.normalize` ile eski pano açma, kablo uç bütünlüğü, geçersiz owner, kimlik çakışması, montaj sayısı sınırı ve eski kayıt türleri. `dist/index.html` çevrimdışı pano modülü revizyonu güncellendi.
+- Genel `node scripts/check.cjs`, değişmeyen `Ornekler/SC212_HCFA_SERVO_PULSE_YON.odsdevre` içindeki `hcfa-sv-x2ea040a-a` modelinin bu scriptin dar katalog kurulumunda bulunamaması nedeniyle FAIL; bu onarımın PASS kanıtı değildir. Daha geniş 338 testlik ilişkili/tarihsel küme 326 PASS / 12 FAIL (eksik test DOM simülasyonu, eski fixture/sözleşme ve diğer modül uyuşmazlıkları). Bu açık alanlar P0-04 kapsamında onarılmış sayılmaz; tam regresyon PASS ilan edilmez.
+- **Kalan sınır:** bu sonuç gerçek Windows/Edge `file:///` açılışı, kullanıcı klasör izni, diskten geri yükleme görsel kabulü veya tam repo regresyonu değildir; P0-04 genel durumu **KISMİ / Windows-Edge REVIEW** kalır. MQ-P1-010 versioned migration zincirinin tarihsel `DONE` kararı değiştirilmez.

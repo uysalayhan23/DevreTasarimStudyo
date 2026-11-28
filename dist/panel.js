@@ -18,6 +18,9 @@
     const p={...defaults(),...value};p.width=clamp(p.width,200,2400,600);p.height=clamp(p.height,200,2400,800);p.depth=clamp(p.depth,100,800,220);p.doorAngle=clamp(p.doorAngle,0,120,105);
     for(const k of ['rails','ducts','items'])p[k]=Array.isArray(p[k])?p[k]:[];
     if(p.items.length>5000||p.rails.length>1000||p.ducts.length>1000)throw Error('Pano projesinde çok fazla nesne var.');
+    // Saved legacy panel item IDs may be numeric; wiring already normalizes them
+    // to strings, so apply the same conversion before validating the item graph.
+    p.items=p.items.map(item=>item&&typeof item.id==='number'&&Number.isFinite(item.id)?{...item,id:String(item.id)}:item);
     const ids=new Set();for(const [kind,list] of [['items',p.items],['rails',p.rails],['ducts',p.ducts]])for(const item of list){
       if(!item||typeof item.id!=='string'||ids.has(item.id)||!['x','y',...(kind==='items'?['w','h','depth']:kind==='rails'?['length']:['width','length'])].every(k=>Number.isFinite(item[k])))throw Error('Pano projesindeki konum veya ölçü bilgileri geçersiz.');
       if(kind==='items'&&(!['door','plate','rail','external'].includes(item.mount)||item.w<5||item.h<5||item.depth<1||typeof item.typeId!=='string'))throw Error('Pano malzemesinin ölçüsü veya montaj yüzeyi geçersiz.');ids.add(item.id);

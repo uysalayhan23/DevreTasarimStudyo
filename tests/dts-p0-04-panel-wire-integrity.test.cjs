@@ -2,6 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const Projects=require('../dist/project-store.js');
+const Panel=require('../dist/panel.js');
 
 function base(){
  return {version:7,name:'Pano kayıt bütünlüğü',workspaceMode:'panel',components:[],wires:[],
@@ -76,7 +77,10 @@ test('P0-04 rejects numeric panel wire ID colliding with numeric item ID',()=>{
  const p=base(),w=cable();p.panel.items.push({id:12,typeId:'lamp'});w.id=12;p.panel.wires.push(w);
  assert.throws(()=>Projects.parse(JSON.stringify(p)),/Pano kablo kimliği eksik veya tekrarlı/);
 });
-test('P0-04 rejects numeric item ID as a string endpoint owner (panel renderer uses strict IDs)',()=>{
- const p=base(),w=cable();p.panel.items.push({id:12,typeId:'lamp'});w.to.c='12';p.panel.wires.push(w);
- assert.throws(()=>Projects.parse(JSON.stringify(p)),/Pano kablo uç referansı geçersiz/);
+test('P0-04 migrates an existing numeric item ID used as an endpoint owner',()=>{
+ const p=base(),w=cable();for(const item of p.panel.items){item.depth=5;item.mount='plate'}
+ p.panel.items.push({id:12,typeId:'lamp',x:90,y:100,w:30,h:30,depth:5,mount:'plate'});w.to.c='12';p.panel.wires.push(w);
+ const loaded=Projects.parse(JSON.stringify(p)),ready=Panel.normalize(loaded.panel);
+ assert.equal(ready.items[2].id,'12');
+ assert.equal(ready.wires[0].to.c,'12');
 });

@@ -113,7 +113,7 @@ test('P0-04 new-project confirmation still creates a valid project',async()=>{
 test('P0-04 native picker rechecks selection after preserving old draft',async()=>{
  const x=fixture({deferPreserve:true}),pending=x.api.open();
  x.opens[0].resolve({project:{id:'old'}});
- await Promise.resolve();await Promise.resolve();
+ await new Promise(resolve=>setImmediate(resolve));
  assert.equal(x.preserves.length,1);
  x.invalidate();x.preserves[0].resolve();await pending;
  assert.equal(x.loads.length,0);
@@ -122,12 +122,12 @@ test('P0-04 file input rechecks selection after preserving old draft',async()=>{
  const x=fixture({deferPreserve:true});
  const e={target:{files:[{text:async()=> '{"id":"old"}'}],value:'a'}};
  const pending=x.els['#fileInput'].onchange(e);
- await Promise.resolve();await Promise.resolve();
+ await new Promise(resolve=>setImmediate(resolve));
  assert.equal(x.preserves.length,1);
  x.invalidate();x.preserves[0].resolve();await pending;
  assert.equal(x.loads.length,0);
 });
 test('P8-01 HTML revision refreshes offline studio handler',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
- assert.ok(html.includes('studio.js?rev=20261030-p0-open-race1'));
+ assert.ok(html.includes('studio.js?rev=20261030-p0-04-file-size1'));
 });

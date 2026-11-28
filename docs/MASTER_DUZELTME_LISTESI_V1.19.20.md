@@ -9,6 +9,8 @@ Kaynak auditler:
 
 Bu dosya bundan sonraki kalite ve düzeltme çalışmalarının tek birleşik backlog kaynağıdır. Aynı bulgu ikinci kez yeni ID ile açılmaz; mevcut kayda kanıt eklenir.
 
+**V3 P0-04 süreklilik kaydı (28.11.2026):** V3 manifestindeki çevrimdışı kayıt/proje bütünlüğü işi yeni bir MQ kimliği açılmadan takip edilir. `main` başlangıç HEAD `e66e39fc051ff45f2d8cfb8154615beb29e7f5e9` üzerinde P0-04 hedefli 448 testteki 12 FAIL'in tamamı geçersiz fixture, eski kontrat/revizyon beklentisi veya erken asenkron doğrulama olarak ayrıştırıldı. Bunun **dışında** `project-store` tarafından kabul edilen eski sayısal pano item ID'lerinin `DTSPanel.normalize` tarafından reddedildiği gerçek açma kusuru düzeltilip pozitif/negatif testlerle doğrulandı: 452/452 P0-04 native PASS, komşu pano grubu dahil 483/483 PASS. `scripts/check.cjs` değişmeyen HCFA örneği nedeniyle FAIL olduğundan genel kalite kapısı temiz değildir. Genel V3 P0-04 **KISMİ** kalır; gerçek Windows/Edge `file:///` ve uçtan uca disk geri yükleme kabulü **REVIEW**. MQ-P1-010'un tamamlanmış versioned migration registry kaydı geriye çekilmez; bu onarım onun tarihsel kabulünün yerine geçmez.
+
 ## Öncelik anlamı
 
 - **P0:** release blocker / gerçek pano, elektriksel doğruluk veya veri güvenliği için kritik.

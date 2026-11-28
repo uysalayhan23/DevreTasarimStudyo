@@ -13,6 +13,9 @@ function base(){
 }
 function read(endpoint,side='from'){
  const p=base();p.wires[0][side]=endpoint;
+ // Legacy numeric endpoint IDs are valid only when the referenced owner exists.
+ if(typeof endpoint?.c==='number')p.components.push({id:endpoint.c,typeId:'resistor',x:40,y:40});
+ if(typeof endpoint?.j==='number')p.junctions.push({id:endpoint.j,x:40,y:40});
  return Projects.parse(JSON.stringify(p));
 }
 for(const [label,endpoint] of [
@@ -21,6 +24,13 @@ for(const [label,endpoint] of [
  ['legacy numeric component ID',{c:1,p:'1'}],
  ['legacy numeric junction ID',{j:2}]
 ])test('P0-04 accepts '+label,()=>assert.ok(read(endpoint)));
+
+test('P0-04 numeric legacy IDs cannot create phantom component or junction owners',()=>{
+ for(const end of [{c:1,p:'1'},{j:2}]){
+  const p=base();p.wires[0].from=end;
+  assert.throws(()=>Projects.parse(JSON.stringify(p)),/kablo uç referansı/);
+ }
+});
 
 for(const [label,endpoint] of [
  ['empty object',{}],

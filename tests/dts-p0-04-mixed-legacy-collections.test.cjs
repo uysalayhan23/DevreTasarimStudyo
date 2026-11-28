@@ -12,7 +12,7 @@ test('legacy devices without modern components are preserved',()=>{
   assert.equal(parse(p).components.length,1);
 });
 test('legacy connections without modern wires are preserved',()=>{
-  const p=base();delete p.wires;p.connections=[w];
+  const p=base();p.components=[c];delete p.wires;p.connections=[w];
   assert.equal(parse(p).wires.length,1);
 });
 test('modern-only components and wires stay readable',()=>{
@@ -27,7 +27,11 @@ test('identical duplicate components remain compatible',()=>{
   assert.equal(parse({...base(),components:[c],devices:[c]}).components.length,1);
 });
 test('identical duplicate wires remain compatible',()=>{
-  assert.equal(parse({...base(),wires:[w],connections:[w]}).wires.length,1);
+  assert.equal(parse({...base(),components:[c],wires:[w],connections:[w]}).wires.length,1);
+});
+test('legacy connections with no owning component remain rejected',()=>{
+  const p=base();delete p.wires;p.connections=[w];
+  assert.throws(()=>parse(p),/kablo uç referansı/);
 });
 test('non-empty devices cannot disappear behind empty components',()=>{
   assert.throws(()=>parse({...base(),devices:[c]}),/çelişkili/);
