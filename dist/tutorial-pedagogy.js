@@ -2607,31 +2607,52 @@ for(const [suffix,issue,wired,concept,limits] of mq07PlcFollowup201to203){
 
 
 /* SC331 / legacy SC202: the verified 1211C executes explicit DTS Ladder,
- * never the former named virtual program. Normal STOP is not E-STOP. */
+ * never the former named virtual program. A physical DI senses X12:1 3L+;
+ * generic PLC output-bank memory and normal STOP behavior remain unchanged.
+ * This is neither E-STOP nor certified restart prevention. */
 {
  const id='plc-hardware-programming-src-21',lesson=L.byId[id],p=lesson?.project;
  const plc=p?.components?.find(c=>c.typeId==='plc-hw-6es7211-1ae40-0xb0');
- if(!lesson||lesson.kind!=='wiring'||p.wires.length!==18||!plc||
+ if(!lesson||lesson.kind!=='wiring'||p.wires.length!==18||lesson.steps?.length!==18||!plc||
     plc.plcProgram&&plc.plcProgram!=='start-stop-latch')
   throw Error('SC202 delayed-stop PLC source changed');
  const contact=(ref,type='NO')=>({type,ref});
  const rung=(id,paths,coil,comment)=>({id,paths,coil,comment});
- const freshStart=()=>[contact('I1'),contact('I2'),contact('M3')];
+ const freshStart=()=>[contact('I1'),contact('I2'),contact('I3'),contact('M3')];
+ // The DI a.2 feedback is wired at the *load-bank terminal*, not at the PSU:
+ // cutting the existing PSU→3L+ wire must make I3 LOW while X10 CPU stays ON.
+ const feedback={from:{c:'plc',p:'X12:1'},to:{c:'plc',p:'X10:9'},
+  hint:'3L+ → DI a.2 (çıkış bankası geri bildirimi)',
+  why:'X12:1 üzerindeki +24 V kaybını X10:9 üzerinden I3 olarak algılar; 3M kaybını veya kontaktör arızasını algılamaz.',
+  color:'#e53935',role:'CONTROL',size:'1.5'};
+ p.wires.push(W('plc','X12:1','plc','X10:9',feedback.hint,feedback.why,feedback.color,feedback.role,feedback.size));
+ lesson.steps.push(feedback);
  plc.plcProgram='dts-ladder-v1';
  plc.ladderProgram={version:1,rungs:[
-  rung('R1',[[contact('I1','NC')]],{type:'SET',ref:'M3'},'START bırakılınca yeni basışa hazırla'),
+  rung('R1',[[contact('I1','NC'),contact('I3')]],{type:'SET',ref:'M3'},'Yalnız sağlam 3L+ ve bırakılmış START yeniden kurar'),
   rung('R2',[freshStart()],{type:'RESET',ref:'M2'},'Yeni START önce eski STOP isteğini temizler'),
   rung('R3',[freshStart()],{type:'SET',ref:'M1'},'Sağlıklı STOP ile motor isteğini mühürle'),
   rung('R4',[[contact('I1')]],{type:'RESET',ref:'M3'},'Basılı START yeniden tetiklenmesin'),
   rung('R5',[[contact('I2','NC')]],{type:'SET',ref:'M2'},'Normal STOP isteğini bir kez sakla'),
-  rung('R6',[[contact('M1'),contact('M2','NC')]],{type:'TOF',ref:'T1',presetMs:3000},'STOP sonrası 3 saniye gecikmeli bırak'),
-  rung('R7',[[contact('T1')]],{type:'OUT',ref:'Q1'},'Gecikme boyunca kontaktörü sür'),
-  rung('R8',[[contact('T1','NC')]],{type:'RESET',ref:'M1'},'Gecikme bitince mühürü kaldır'),
-  rung('R9',[[contact('T1','NC')]],{type:'RESET',ref:'M2'},'Sonraki STOP için isteği temizle')
+  rung('R6',[[contact('M1'),contact('M2','NC'),contact('I3')]],{type:'TOF',ref:'T1',presetMs:3000},'Normal STOP sonrası 3 saniye gecikmeli bırak'),
+  rung('R7',[[contact('I3','NC')]],{type:'RESET',ref:'T1'},'3L+ kaybında TOF hemen iptal olur'),
+  rung('R8',[[contact('I3','NC')]],{type:'RESET',ref:'M1'},'3L+ kaybında motor isteğini temizle'),
+  rung('R9',[[contact('I3','NC')]],{type:'RESET',ref:'M3'},'3L+ kaybında önceki START bırakma iznini sil'),
+  rung('R10',[[contact('I3','NC')]],{type:'RESET',ref:'M2'},'3L+ kaybında STOP isteğini temizle'),
+  rung('R11',[[contact('T1'),contact('I3')]],{type:'OUT',ref:'Q1'},'Yalnız 3L+ doğrulanınca kontaktörü sür'),
+  rung('R12',[[contact('T1','NC')]],{type:'RESET',ref:'M1'},'Gecikme bitince mühürü kaldır'),
+  rung('R13',[[contact('T1','NC')]],{type:'RESET',ref:'M2'},'Sonraki STOP için isteği temizle')
  ]};
- lesson.summary='PLC START komutuyla motoru çalıştırır; normal STOP isteğinden 3 saniye sonra kontaktör çıkışını bırakır.';
- lesson.explanation='Kaydedilmiş X10:7 START, X10:8 NC STOP ve X12:3 çıkış devresinde özgün DTS Ladder V1 kullanılır. İlk başlatmada START bırakılmış olmalı; basılı tutulmuş START enerji geri gelince motoru kendiliğinden çalıştırmaz. Normal STOP isteği TOF zamanlayıcısıyla 3 saniye sonra motoru bırakır; bu program acil durdurma veya güvenlik devresi değildir. Fiziksel PLC ve gerçek motor kabulü yapılmamıştır.';
- lesson.learningGoal='Normal STOP sonrası üç saniyelik yazılımsal gecikmeli bırakma ile anında enerjiyi kesmesi gereken emniyet durdurmasını ayırt etmek.';
+ lesson.summary='PLC START ile motoru çalıştırır; normal STOP isteğinden 3 saniye sonra durdurur. 3L+ geri bildirimli örnekte kesinti sonrası yeni START gerekir.';
+ lesson.explanation='X10:7 START, X10:8 NC STOP ve X12:3 kontaktör çıkışı DTS Ladder V1 ile çalışır. Eklenen 19. kablo X12:1 (3L+) ucundan X10:9 (I3) girişine gerilim geri bildirimi verir; CPU çalışmaya devam etse bile bu pozitif hat kesilince program motor isteğini ve TOF zamanını temizler. 3L+ geri geldiğinde START önce bırakılıp yeniden basılmalıdır. Normal STOP isteğinde motor 3 saniye sonra bırakılır; bu bir acil durdurma (E-STOP) değildir. I3 tek başına 3M dönüş kaybını, bobin kablo kopmasını veya yapışmış kontaktörü algılamaz. Eski kaydedilmiş proje kopyaları otomatik güncellenmez. Gerçek donanım güvenlik, gerilim eşikleri ve Windows/Edge kabulü yapılmamıştır.';
+ lesson.learningGoal='Normal STOP için üç saniyelik TOF ile 3L+ kaybında anlık yazılımsal bırakmayı karşılaştırmak; 3M ve kontaktör geri bildirim eksikliğini tanımak.';
+ lesson.beginnerSteps=[
+  '24 V CPU beslemesini X10:1/2 ve çıkış bankası beslemesini X12:1/2 üzerinde ayrı ayrı bul.',
+  'Kırmızı 24 V geri bildirim kablosunu X12:1 (3L+) ile X10:9 (I3) arasında izle; bu kablo çıkış bankasının pozitif hattını ölçer.',
+  'START bırakılmışken bas: motor çalışır. Normal STOP basılınca üç saniye sonra kontaktör bırakır.',
+  'Motor çalışırken 3L+ kablosunu kes: çıkış düşer. Geri bağla: START tekrar basılmadan motor çalışmamalı.',
+  'I3, 3M kopmasını ve yapışmış kontaktörü algılamaz. Normal STOP acil durdurma değildir; fiziksel veya güvenlik PASS verme.'
+ ];
  lesson.pedagogyReview={...(lesson.pedagogyReview||{}),
   titleTopologyStatus:'SOURCE_REPAIRED_NATIVE_PENDING',
   titleTopologyIssue:'SC202_DELAYED_STOP_PLC_NATIVE_PENDING',
