@@ -21,7 +21,7 @@ function curriculum(){
 }
 function catalog(){
  const ctx={window:{}};
- for(const f of ['library.js','clamp-meter.js','installation-v118.js','design-library.js',
+ for(const f of ['library.js','siemens-mirror-library.js','clamp-meter.js','installation-v118.js','design-library.js',
   'electronics-library-v119.js','electronics-ics-v11920.js','arduino-library.js',
   'dold-library.js','hcfa-library.js','tutorial-components.js'])
   vm.runInNewContext(read(f),ctx,{filename:f});

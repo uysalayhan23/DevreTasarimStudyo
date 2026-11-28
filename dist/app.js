@@ -983,6 +983,7 @@
     $('#motorTutorialText').textContent=d.kind==='motor'?'Bir fazlı asenkron motorda ana sargı U1–U2, yardımcı sargı Z1–Z2 uçlarıdır. Yalnızca bir sargının uçlarını değiştirin. Her iki sargıyı birlikte ters çevirmek yönü değiştirmez. Kaynak: EET2025KKA1008, s. 26 ve 76–81.': 'Üç fazlı motorda U1–V1–W1 giriş, U2–V2–W2 çıkış uçlarıdır. Yıldızda üç çıkış birleşir; üçgende U1–W2, V1–U2, W1–V2 köprülenir. Harici yıldız-üçgen kontaktörleri için köprüleri kaldırın. L1, L2, L3 fazlarından herhangi ikisini değiştirmek yönü ters çevirir; döngüsel kaydırmak değiştirmez. Klemens görünümünde alt sıra W2–U2–V2 şeklindedir. Kaynak: EET2025KKA1008, s. 24–25. Dahlander motorun Δ/YY bağlantısı ayrı bir sargı düzenidir; standart yıldız-üçgen bağlantısı uygulanmaz.';
     const groups=d.selectorSteps||d.rotaryIsolator||d.kind==='phase-monitor'||d.kind==='nh-holder'||d.fuseSlots||d.positions?[]:Components.contactGroups(d).filter(g=>!g.inverseOf);
     $('#contactTypeRow').hidden=!groups.length;$('#contactTypeHelp').hidden=!groups.length;
+    $('#propContactType').disabled=!!d.fixedContactMode;
     const modes=groups.map(g=>Components.contactMode(c,d,g)),mixed=new Set(modes).size>1;
     $('#propContactType').innerHTML=(mixed?'<option value="mixed" disabled>Karma — ayrı kontak ayarları</option>':'')+'<option value="NO">NO · Normalde açık</option><option value="NC">NC · Normalde kapalı</option>';
     $('#propContactType').value=mixed?'mixed':modes[0]||'NO';

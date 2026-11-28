@@ -70,5 +70,5 @@ test('400 devices and 1600 cables do not invoke quadratic wires.filter scans',()
 test('schematic view does not add physical overlay',()=>assert.equal(paint(fixture(2,6),'iec'),undefined));
 test('measurement layer still paints after terminal overlay and offline app revision is current',()=>{
   const a=app.indexOf('    renderTerminalLeads();'),b=app.indexOf('    renderMeasurementOverlay();',a);
-  assert.ok(a>0&&b>a);assert.ok(html.includes('app.js?rev=20261030-terminal-overlay-index1'));
+  assert.ok(a>0&&b>a);assert.ok(html.includes('app.js?rev=20261128-manufacturer-nc-readonly1'));
 });

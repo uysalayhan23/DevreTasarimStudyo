@@ -167,6 +167,13 @@
     };
     if(p.wires.some(w=>!validWireEnd(w.from)||!validWireEnd(w.to)))
       throw Error('Projedeki kablo uç referansı geçersiz.');
+    // A newly introduced, manufacturer-pinned NC accessory must never accept
+    // generic NO terminal numbers from a hand-edited saved project. Do not
+    // impose new catalog validation on legacy component IDs or old files.
+    const siemensNcIds=new Set(p.components.filter(c=>c.typeId==='siemens-3rh2911-1ha01-nc').map(c=>c.id));
+    if(siemensNcIds.size&&p.wires.some(w=>[w.from,w.to].some(end=>
+      siemensNcIds.has(end.c)&&!['21','22'].includes(end.p))))
+      throw Error('Siemens 3RH2911-1HA01 terminali 21 veya 22 olmalıdır.');
     // Malformed saved routes can reach routePoints(...manual.map(...)) and crash
     // file:/// project opening. Legacy absent/null route arrays remain supported.
     const validRoutePoints=points=>points==null||(Array.isArray(points)&&points.length<=1000&&points.every(pt=>

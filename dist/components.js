@@ -24,6 +24,7 @@
   }
   function contactMode(c,d,g){
     if(d.selectorSteps||d.rotaryIsolator||g.positions)return 'NO';
+    if(d.fixedContactMode)return d.fixedContactMode;
     if(d.kind==='phase-monitor'||d.kind==='nh-holder'||d.fuseSlots)return g.normal;
     if(g.inverseOf){const primary=contactGroups(d).find(x=>x.id===g.inverseOf);return contactMode(c,d,primary)==='NO'?'NC':'NO'}
     const mode=c.contactModes?.[g.id];return mode==='NO'||mode==='NC'?mode:g.normal;
@@ -54,7 +55,7 @@
   }
   function setContactMode(project,c,mode,byId,groupId='all'){
     if(!['NO','NC'].includes(mode))return false;
-    const d=byId[c.typeId];if(d.selectorSteps||d.rotaryIsolator||d.kind==='phase-monitor'||d.kind==='nh-holder'||d.fuseSlots||d.positions)return false;const groups=contactGroups(d).filter(g=>!g.inverseOf&&(groupId==='all'||g.id===groupId));
+    const d=byId[c.typeId];if(d.fixedContactMode||d.selectorSteps||d.rotaryIsolator||d.kind==='phase-monitor'||d.kind==='nh-holder'||d.fuseSlots||d.positions)return false;const groups=contactGroups(d).filter(g=>!g.inverseOf&&(groupId==='all'||g.id===groupId));
     if(!groups.length)return false;
     const changed=groups.some(g=>contactMode(c,d,g)!==mode);if(!changed)return false;
     c.contactModes={...(c.contactModes||{})};
@@ -63,7 +64,7 @@
     return changed;
   }
   function contactVariants(d,byId){
-    if(!d||!['contact-no','contact-nc'].includes(d.kind))return [];
+    if(!d||d.fixedContactMode||!['contact-no','contact-nc'].includes(d.kind))return [];
     return ['contact-no','contact-nc'].map(id=>byId[id]).filter(Boolean);
   }
   function deviceColor(c,d){
