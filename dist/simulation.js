@@ -26,6 +26,22 @@
   const pinKey=(c,p)=>JSON.stringify([c,p]);
   const endpointKey=r=>r?.j?JSON.stringify(['junction',r.j]):pinKey(r?.c,r?.p);
   const definition=(byId,c)=>byId[c.typeId];
+  // The UI must rescan while a native DTS Ladder timer is counting. Its
+  // memory can be retained while the CPU runs; it is not a generic CPU reset
+  // or a new hardware timer. Only active, unexpired blocks need scheduling.
+  function pendingLadderTimer(c,now){
+    if(c.plcProgram!=='dts-ladder-v1'||!c._plcRuntime?.powered)return false;
+    const blocks=c._dtsLadderMemory?.blocks,values=c._dtsLadderMemory?.values;
+    if(!blocks||!values)return false;
+    return (c.ladderProgram?.rungs||[]).some(r=>{
+      const {type,ref,presetMs}=r.coil||{},s=blocks[ref];
+      if(!['TON','TOF','TP'].includes(type)||s?.kind!==type||
+         !Number.isInteger(presetMs)||presetMs<1)return false;
+      const started=type==='TON'?s.start:type==='TOF'?s.offStart:s.pulseStart;
+      if(!Number.isFinite(started)||now<started||now-started>=presetMs)return false;
+      return type==='TON'?!values[ref]:!!values[ref];
+    });
+  }
   function clear(project){
     for(const c of project.components){delete c._sc12BrightnessPct;delete c._sc12DimmerVerified;}
     for(const c of project.components){V20.clear(c);ACS.clear(c);HCFA.clear(c);PLC?.clear?.(c);DigitalIC?.clear?.(c);delete c._motorHz;delete c._motorRPM;delete c._motorDrive;delete c._motorAngle;delete c._sc11SpeedPercent;delete c._sc11DriveTargetPercent;delete c._sc11ResponseNow;delete c._sc11VgsMean;delete c._mq07NtcGateV;delete c._mq07PtcGateV;delete c._mq07LdrGateV;}
@@ -1042,7 +1058,7 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
     }
 
     SignedFlow.apply(project,byId,net,{numericState,pairs:(c,d)=>conductingPairs(c,d,actuators,sensors)});
-    return {blocked:false,stable,oscillating,cyclingRefs,timed:project.components.some(c=>(definition(byId,c)?.kind==='pwm-generator'&&c._pwmSupplyValid&&c.dutyPercent>0&&c.dutyPercent<100)||(c.mq07Standalone555Astable===true&&c._mq07Ne555StandalonePowered)||(c.mq07Standalone555Pwm===true&&c._mq07Ne555PwmPowered)||(c.mq07StandaloneBjtAstable===true&&c._mq07BjtAstablePowered)||(c.mq07StandaloneBjtMonostable===true&&c._mq07BjtMonostablePowered&&c._mq07BjtMonostableRemainingMs>0)||isDrive(definition(byId,c))||definition(byId,c)?.instrument==='et4420'||definition(byId,c)?.doldSafety||c._plcTimerStart!==undefined||['timer','coil-pulse','coil-flasher','flasher','capacitor','reactor'].includes(definition(byId,c)?.kind)||definition(byId,c)?.id==='winding'||definition(byId,c)?.kind.startsWith('delay-')||DigitalIC?.timed?.(c,definition(byId,c))||(definition(byId,c)?.incrementalEncoder38mm&&c._encoderPowered&&Math.abs(Number(c.encoderRPM)||0)>0)),damaged:project.components.filter(c=>c._sensorSupply==='reversed').map(c=>c.id),shortCircuit:net.faultDomains.size>0};
+    return {blocked:false,stable,oscillating,cyclingRefs,timed:project.components.some(c=>pendingLadderTimer(c,now)||(definition(byId,c)?.kind==='pwm-generator'&&c._pwmSupplyValid&&c.dutyPercent>0&&c.dutyPercent<100)||(c.mq07Standalone555Astable===true&&c._mq07Ne555StandalonePowered)||(c.mq07Standalone555Pwm===true&&c._mq07Ne555PwmPowered)||(c.mq07StandaloneBjtAstable===true&&c._mq07BjtAstablePowered)||(c.mq07StandaloneBjtMonostable===true&&c._mq07BjtMonostablePowered&&c._mq07BjtMonostableRemainingMs>0)||isDrive(definition(byId,c))||definition(byId,c)?.instrument==='et4420'||definition(byId,c)?.doldSafety||c._plcTimerStart!==undefined||['timer','coil-pulse','coil-flasher','flasher','capacitor','reactor'].includes(definition(byId,c)?.kind)||definition(byId,c)?.id==='winding'||definition(byId,c)?.kind.startsWith('delay-')||DigitalIC?.timed?.(c,definition(byId,c))||(definition(byId,c)?.incrementalEncoder38mm&&c._encoderPowered&&Math.abs(Number(c.encoderRPM)||0)>0)),damaged:project.components.filter(c=>c._sensorSupply==='reversed').map(c=>c.id),shortCircuit:net.faultDomains.size>0};
   }
   // SC11 samples electrical ON/OFF phases through the original nodal solver.
   // Speed is an explicitly *uncalibrated normalized educational response*, never RPM.

@@ -234,3 +234,72 @@ test('SC331 shorted KV1 NO feedback can hide 3M loss, so monitor is not a safety
  p.wires.push(broken);run(p,1400,true);
  assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
 });
+test('SC331 pending 3000 ms Ladder STOP requests real-time rescans until timeout',()=>{
+ const p=fixture(),plc=part(p,'plc');
+ assert.equal(Native.solve(p,defs,{now:1000}).timed,false,'idle project needs no periodic timer');
+ part(p,'start').state=true;run(p,1100,true);
+ part(p,'start').state=false;run(p,1200,true);
+ part(p,'stop').state=true;const requested=Native.solve(p,defs,{now:1300});
+ assert.ok(part(p,'motor')._active);
+ assert.equal(plc._dtsLadderMemory.blocks.T1.offStart,1300,'TOF must start at STOP edge');
+ assert.equal(requested.timed,true,'running Ladder TOF must keep simulation scheduling');
+ part(p,'stop').state=false;
+ assert.equal(Native.solve(p,defs,{now:4299}).timed,true,'TOF still pending at 2999 ms');
+ assert.ok(part(p,'motor')._active);
+ assert.equal(Native.solve(p,defs,{now:4300}).timed,false,'finished TOF must stop rescheduling');
+ assert.equal(!!part(p,'motor')._active,false,'normal STOP still releases exactly at 3000 ms');
+});
+test('SC331 isolated TON and TP Ladder scans schedule only while the timer is pending',()=>{
+ for(const timer of ['TON','TP']){
+  const p=fixture(),plc=part(p,'plc');
+  plc.ladderProgram={version:1,rungs:[
+   {id:'T1',paths:[[{type:'NO',ref:'I1'}]],coil:{type:timer,ref:'T1',presetMs:100}},
+   {id:'Q1',paths:[[{type:'NO',ref:'T1'}]],coil:{type:'OUT',ref:'Q1'}}
+  ]};
+  assert.equal(Native.solve(p,defs,{now:1000}).timed,false,timer+' idle');
+  part(p,'start').state=true;
+  const began=Native.solve(p,defs,{now:1100});
+  assert.equal(began.timed,true,timer+' active timer must reschedule');
+  assert.equal(!!part(p,'plc')._plcRuntime.outputs['X12:3'],timer==='TP');
+  const pending=Native.solve(p,defs,{now:1199});
+  assert.equal(pending.timed,true,timer+' pending at 99 ms');
+  const expired=Native.solve(p,defs,{now:1200});
+  assert.equal(expired.timed,false,timer+' deadline reached');
+  assert.equal(!!plc._plcRuntime.outputs['X12:3'],timer==='TON');
+ }
+});
+test('SC331 K1 A1/A2 lead repair still causes unsafe unarmed restart (known REVIEW)',()=>{
+ for(const pin of ['A1','A2']){
+  const p=fixture(),plc=part(p,'plc');run(p,1000,false);
+  const missing=p.wires.find(w=>pin==='A1'?
+   w.to?.c==='coil'&&w.to?.p==='A1':
+   w.from?.c==='coil'&&w.from?.p==='A2');
+  assert.ok(missing,'missing K1 '+pin+' conductor');
+  p.wires=p.wires.filter(w=>w!==missing);
+  part(p,'start').state=true;run(p,1100,false);
+  assert.equal(plc._plcRuntime.outputs['X12:3'],true,
+   'real 1211C has no proof that its external K1 coil wire is intact');
+  part(p,'start').state=false;run(p,1200,false);
+  p.wires.push(missing);run(p,1300,true);
+  assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
+ }
+});
+test('SC331 virtual K1 NC mirror signal can be forged by a +24V feedback short (known REVIEW)',()=>{
+ const p=fixture(),plc=part(p,'plc');
+ // Diagnostic fixture only: generic changeover is NOT a qualified 3RH29 mirror.
+ p.components.push({id:'k1AuxTest',typeId:'contact-both',ref:'K1',x:1100,y:600});
+ const wire=(id,fc,fp,tc,tp)=>({id,from:{c:fc,p:fp},to:{c:tc,p:tp},
+  color:'#8b5a2b',role:'CONTROL',size:'1.5'});
+ p.wires.push(wire('k1-aux-p','ps','P','k1AuxTest','11'));
+ p.wires.push(wire('k1-aux-i5','k1AuxTest','21','plc','X10:11'));
+ run(p,1000,false);
+ assert.equal(plc._plcRuntime.inputs['X10:11'],true,'rest NC is closed');
+ part(p,'start').state=true;run(p,1100,true);
+ assert.equal(plc._plcRuntime.inputs['X10:11'],false,'coil energized opens ideal NC');
+ // Fault injection: DI is driven high directly even while the NC is open.
+ p.wires.push(wire('k1-aux-24v-fault','ps','P','plc','X10:11'));
+ const result=run(p,1200,true);
+ assert.equal(result.shortCircuit,false,'false-high DI is not a hard power short');
+ assert.equal(plc._plcRuntime.inputs['X10:11'],true,'short bypass spoofs NC feedback');
+ assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
+});
