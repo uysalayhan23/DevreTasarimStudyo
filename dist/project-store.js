@@ -290,6 +290,7 @@
   function editableCopy(project){const p=clean(project);p.projectId=uid();if(isProtected(p)){p.sourceExample=p.defaultTemplate.id;p.name=(p.name||'Örnek')+' · Çalışma kopyam';delete p.defaultTemplate}return p}
   function create({storage=root.localStorage,indexedDB=root.indexedDB,env=root}={}){
     let dbPromise=null,directory=null,readOnlyFiles=null,permissionNeeded=false,folderChoiceEpoch=0,folderPickerRequest=0,openFileRequest=0;const handles=new Map();
+    const unboundKey=id=>'dts-handle-unbound:'+id;
     const readIndex=()=>{try{const rows=JSON.parse(storage.getItem('dts-project-index')||'[]');if(!Array.isArray(rows))return [];const seen=new Set();return rows.filter(r=>{if(!r||typeof r!=='object'||Array.isArray(r)||!(typeof r.id==='string'||typeof r.id==='number')||!String(r.id).trim())return false;const id=String(r.id);if(seen.has(id))return false;seen.add(id);return true})}catch{return []}};
     const readFolderIndex=()=>{try{const row=JSON.parse(storage.getItem('dts-folder-index')||'null');return row&&row.folderName===directory?.name&&Array.isArray(row.entries)?row.entries.filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&typeof e.name==='string'&&e.project&&typeof e.project==='object'):[]}catch{return []}};
     const writeFolderIndex=entries=>{try{storage.setItem('dts-folder-index',JSON.stringify({folderName:directory?.name||'',entries:entries.map(e=>({key:e.key,name:e.name,lastModified:e.lastModified||0,cached:true,project:{projectId:e.project?.projectId??'',name:e.project?.name||e.name,workspaceMode:e.project?.workspaceMode||'control',updatedAt:e.project?.updatedAt||''}}))}))}catch{}};
@@ -326,23 +327,39 @@
     }
     function useFolderFiles(files){folderChoiceEpoch++;readOnlyFiles=[...files].filter(f=>/\.(odsdevre|dtsproj|json)$/i.test(f.name));directory=null;permissionNeeded=false;return readOnlyFiles.length}
     async function scan(request=false){
-      const entries=[],warnings=[],scanDirectory=directory;
+      const entries=[],warnings=[],scanDirectory=directory,selectionEpoch=folderChoiceEpoch;
       if(scanDirectory){
         const needsPermission=!await permission(scanDirectory,'read',request);
         // A stale scan must not change permission or cache state of a newly selected folder.
         if(directory===scanDirectory)permissionNeeded=needsPermission;
-        if(needsPermission)return {entries:directory===scanDirectory?readFolderIndex():[],warnings,permissionNeeded:true};
+        if(needsPermission)return {entries:directory===scanDirectory?readFolderIndex().map(e=>({...e,selectionEpoch})):[],warnings,permissionNeeded:true};
         for await(const [name,handle] of scanDirectory.entries())if(handle.kind==='file'&&/\.(odsdevre|dtsproj|json)$/i.test(name)){
-          try{const file=await handle.getFile();entries.push({key:name,name,project:await readProjectFile(file),handle,lastModified:file.lastModified})}catch(e){warnings.push(name+': '+e.message)}
+          try{const file=await handle.getFile();entries.push({key:name,name,project:await readProjectFile(file),handle,lastModified:file.lastModified,selectionEpoch})}catch(e){warnings.push(name+': '+e.message)}
         }
-      }else if(readOnlyFiles){for(const file of readOnlyFiles)try{entries.push({key:file.webkitRelativePath||file.name,name:file.name,project:await readProjectFile(file),handle:null,lastModified:file.lastModified})}catch(e){warnings.push(file.name+': '+e.message)}}
+      }else if(readOnlyFiles){for(const file of readOnlyFiles)try{entries.push({key:file.webkitRelativePath||file.name,name:file.name,project:await readProjectFile(file),handle:null,lastModified:file.lastModified,selectionEpoch})}catch(e){warnings.push(file.name+': '+e.message)}}
       entries.sort((a,b)=>(a.project.name||a.name).localeCompare(b.project.name||b.name,'tr',{numeric:true}));
       if(scanDirectory&&directory===scanDirectory)writeFolderIndex(entries);
       return {entries,warnings,permissionNeeded:false};
     }
-    async function remember(project,handle,lastModified){if(project.projectId==null||project.projectId==='')project.projectId=uid();if(handle){const data={handle,lastModified};handles.set(project.projectId,data);try{await db('put','handle:'+project.projectId,data)}catch{}}}
+    async function remember(project,handle,lastModified,{sourceDirectory=null}={}){
+      if(project.projectId==null||project.projectId==='')project.projectId=uid();
+      if(handle){
+        const data={handle,lastModified,...(sourceDirectory?{sourceDirectory}:{scope:'picker'})};
+        handles.set(project.projectId,data);
+        // The selected directory is already persisted. Folder file handles are
+        // only valid within that selection and must never outlive it in IDB.
+        if(!sourceDirectory){
+          let persisted=false;try{persisted=await db('put','handle:'+project.projectId,data)}catch{}
+          if(persisted||!indexedDB)try{storage.removeItem?.(unboundKey(project.projectId))}catch{}
+        }
+      }
+    }
     async function readEntry(entry,request=false){
       if(!entry)throw Error('Proje kaydı bulunamadı.');
+      // Direct scan results carry a folder selection too; their file handles
+      // must not reopen a project after the user has switched folders.
+      const ensureSelection=()=>{if(entry.selectionEpoch!==undefined&&entry.selectionEpoch!==folderChoiceEpoch)throw Error('Proje klasörü değişti; projeyi yeniden seçin.');};
+      ensureSelection();
       // Cached folder cards contain no file handle. Never resolve them against
       // a different folder chosen while a permission, file or text read awaits.
       const sourceDirectory=entry.cached?directory:null,sourceEpoch=folderChoiceEpoch;
@@ -357,9 +374,26 @@
         ensureFolder();
       }
       if(handle&&!await permission(handle,'read',request))throw Error('Proje dosyasını açmak için izin gerekli.');
-      const file=handle?await handle.getFile():null,p=file?await readProjectFile(file):validate(migrate(clean(entry.project)));
+      ensureSelection();
+      const file=handle?await handle.getFile():null;
+      ensureSelection();
+      const p=file?await readProjectFile(file):validate(migrate(clean(entry.project)));
+      ensureSelection();
       if(entry.cached)ensureFolder();
-      if(p.projectId==null||p.projectId==='')p.projectId=uid();await remember(p,handle,file?.lastModified||entry.lastModified);
+      if(p.projectId==null||p.projectId==='')p.projectId=uid();
+      if(handle&&(entry.cached||entry.selectionEpoch!==undefined)&&directory){
+        // No asynchronous IDB write may publish an obsolete folder card.
+        remember(p,handle,file?.lastModified||entry.lastModified,{sourceDirectory:directory});
+      }else if(!handle){
+        // A browser fallback import has no writable file handle. Its ID must
+        // not revive an unrelated picker/folder handle with the same ID.
+        const unbound={scope:'readonly'};
+        handles.set(p.projectId,unbound);
+        // Also guard a restart if IndexedDB rejects the tombstone write.
+        try{storage.setItem(unboundKey(p.projectId),'1')}catch{}
+        try{await db('put','handle:'+p.projectId,unbound)}catch{}
+      }else await remember(p,handle,file?.lastModified||entry.lastModified);
+      ensureSelection();
       if(entry.cached)ensureFolder();
       return p
     }
@@ -386,10 +420,37 @@
       const selectedDirectory=directory,selectedEpoch=folderChoiceEpoch;
       const ensureSelectedFolder=()=>{if(selectedDirectory!==directory||selectedEpoch!==folderChoiceEpoch)throw Error('Proje klasörü değişti; yeniden kaydedin.');};
       let existing=handles.get(project.projectId),handle,createdFolderFile=null;
+      // Old persisted handle records have no provenance. With a selected folder,
+      // use one only when it can be proven to belong to that folder. Picker
+      // handles created by this version retain their explicit independent scope.
+      const usableRecord=async record=>{
+        if(!record?.handle)return null;
+        if(record.sourceDirectory){
+          if(!selectedDirectory)return null;
+          if(record.sourceDirectory===selectedDirectory)return record;
+          try{
+            const same=await record.sourceDirectory.isSameEntry?.(selectedDirectory);
+            ensureSelectedFolder();
+            return same?{...record,sourceDirectory:selectedDirectory}:null;
+          }catch{return null}
+        }
+        if(record.scope==='picker')return record;
+        if(!selectedDirectory)return null;
+        try{
+          const inFolder=await selectedDirectory.getFileHandle(record.handle.name);
+          ensureSelectedFolder();
+          const same=record.handle===inFolder||await record.handle.isSameEntry?.(inFolder);
+          ensureSelectedFolder();
+          return same?{...record,sourceDirectory:selectedDirectory}:null;
+        }catch{return null}
+      };
       try{
         // Save As opens its picker before any IndexedDB work loses the user gesture.
         if(saveAs&&env.showSaveFilePicker)handle=await env.showSaveFilePicker({id:'dts-save-project',suggestedName:filename(copy.name),types:[{description:'Devre projesi',accept:{'application/json':['.odsdevre']}}],...(directory?{startIn:directory}:{})});
-        if(!handle&&!saveAs){if(!existing){try{existing=await db('get','handle:'+project.projectId)}catch{}}handle=existing?.handle}
+        let detached=false;try{detached=storage.getItem(unboundKey(project.projectId))==='1'}catch{}
+        const unbound=existing?.scope==='readonly'||(!existing&&detached);
+        existing=await usableRecord(existing);
+        if(!handle&&!saveAs){if(!existing&&!unbound){try{existing=await usableRecord(await db('get','handle:'+project.projectId))}catch{}}handle=existing?.handle}
         if(!handle&&selectedDirectory&&!saveAs){
           ensureSelectedFolder();
           if(!await permission(selectedDirectory,'readwrite',true))throw Error('Klasöre yazma izni verilmedi.');
@@ -441,7 +502,7 @@
         // ID-less legacy files can be saved in place only through their remembered handle.
         // A fresh picker selection alone must never authorize overwriting someone else's file.
         if(!saveAs&&target.size!==0&&targetProject?.projectId==null){
-          if(!existing){try{existing=await db('get','handle:'+project.projectId)}catch{}}
+          if(!existing){try{existing=await usableRecord(await db('get','handle:'+project.projectId))}catch{}}
           const known=existing?.handle;
           if(!known||!(handle===known||await handle.isSameEntry?.(known)))
             throw Error('Kimliği olmayan eski proje dosyasının sahipliği doğrulanamadı; üzerine yazılmadı. Farklı Kaydet kullanın.');
@@ -451,16 +512,16 @@
         if(targetProject?.projectId!=null&&String(targetProject.projectId)!==String(project.projectId))
           throw Error('Hedef dosya başka bir projeye ait; üzerine yazılmadı. Farklı bir dosya seçin.');
         if(saveAs){
-          existing=existing||await db('get','handle:'+project.projectId);
+          existing=existing||await usableRecord(await db('get','handle:'+project.projectId));
           if(existing?.handle&&(handle===existing.handle||await handle.isSameEntry?.(existing.handle)))
             throw Error(isProtected(project)?'Özgün örneğin üzerine kaydedilemez. Farklı bir dosya seçin.':'Farklı Kaydet özgün proje dosyasının üzerine yazamaz. Başka bir dosya seçin.');
         }
         if(existing&&!saveAs){const current=await handle.getFile();if(current.lastModified!==existing.lastModified)throw Error('Dosya başka bir uygulamada değişmiş. Üzerine yazılmadı; Farklı kaydet ile bir kopya kaydedin.')}
-        if(createdFolderFile)ensureSelectedFolder();
+        if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
         const writable=await handle.createWritable();try{
-          if(createdFolderFile)ensureSelectedFolder();
+          if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
           await writable.write(JSON.stringify(copy,null,2));
-          if(createdFolderFile)ensureSelectedFolder();
+          if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
           await writable.close();
         }catch(e){try{await writable.abort()}catch{}throw e}
         let saved=null,cacheWarning=false;
@@ -468,7 +529,7 @@
         // read failure must not turn that confirmed save into a false failure.
         try{saved=await handle.getFile()}catch{cacheWarning=true}
         // Without fresh metadata, do not cache a stale lastModified guard.
-        if(saved)try{await remember(copy,handle,saved.lastModified)}catch{cacheWarning=true}
+        if(saved)try{await remember(copy,handle,saved.lastModified,{sourceDirectory:createdFolderFile?.directory||existing?.sourceDirectory||null})}catch{cacheWarning=true}
         else{
           // Disk write succeeded, but the old lastModified guard is now stale.
           // Forget it so the next save requires a fresh picker, not a false conflict.

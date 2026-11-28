@@ -17,6 +17,13 @@ GitHub > Code > Download ZIP ile alınan kaynak arşivi de kullanılabilir:
 Başlatıcı önce Microsoft Edge'i, sonra Google Chrome'u arar; bulunamazsa Windows'un
 varsayılan HTML uygulamasını kullanır.
 
+MASAÜSTÜ KISAYOLU VE İKON
+ZIP'i tamamen çıkardıktan sonra KISAYOL_OLUSTUR.bat dosyasına bir kez çift tıklayın.
+Masaüstünde "Devre Tasarim Studyosu" kısayolu, DTS görselini simge olarak kullanır.
+Kısayol yine aynı BASLAT.bat üzerinden çevrimdışı uygulamayı açar.
+Uygulama klasörünü başka yere taşırsanız kısayolu bu dosyayla yeniden oluşturun.
+Kısayol otomatik kurulmaz; yalnız bu işlemi başlattığınızda oluşturulur.
+
 Alternatif başlatıcı: BASLAT.html
 Doğrudan alternatif: dist/index.html dosyasını güncel Chrome veya Edge ile açın.
 

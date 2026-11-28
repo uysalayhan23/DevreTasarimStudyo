@@ -13,7 +13,10 @@ for(const match of html.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/g)){
  assert.ok(fs.existsSync(file),'Eksik yerel bağımlılık: '+url);dependencies++;
 }
 const context={window:{}};
-vm.runInNewContext(fs.readFileSync(path.join(dist,'library.js'),'utf8'),context);
+// Protected examples also reference these runtime catalog extensions. Keep
+// their order consistent with dist/index.html before checking component IDs.
+for(const file of ['library.js','electronics-library-v119.js','hcfa-library.js'])
+ vm.runInNewContext(fs.readFileSync(path.join(dist,file),'utf8'),context,{filename:file});
 const Design=require('../dist/design-library.js'),Symbols=require('../dist/symbols.js');
 const library=Symbols.prepareLibrary(Design.extend(context.window.COMPONENT_LIBRARY));
 assert.equal(new Set(library.map(d=>d.id)).size,library.length,'Tekrarlanan malzeme kimliği');

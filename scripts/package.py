@@ -17,6 +17,7 @@ RUNTIME_PREFIXES = ('dist/', 'Ornekler/', 'Kaydedilen_Projeler/', 'third_party/'
 RUNTIME_FILES = {
     'BASLAT.bat',
     'BASLAT.html',
+    'KISAYOL_OLUSTUR.bat',
     'KULLANIM.txt',
     'README.md',
     'ACS800_KILAVUZU.md',

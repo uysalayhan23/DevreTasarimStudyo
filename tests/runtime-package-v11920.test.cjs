@@ -22,10 +22,12 @@ function manifest(){
 test('WP-019 Windows runtime package uses an explicit end-user allowlist',()=>{
   const m=manifest(),entries=m.entries;
   assert.equal(m.profile,'runtime-allowlist-v1');
-  assert.ok(entries.length>400&&entries.length<550,entries.length);
+  // Catalog assets grew beyond the old 550-file count; the explicit path
+  // allowlist below remains the authoritative package safety boundary.
+  assert.ok(entries.length>400&&entries.length<700,entries.length);
   for(const required of [
-    'BASLAT.bat','BASLAT.html','KULLANIM.txt','README.md',
-    'dist/index.html','dist/app.js','dist/library.js','dist/materials-v113.js','dist/materials-v115.js',
+    'BASLAT.bat','BASLAT.html','KISAYOL_OLUSTUR.bat','KULLANIM.txt','README.md',
+    'dist/index.html','dist/app.js','dist/library.js','dist/materials-v113.js','dist/materials-v115.js','dist/assets/dts-shortcut.ico',
     'dist/assets/products/siemens-5sl6116-7-user-front-v11920.webp','dist/assets/products/omron-my-relay-v11920.webp',
     'Ornekler/K1_S2_Muhurleme.odsdevre',
     'Kaydedilen_Projeler/01_Kumanda_Muhurleme.odsdevre',
@@ -49,7 +51,7 @@ test('WP-019 runtime package excludes developer, CI and historical audit payload
 test('WP-019 package manifest contains only documented runtime roots',()=>{
   const entries=manifest().entries;
   const exact=new Set([
-    'BASLAT.bat','BASLAT.html','KULLANIM.txt','README.md',
+    'BASLAT.bat','BASLAT.html','KISAYOL_OLUSTUR.bat','KULLANIM.txt','README.md',
     'ACS800_KILAVUZU.md','V20_KILAVUZU.md','YENILIKLER_v1.19.0.md',
     'Belgeler/ABB_ACS800_FW_RevL.pdf','Belgeler/ABB_ACS800_HW_RevF.pdf'
   ]);
