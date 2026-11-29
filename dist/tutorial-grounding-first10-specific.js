@@ -19,6 +19,27 @@ for(let i=0;i<rows.length;i++){
   l.quiz={question,options:[...options],answer:0,why:story};
   continue;
  }
+ // SC103 has a separately authored five-step BPE tracing experiment. The
+ // conceptual fallback remains mandatory for any unverified device, pin,
+ // PE role, wire or stale guided step; this is not a safety certification.
+ if(id==='installation-grounding-src-02'&&l.kind==='wiring'&&
+    l.pedagogyReview?.noSubstitute===true&&l.pedagogyReview?.reviewed===true&&
+    l.pedagogyReview?.semanticPilot==='MQ07_WIRED_FIRST10_20261014'&&
+    l.beginnerSteps?.length===5&&
+    JSON.stringify(l.project?.components?.map(c=>[c.id,c.typeId]))===
+      JSON.stringify([['g1','supply-1p'],['b1','bar-pe'],['x1','terminal-pe'],['s1','socket-power'],['e1','ground']])&&
+    l.materials?.length===5&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    JSON.stringify(l.project?.wires?.map(w=>[w.from?.c,w.from?.p,w.to?.c,w.to?.p,w.role]))===
+      JSON.stringify([['g1','PE','b1','1','PE'],['b1','4','x1','1','PE'],
+        ['x1','2','s1','PE','PE'],['b1','5','e1','PE','PE']])&&
+    l.steps?.length===4&&l.project.wires.every((w,n)=>{
+      const s=l.steps[n];return s?.from?.c===w.from.c&&s?.from?.p===w.from.p&&
+        s?.to?.c===w.to.c&&s?.to?.p===w.to.p&&s?.role===w.role;
+    })){
+  l.quiz={question,options:[...options],answer:0,why:story};
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
