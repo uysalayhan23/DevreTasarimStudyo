@@ -163,6 +163,31 @@ for(let i=0;i<rows.length;i++){
     l.quiz?.answer===0){
   continue;
  }
+ // SC109 tester has illustrated L/E markings but NO wired test voltage or
+ // measured MΩ solver. Preserve explicit source boundaries only for the exact
+ // three reference items, zero wires, and unpassed safety acceptance gates.
+ if(id==='installation-grounding-src-08'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyStatus==='REVIEW'&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+    l.pedagogyReview?.physicalAcceptance===false&&
+    l.pedagogyReview?.windowsVisualAcceptance===false&&
+    l.pedagogyReview?.independentPedagogicalAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','tutorial-insulation-tester','X1'],['pg1','terminal-2','X2'],['pg2','ground','X3']])&&
+    l.materials?.length===3&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /bağlantı kabloları, gerçek test gerilimi ve doğrulanmış MΩ ölçüm modeli yoktur/.test(l.explanation||'')&&
+    /kablolu bir laboratuvar ağı olmadığını/.test(l.beginnerSteps[1])&&
+    /MΩ sonucu uydurma/.test(l.beginnerSteps[2])&&
+    /gerçek ölçüm sonucu henüz kabul edilmemiştir/.test(l.beginnerSteps[3])&&
+    /Öğretici artık konu dışı şablon kullanmaz/.test(l.quiz?.why||'')&&
+    l.quiz?.answer===0){
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
