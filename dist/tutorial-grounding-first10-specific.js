@@ -137,6 +137,32 @@ for(let i=0;i<rows.length;i++){
     l.quiz?.answer===0){
   continue;
  }
+ // SC108 has a symbolic tester WITHOUT usable measurement terminals, not a
+ // live earth-resistance solver. A fabricated Ω reading must never inherit
+ // its original teaching text or safety acceptance.
+ if(id==='installation-grounding-src-07'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyStatus==='REVIEW'&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+    l.pedagogyReview?.physicalAcceptance===false&&
+    l.pedagogyReview?.windowsVisualAcceptance===false&&
+    l.pedagogyReview?.independentPedagogicalAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','tutorial-earth-tester','X1'],['pg1','ground','X2']])&&
+    l.materials?.length===2&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /bağlantı terminalleri ve çalışır toprak direnci ölçüm çözümü yoktur/.test(l.explanation||'')&&
+    /bu kartta gerçek bir Ω değeri ölçülmez/.test(l.explanation||'')&&
+    /kablolu bir laboratuvar ağı olmadığını/.test(l.beginnerSteps[1])&&
+    /Ω değeri üretme/.test(l.beginnerSteps[2])&&
+    /gerçek ölçüm sonucu henüz kabul edilmemiştir/.test(l.beginnerSteps[3])&&
+    /normal çalışma akımını taşımak için değil/.test(l.quiz?.why||'')&&
+    l.quiz?.answer===0){
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
