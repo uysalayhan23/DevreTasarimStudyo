@@ -102,7 +102,7 @@
       "sequence": 102,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "9f74933b29ee47daa6f10350fe78904c3c1dc22d",
+      "sourceBlobSha": "da8e27a0db2cd4a2f0d7224f40f4ab898a08dcf5",
       "pending": [
         "Gerçek Windows/Edge üzerinde beş adımlı PE anlatımı, üç gerçek malzeme, iki kablo ve uç etiketi kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel koruma uygunluk testleri; şema bir güvenlik sertifikası değildir"
@@ -114,12 +114,24 @@
       "sequence": 103,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "9f74933b29ee47daa6f10350fe78904c3c1dc22d",
+      "sourceBlobSha": "da8e27a0db2cd4a2f0d7224f40f4ab898a08dcf5",
       "pending": [
         "Windows/Edge üzerinde özgün beş adım, beş cihaz, dört PE kablosu, BPE/1,4,5 ve XPE1/1,2 etiketleri ile görsel kabul",
         "Bağımsız pedagojik, 3D ve fiziksel eş potansiyel/süreklilik kabulü; gerçek direnç ve dokunma gerilimi ölçülmedi"
       ],
       "note": "SC103 5 malzeme/4 PE hattının özgün beş adımlı BPE güzergâhı, son kavramsal katmanda yalnız doğrulanmış cihaz/uç/rol ve öğretici adım eşleşmesinde korunur. Native.solve kararlı, yanlış bağlantı negatifleri kabulü devralmaz; gerçek koruma performansı ve Windows/Edge NOT_RUN, COMPLETE değil."
+    },
+    {
+      "lessonId": "installation-grounding-src-03",
+      "sequence": 104,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-grounding-first10-specific.js",
+      "sourceBlobSha": "da8e27a0db2cd4a2f0d7224f40f4ab898a08dcf5",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde BPE, PE-K, PE-L, PE-S ve ET adlı beş ayrı kavram sembolünün, sıfır telin ve dört adımlı açıklamanın görsel kabulü",
+        "Bağımsız pedagojik, 3D ve fiziksel PE süreklilik/topraklama uygunluk kabulü; bu ders kablosuz kavram kartı ve ölçülmüş koruma sonucu yok"
+      ],
+      "note": "SC104 beş katalog PE referansı/0 kablonun özgün dört adımı ve bağlantı-ölçüm yok uyarısı son genel katmanda korunur. Sahte kablo, yanlış cihaz, referans kimliği, malzeme, fiziksel kabul veya quiz güvencesi doğrulanmış anlatımı devralmaz. Native.solve yalnız kablosuz şemanın kararlı olduğunu gösterir; Windows/Edge NOT_RUN, gerçek PE sürekliliği ve toprak direnci doğrulanmadı, COMPLETE değil."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

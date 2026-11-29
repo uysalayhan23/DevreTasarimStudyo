@@ -40,6 +40,28 @@ for(let i=0;i<rows.length;i++){
   l.quiz={question,options:[...options],answer:0,why:story};
   continue;
  }
+ // SC104 is deliberately a no-wire reference lesson, not a solved PE path.
+ // Keep its explicit continuity/measurement warnings and specific quiz only
+ // while every authored reference and the REVIEW safety gate remain intact.
+ if(id==='installation-grounding-src-03'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_PE_CONTINUITY'&&
+    l.pedagogyReview?.peContinuityAcceptance===false&&
+    l.pedagogyReview?.earthResistanceAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','bar-pe','BPE'],['pg1','terminal-pe','PE-K'],
+        ['pg2','terminal-pe','PE-L'],['pg3','terminal-pe','PE-S'],['pg4','ground','ET']])&&
+    l.materials?.length===5&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /kayıtlı terminal bağlantısı YOKTUR/.test(l.explanation||'')&&
+    /hiçbir gerçek bağlantı kurulmadığını/.test(l.beginnerSteps[1])&&
+    /gerçek PE hattı tamamlandı denemez/.test(l.quiz?.why||'')&&
+    l.quiz?.answer===0){
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
