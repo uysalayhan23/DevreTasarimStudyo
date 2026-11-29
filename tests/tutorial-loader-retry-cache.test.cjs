@@ -60,5 +60,5 @@ test('index entrypoint and teacher loader both invalidate the repaired bell less
  assert.match(html,/tutorial-bootstrap\.js\?rev=20261129-sc083-lesson1/);
  assert.match(read('tutorial-bootstrap.js'),/tutorial-lessons\.js\?v=20261025-illuminated-bell1/);
  assert.match(read('tutorial-bootstrap.js'),/tutorial-mode\.js\?v=20261129-sc083-lesson1/);
- assert.match(read('tutorial-mode.js'),/tutorial-source-first20-specific\.js\?v=20261129-sc083-source-verified1/);
+ assert.match(read('tutorial-mode.js'),/tutorial-source-first20-specific\.js\?v=20261129-sc084-sc101-source-verified1/);
 });

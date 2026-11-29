@@ -284,6 +284,22 @@ test('SC331 K1 A1/A2 lead repair still causes unsafe unarmed restart (known REVI
   assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
  }
 });
+test('SC331 K1 cable repair with START held cannot be certified as a fresh START (known REVIEW)',()=>{
+ for(const pin of ['A1','A2']){
+  const p=fixture(),plc=part(p,'plc');run(p,1000,false);
+  const missing=p.wires.find(w=>pin==='A1'?
+   w.to?.c==='coil'&&w.to?.p==='A1':
+   w.from?.c==='coil'&&w.from?.p==='A2');
+  assert.ok(missing,'K1 '+pin+' wire');
+  p.wires=p.wires.filter(w=>w!==missing);
+  part(p,'start').state=true;run(p,1100,false);
+  // This is a deliberately failing physical-safety expectation represented
+  // as a passing risk reproduction: the PLC cannot sense the disconnected coil.
+  assert.equal(plc._plcRuntime.outputs['X12:3'],true);
+  p.wires.push(missing);run(p,1200,true);
+  assert.notEqual(target.pedagogyReview?.physicalAcceptance,true);
+ }
+});
 test('SC331 virtual K1 NC mirror signal can be forged by a +24V feedback short (known REVIEW)',()=>{
  const p=fixture(),plc=part(p,'plc');
  // Diagnostic fixture only: generic changeover is NOT a qualified 3RH29 mirror.

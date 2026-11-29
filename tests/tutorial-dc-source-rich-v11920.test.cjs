@@ -38,5 +38,5 @@ test('source rich CSS and cache chain are current',()=>{
  for(const t of ['tutorial-source-mission','tutorial-source-predict','tutorial-source-measure-grid','tutorial-source-compare','tutorial-source-errors'])assert.ok(c.includes(t),t);
  assert.match(h,/tutorial\.css\?rev=20261010-measure-batch-d2/);assert.match(h,/tutorial-bootstrap\.js\?rev=20261129-sc083-lesson1/);
  assert.match(b,/tutorial-mode\.js\?v=20261129-sc083-lesson1/);
- assert.match(fs.readFileSync(path.join(root,'dist','tutorial-mode.js'),'utf8'),/tutorial-source-first20-specific\.js\?v=20261129-sc083-source-verified1/);
+ assert.match(fs.readFileSync(path.join(root,'dist','tutorial-mode.js'),'utf8'),/tutorial-source-first20-specific\.js\?v=20261129-sc084-sc101-source-verified1/);
 });
