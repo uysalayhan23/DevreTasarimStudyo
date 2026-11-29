@@ -6,6 +6,19 @@ for(let i=0;i<rows.length;i++){
  const id='installation-grounding-src-'+String(i+1).padStart(2,'0'),l=L.byId[id];
  if(!l||l.topicId!=='installation-grounding')throw Error('Grounding source lesson missing '+id);
  const [story,question,options]=rows[i];
+ // SC102 has an authored, native-pinned five-step PE-tracing experiment.
+ // Preserve it only for the exact vetted device identities and both PE wires;
+ // a substituted product, changed terminal or absent wire must remain REVIEW.
+ if(id==='installation-grounding-src-01'&&l.kind==='wiring'&&
+    l.pedagogyReview?.noSubstitute===true&&l.pedagogyReview?.reviewed===true&&
+    l.beginnerSteps?.length===5&&
+    JSON.stringify(l.project?.components?.map(c=>[c.id,c.typeId]))===
+      JSON.stringify([['g1','supply-1p'],['x1','terminal-pe'],['e1','ground']])&&
+    JSON.stringify(l.project?.wires?.map(w=>[w.from?.c,w.from?.p,w.to?.c,w.to?.p,w.role]))===
+      JSON.stringify([['g1','PE','x1','1','PE'],['x1','2','e1','PE','PE']])){
+  l.quiz={question,options:[...options],answer:0,why:story};
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];

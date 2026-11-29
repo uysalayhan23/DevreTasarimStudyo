@@ -98,6 +98,18 @@
     {"lessonId":"measurement-workshop-src-09","sequence":100,"sourcePath":"dist/tutorial-source-first20-specific.js","sourceBlobSha":"7942dd2c2c28f8423388c18edcea6ed166be44bf","status":"REVIEW","pending":["Windows/Edge ve bağımsız pedagojik/fiziksel kabul"],"note":"Özgün takometre anlatımı korundu; COMPLETE değil."},
     {"lessonId":"measurement-workshop-src-10","sequence":101,"sourcePath":"dist/tutorial-source-first20-specific.js","sourceBlobSha":"7942dd2c2c28f8423388c18edcea6ed166be44bf","status":"REVIEW","pending":["Windows/Edge sensör/prob OL ve kaydet-aç, bağımsız pedagojik ve fiziksel kabul"],"note":"Özgün PNP sensör deney anlatımı ve boş probda OL native kontrolü; COMPLETE değil."},
     {
+      "lessonId": "installation-grounding-src-01",
+      "sequence": 102,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-grounding-first10-specific.js",
+      "sourceBlobSha": "55a00df06b6d6bf1867f53f50daa33dae8045f90",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde beş adımlı PE anlatımı, üç gerçek malzeme, iki kablo ve uç etiketi kabulü",
+        "Bağımsız pedagojik, 3D ve fiziksel koruma uygunluk testleri; şema bir güvenlik sertifikası değildir"
+      ],
+      "note": "SC102 3 cihaz/2 PE hattının özgün beş adımlı izleme anlatımı final kavramsal katmanda korunur. Yanlış cihaz/terminal veya eksik kablo negatifleri REVIEW'e düşer. Hedefli native/topoloji testleri PASS; Windows/Edge NOT_RUN, gerçek koruma performansı doğrulanmadı, COMPLETE değil."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
