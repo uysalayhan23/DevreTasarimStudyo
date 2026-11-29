@@ -188,6 +188,32 @@ for(let i=0;i<rows.length;i++){
     l.quiz?.answer===0){
   continue;
  }
+ // SC110 has merely a symbolic conductor and terminal: NO air terminal,
+ // lightning down-conductor route, earth electrode or verified LPS design.
+ // Preserve PE/lightning distinction only for the exact unaccepted source.
+ if(id==='installation-grounding-src-09'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyStatus==='REVIEW'&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+    l.pedagogyReview?.physicalAcceptance===false&&
+    l.pedagogyReview?.windowsVisualAcceptance===false&&
+    l.pedagogyReview?.independentPedagogicalAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','tutorial-conductor-cable','X1'],['pg1','terminal-2','X2']])&&
+    l.materials?.length===2&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /bina PE ağından bağımsız bir oyuncak devre değildir/.test(l.explanation||'')&&
+    /Kesit ve iniş güzergâhı standarda göre tasarlanır/.test(l.explanation||'')&&
+    /kablolu bir laboratuvar ağı olmadığını/.test(l.beginnerSteps[1])&&
+    /yakalama ucu, iniş iletkeni ve topraklayıcıyı kavramsal sırayla/.test(l.beginnerSteps[2])&&
+    /gerçek ölçüm sonucu henüz kabul edilmemiştir/.test(l.beginnerSteps[3])&&
+    /Öğretici artık konu dışı şablon kullanmaz/.test(l.quiz?.why||'')&&
+    l.quiz?.answer===0){
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
