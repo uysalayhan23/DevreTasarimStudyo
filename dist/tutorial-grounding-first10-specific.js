@@ -214,6 +214,36 @@ for(let i=0;i<rows.length;i++){
     l.quiz?.answer===0){
   continue;
  }
+ // SC111 has an unconnected RCD, source, socket and PE reference; no trip
+ // current/time experiment. Its inherited generic quiz falsely names an
+ // ammeter and resistive load. Preserve the four authored cautions and replace
+ // that quiz only for the exact reviewed symbolic source and unchanged gates.
+ if(id==='installation-grounding-src-10'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyStatus==='REVIEW'&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+    l.pedagogyReview?.physicalAcceptance===false&&
+    l.pedagogyReview?.windowsVisualAcceptance===false&&
+    l.pedagogyReview?.independentPedagogicalAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','supply-1p','G1'],['pg1','rcd-2p','F1'],['pg2','socket-power','X1'],['pg3','ground','PE']])&&
+    l.materials?.length===4&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /aşırı akım korumasıyla aynı görevde değildir/.test(l.explanation||'')&&
+    /Gerçek açma süresi ve kaçak akım sonucu ölçülmedikçe/.test(l.explanation||'')&&
+    /kablolu bir laboratuvar ağı olmadığını/.test(l.beginnerSteps[1])&&
+    /akım farkı ve aşırı akım arızası kavramlarını ayır/.test(l.beginnerSteps[2])&&
+    /gerçek ölçüm sonucu henüz kabul edilmemiştir/.test(l.beginnerSteps[3])&&
+    l.quiz?.question==='Bu derste ekrandaki malzemeler neden özellikle seçildi?'&&
+    /Ampermetre, Dirençli yük/.test(l.quiz?.why||'')&&l.quiz?.answer===0){
+  l.quiz={question:'Kaçak akım koruma düzeni hangi akım farkını algılar?',
+    options:['Faz ve nötr akımları arasındaki farkı','Yalnız aşırı akım eşiğini','PE üzerinden normal yük akımını'],
+    answer:0,why:'RCD faz ve nötr akımları arasındaki farkı değerlendirir; aşırı akım korumasının veya PE sürekliliğinin yerine geçmez. Bu dersin kaynak, RCD, priz ve toprak sembolleri kablosuz referanstır; gerçek açma akımı ve süresi ölçülmedi.'};
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];

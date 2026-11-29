@@ -102,7 +102,7 @@
       "sequence": 102,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde beş adımlı PE anlatımı, üç gerçek malzeme, iki kablo ve uç etiketi kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel koruma uygunluk testleri; şema bir güvenlik sertifikası değildir"
@@ -114,7 +114,7 @@
       "sequence": 103,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Windows/Edge üzerinde özgün beş adım, beş cihaz, dört PE kablosu, BPE/1,4,5 ve XPE1/1,2 etiketleri ile görsel kabul",
         "Bağımsız pedagojik, 3D ve fiziksel eş potansiyel/süreklilik kabulü; gerçek direnç ve dokunma gerilimi ölçülmedi"
@@ -126,7 +126,7 @@
       "sequence": 104,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde BPE, PE-K, PE-L, PE-S ve ET adlı beş ayrı kavram sembolünün, sıfır telin ve dört adımlı açıklamanın görsel kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel PE süreklilik/topraklama uygunluk kabulü; bu ders kablosuz kavram kartı ve ölçülmüş koruma sonucu yok"
@@ -138,7 +138,7 @@
       "sequence": 105,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde dört sembol, sıfır bağlantı ve özgün dört adımlı PE/N ayrımının görsel kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel dağıtım panosu topraklama uygunluk kabulü; N barası çizimi, gerçek PE sürekliliği veya ölçüm yok"
@@ -150,7 +150,7 @@
       "sequence": 106,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde yalnız X1 kablo sembolü, X2 klemens ve sıfır kablonun dört adımlı görsel kabulü",
         "Bağımsız pedagojik, motor gövde PE sürekliliği ve izolasyon fiziksel kabulü; kaynakta motor, saha PE hattı veya ölçüm yok"
@@ -162,7 +162,7 @@
       "sequence": 107,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde X1 topraklı priz, X2 PE klemensi, X3 toprak sembolü ve sıfır kablonun özgün dört adımlı görsel kabulü",
         "Bağımsız pedagojik, gerçek priz PE sürekliliği, kutuplama ve fiziksel koruma uygunluğu ölçümü; yalnız görünüş ve renk kanıt değildir"
@@ -174,7 +174,7 @@
       "sequence": 108,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde X1 sanal topraklama direnç ölçer, X2 toprak sembolü, sıfır bağlantı ve dört adımlı uyarının görsel kabulü",
         "Bağımsız pedagojik ve fiziksel topraklama direnci ölçümü; ölçer için çalışır terminaller, ölçüm modeli, toprak elektrodu/zemin ve ölçülmüş Ω değeri yok"
@@ -186,7 +186,7 @@
       "sequence": 109,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde sanal megohmmetre X1, terminal X2, gövde X3 ve sıfır kablonun dört adımlı görsel kabulü",
         "Bağımsız pedagojik ve fiziksel izolasyon testi, uygun enerjisiz koşullar ve koruma; gerçek test gerilimi, uç bağlantıları ve MΩ sonucu mevcut değil"
@@ -198,12 +198,24 @@
       "sequence": 110,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "b3eefb48888c04eb8c1ac3887f2c4bba889a3ec8",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
       "pending": [
         "Gerçek Windows/Edge üzerinde X1 iletken, X2 klemens, sıfır kablo ve paratoner kavramlarının dört adımlı görsel kabulü",
         "Bağımsız pedagojik ve fiziksel yıldırımdan korunma sistemi kabulü; yakalama ucu, iniş güzergâhı, toprak elektrodu, kesit seçimi ve gerçek ölçüm kaynakta yok"
       ],
       "note": "SC110 iki sembollü kablosuz paratoner referans kartının özgün dört adımı ve yıldırım akımı yolu ile bina PE ağı ayrımı yalnız doğrulanmış cihaz/ref/malzeme, sıfır bağlantı ve REVIEW kapılarında korunur. Sahte yakalama ucu/iniş kablosu, standart dışı tasarım veya kabul yükseltmesi bu korumayı devralamaz. Windows/Edge NOT_RUN; fiziksel yıldırım koruması ve ölçüm yok, COMPLETE değil."
+    },
+    {
+      "lessonId": "installation-grounding-src-10",
+      "sequence": 111,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-grounding-first10-specific.js",
+      "sourceBlobSha": "d447540bdfc9f386e93099841801544cc877aadc",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde kaynak G1, RCD F1, priz X1, toprak PE sembolleri ve sıfır kablonun özgün dört adımlı görsel kabulü",
+        "Bağımsız pedagojik ve fiziksel RCD arıza akımı/açma süresi ölçümü, PE sürekliliği ve aşırı akım korumasıyla koordinasyon; bağlantı ve ölçüm modeli kaynakta yok"
+      ],
+      "note": "SC111 dört sembollü kablosuz RCD kavram kartının özgün dört adımı ve ölçülmeyen kaçak akım/açma süresi uyarısı son katmanda korunur. Quiz'de gerçekte bulunmayan ampermetre ve dirençli yük malzemesi yerine kaynak, RCD, priz ve PE sembolleriyle tutarlı akım farkı sorusu verilir. Sahte kablo, RCD/MCB değişimi, sahte açma sonucu veya güvenlik kabulü özgün korumayı devralamaz. Windows/Edge ve fiziksel RCD testi NOT_RUN; COMPLETE değil."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",
