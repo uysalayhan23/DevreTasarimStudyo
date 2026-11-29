@@ -21,6 +21,29 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===1){
+  // SC113 is a live six-wire, two-branch commutator lesson, not a column-feeder reference.
+  const parts=[['g1','supply-1p','G1'],['s','wall-commutator','S1'],
+   ['h1','ceiling-light','H1'],['h2','lampholder-e27','H2']];
+  const endpoints=['g1/L>s/1','g1/L>s/3','s/2>h1/X1','s/4>h2/X1',
+   'h1/X2>g1/N','h2/X2>g1/N'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j])||
+     l.steps?.length!==endpoints.length||l.steps.some((w,j)=>pair(w)!==endpoints[j])||
+     l.beginnerSteps?.length!==5||!l.explanation?.includes('S1/1 ve S1/3'))
+   throw Error('SC113 canonical two-branch commutator source changed; review required');
+  l.quiz={question:'Komütatörün iki kolu hangi işi yapar?',
+   options:['H1 ve H2’yi ayrı ayrı anahtarlar','Nötr ile PE’yi birleştirir',
+    'Kaynağın frekansını değiştirir'],answer:0,
+   why:'S1/1–2 kolu H1’i, S1/3–4 kolu H2’yi bağımsız kontrol eder; ikisinin nötr dönüşü G1/N üzerindedir. Yalnız sanal devre, gerçek tesisat kabulü değildir.'};
+  l.pedagogyReview={...l.pedagogyReview,version:'20261129-sc113-commutator-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
