@@ -102,7 +102,7 @@
       "sequence": 102,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "d4256fad996eb043b32f6e5affc785371b00dcde",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
       "pending": [
         "Gerçek Windows/Edge üzerinde beş adımlı PE anlatımı, üç gerçek malzeme, iki kablo ve uç etiketi kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel koruma uygunluk testleri; şema bir güvenlik sertifikası değildir"
@@ -114,7 +114,7 @@
       "sequence": 103,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "d4256fad996eb043b32f6e5affc785371b00dcde",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
       "pending": [
         "Windows/Edge üzerinde özgün beş adım, beş cihaz, dört PE kablosu, BPE/1,4,5 ve XPE1/1,2 etiketleri ile görsel kabul",
         "Bağımsız pedagojik, 3D ve fiziksel eş potansiyel/süreklilik kabulü; gerçek direnç ve dokunma gerilimi ölçülmedi"
@@ -126,7 +126,7 @@
       "sequence": 104,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "d4256fad996eb043b32f6e5affc785371b00dcde",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
       "pending": [
         "Gerçek Windows/Edge üzerinde BPE, PE-K, PE-L, PE-S ve ET adlı beş ayrı kavram sembolünün, sıfır telin ve dört adımlı açıklamanın görsel kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel PE süreklilik/topraklama uygunluk kabulü; bu ders kablosuz kavram kartı ve ölçülmüş koruma sonucu yok"
@@ -138,7 +138,7 @@
       "sequence": 105,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "d4256fad996eb043b32f6e5affc785371b00dcde",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
       "pending": [
         "Gerçek Windows/Edge üzerinde dört sembol, sıfır bağlantı ve özgün dört adımlı PE/N ayrımının görsel kabulü",
         "Bağımsız pedagojik, 3D ve fiziksel dağıtım panosu topraklama uygunluk kabulü; N barası çizimi, gerçek PE sürekliliği veya ölçüm yok"
@@ -150,12 +150,24 @@
       "sequence": 106,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-grounding-first10-specific.js",
-      "sourceBlobSha": "d4256fad996eb043b32f6e5affc785371b00dcde",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
       "pending": [
         "Gerçek Windows/Edge üzerinde yalnız X1 kablo sembolü, X2 klemens ve sıfır kablonun dört adımlı görsel kabulü",
         "Bağımsız pedagojik, motor gövde PE sürekliliği ve izolasyon fiziksel kabulü; kaynakta motor, saha PE hattı veya ölçüm yok"
       ],
       "note": "SC106 motor gövde PE kavramı, motorun kendisini içermeyen iki sembollü kablosuz referans kartıdır. Özgün dört adım ve izolasyon/PE ölçülmedi uyarıları yalnız doğrulanmış cihaz/malzeme/referans kimlikleri, sıfır kablo ve REVIEW kapılarıyla korunur. Sahte motor, tel, ölçüm veya güvenlik kabulü doğrulanmış anlatımı devralamaz. Windows/Edge NOT_RUN; gerçek motor koruması sertifikalandırılmadı, COMPLETE değil."
+    },
+    {
+      "lessonId": "installation-grounding-src-06",
+      "sequence": 107,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-grounding-first10-specific.js",
+      "sourceBlobSha": "ded91fe302578d6fde8391888f4684ce566a6a7d",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde X1 topraklı priz, X2 PE klemensi, X3 toprak sembolü ve sıfır kablonun özgün dört adımlı görsel kabulü",
+        "Bağımsız pedagojik, gerçek priz PE sürekliliği, kutuplama ve fiziksel koruma uygunluğu ölçümü; yalnız görünüş ve renk kanıt değildir"
+      ],
+      "note": "SC107 üç katalog referanslı, sıfır kablolu priz kartının özgün dört adımlı L/N/PE işlev ayrımı ve görselden koruma onayı çıkmayacağı uyarısı son katmanda yalnız sabit cihaz/malzeme/ref, sıfır bağlantı ve REVIEW kapılarında korunur. Sahte kablo, N/PE değişimi veya güvenlik kabulü özgün anlatımı devralamaz. Windows/Edge NOT_RUN, ölçülmüş PE sürekliliği/kutuplama yok; COMPLETE değil."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

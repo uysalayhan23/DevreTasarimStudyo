@@ -112,6 +112,31 @@ for(let i=0;i<rows.length;i++){
     l.quiz?.answer===0){
   continue;
  }
+ // SC107 is a socket/PE/earth reference card with NO actual wiring or tested
+ // installation. Keep its L/N/PE visual-identification cautions only for the
+ // exact original three symbolic references and unpassed acceptance gates.
+ if(id==='installation-grounding-src-06'&&l.kind==='quiz'&&
+    l.project?.referenceOnly===true&&l.project.wires?.length===0&&
+    l.project.junctions?.length===0&&l.steps?.length===0&&
+    l.pedagogyReview?.noSubstitute===true&&
+    l.pedagogyReview?.titleTopologyStatus==='REVIEW'&&
+    l.pedagogyReview?.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+    l.pedagogyReview?.physicalAcceptance===false&&
+    l.pedagogyReview?.windowsVisualAcceptance===false&&
+    l.pedagogyReview?.independentPedagogicalAcceptance===false&&
+    l.beginnerSteps?.length===4&&
+    JSON.stringify(l.project.components?.map(c=>[c.id,c.typeId,c.ref]))===
+      JSON.stringify([['pg0','socket-power','X1'],['pg1','terminal-pe','X2'],['pg2','ground','X3']])&&
+    l.materials?.length===3&&l.project.components.every((c,n)=>
+      l.materials[n]?.componentId===c.id&&l.materials[n]?.typeId===c.typeId)&&
+    /Sadece renk veya görünüşten süreklilik, kutuplama ve koruma başarısı doğrulanamaz/.test(l.explanation||'')&&
+    /kablolu bir laboratuvar ağı olmadığını/.test(l.beginnerSteps[1])&&
+    /ölçüm kanıtının eksik olduğunu/.test(l.beginnerSteps[2])&&
+    /gerçek ölçüm sonucu henüz kabul edilmemiştir/.test(l.beginnerSteps[3])&&
+    /normal çalışma akımını taşımak için değil/.test(l.quiz?.why||'')&&
+    l.quiz?.answer===0){
+  continue;
+ }
  l.explanation=story+' Bu anlatım bir kavram örneğidir; genel şema doğrulanmış gerçek saha bağlantısı değildir. Canlı elektrik tesisatlarında yalnız yetkin kişiler çalışmalıdır.';
  l.learningGoal=question;
  l.beginnerSteps=['Önce koruma amacını düşün: '+story,question,'Doğru yanıtın neden güvenli olduğunu kendi sözlerinle açıkla.'];
