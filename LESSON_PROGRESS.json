@@ -68,6 +68,18 @@
       "note": "24 V / 100 Ω için 0,24 A Native.solve; serbest/tekli/geçersiz prob artık OL, bağlı problar +24/−24/0 V. Sonradan yüklenen kavramsal katman doğrulanmış 4 adımlı keşif deneyini ezmez. SC083–101 ayrı inceleme bekler. Hedefli native PASS; Windows/Edge ve bağımsız COMPLETE yok."
     },
     {
+      "lessonId": "dc-circuits-src-02",
+      "sequence": 83,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-source-first20-specific.js",
+      "sourceBlobSha": "c7bfd59144122aadd47d5f3b3d5b7324a2def62e",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde SC083 iki serbest prob OL uyarısı, doğru/ters/0 V ve 24 mA ölçümünün görsel kabulü",
+        "Çalışan 5 malzeme/4 kablo topolojisinin 3D terminal, kablo teması, bağımsız pedagojik ve kaydet/aç kabulü"
+      ],
+      "note": "24 V/1 kΩ Native.solve 0,024 A; 12 V varyasyonu 0,012 A. Boş/tekli/geçersiz prob OL, doğru/ters/aynı düğüm +24/−24/0 V. Son kaynak overlay'i doğrulanmış SC083 deneyini genel kavram kartına düşürmez. Pozitif/negatif hedefli PASS; Windows/Edge NOT_RUN/REVIEW; COMPLETE yok."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
@@ -83,6 +95,6 @@
       "note": "SC331 10 malzeme/23 kablo; özgün 3L+→I3 ve sanal KV1 (3L+–3M) NO→I4 geri bildirimi, 13 network DTS Ladder V1: yalnız iki banka besleme hattı kesilip geri geldiğinde START'sız çalışma Native.solve'da engellendi. Genel CPU/bank modeli değişmedi; kontaktör, kısa devre/yapışma, gerçek donanım, Windows/Edge ve diğer kabul kapıları açık. Tarihsel 77 ve sıralı SC078 beklemesi korunur."
     }
   ],
-  "note": "78–82 REVIEW durumunda. SC082 hedefli native onarım yapıldı, gerçek Windows/Edge kabulü açık; sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",
-  "activeTechnicalLesson": 82
+  "note": "78–83 REVIEW durumunda. SC082/SC083 hedefli native onarımlar yapıldı, gerçek Windows/Edge kabulü açık; sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",
+  "activeTechnicalLesson": 83
 }

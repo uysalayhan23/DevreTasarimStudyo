@@ -47,10 +47,10 @@ test('new 2S2P project never replaces canonical earlier two-battery layers',()=>
 });
 test('full tutorial loader, contextual micro explanations and readable coach are preserved',()=>{
  const mode=read('tutorial-mode.js'),boot=read('tutorial-bootstrap.js'),html=read('index.html'),css=read('tutorial.css');
- assert.match(mode,/tutorial-dc-batch-e\.js\?v=1\.19\.20-dc-batch-e1/);
+ assert.match(mode,/tutorial-dc-batch-e\.js\?v=20261022-dc-stories2/);
  assert.match(mode,/tutorial-measurement-batch-d\.js\?v=1\.19\.20-batch-d2/);
- assert.match(boot,/tutorial-mode\.js\?v=20261012-junction-fix1/);
- assert.match(html,/tutorial-bootstrap\.js\?rev=20261012-junction-fix1/);
+ assert.match(boot,/tutorial-mode\.js\?v=20261129-sc083-lesson1/);
+ assert.match(html,/tutorial-bootstrap\.js\?rev=20261129-sc083-lesson1/);
  assert.match(html,/tutorial\.css\?rev=20261010-measure-batch-d2/);
  assert.match(mode,/DTSTutorialMicroHints\?\.sync/);
  assert.match(mode,/measurementUpgradeCard\(l,s,project\)\+noteHtml/);

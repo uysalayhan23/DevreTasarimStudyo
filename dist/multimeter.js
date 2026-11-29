@@ -181,9 +181,10 @@
   }
 
 
-  // SC024 / SC082: a detached free probe is not a valid 0 V measurement.
+  // SC024 / SC082 / SC083: a detached free probe is not a valid 0 V measurement.
   const freeProbeMeter=(project?.tutorialLesson?.id==='opamp-apps-outline-024'&&c.id==='v1')||
-    (project?.tutorialLesson?.id==='dc-circuits-src-01'&&project?.tutorialExplore?.type==='dc-usage'&&c.id==='m');
+    (project?.tutorialLesson?.id==='dc-circuits-src-01'&&project?.tutorialExplore?.type==='dc-usage'&&c.id==='m')||
+    (project?.tutorialLesson?.id==='dc-circuits-src-02'&&project?.tutorialExplore?.type==='dc-source-connections'&&c.id==='v1');
   if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
     const Leads=typeof module==='object'&&module.exports?
       require('./probe-leads.js'):root.DTSProbeLeads;

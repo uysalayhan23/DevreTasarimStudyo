@@ -4,7 +4,9 @@ const root=path.join(__dirname,'..');
 
 function runtime(){
  const ctx={console};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);
- for(const f of ['tutorial-lessons.js','tutorial-expanded-lessons.js','tutorial-pedagogy.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',f),'utf8'),ctx,{filename:f});
+ // The SC083 native project is assembled through both DC layers and the final source-specific overlay.
+ // Older fixtures omitted the source outline, which now trips an unrelated SC238 topology guard.
+ for(const f of ['tutorial-lessons.js','tutorial-expanded-lessons.js','tutorial-source-outline.js','tutorial-pedagogy.js','tutorial-dc-batch-e.js','tutorial-dc-native-batch-o.js','tutorial-source-first20-specific.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',f),'utf8'),ctx,{filename:f});
  return ctx.DTSTutorialLessons;
 }
 
@@ -20,7 +22,7 @@ test('DC kaynakları ve bağlantıları final project is exact and simulation-re
  assert.equal(l.project.tutorialExplore.expectedCurrentA,.024);assert.equal(l.project.tutorialExplore.expectedPowerW,.576);assert.equal(l.project.tutorialExplore.freeProbes,true);
  assert.equal(l.steps.length,2,'guided rebuild only teaches the +24V/load/0V power path');
  assert.equal(l.project.wires.filter(w=>w.probeLead).length,2,'physical probe leads stay present');
- assert.equal(l.pedagogyReview.version,'v1.19.20-pedagogy17-dc-source-rich');
+ assert.equal(l.pedagogyReview.version,'v1.19.20-dc-batch-e');assert.equal(l.dcSourceRich,true);
 });
 
 test('rich source coach contains prediction measurement errors applications and guided rebuild',()=>{
@@ -28,12 +30,13 @@ test('rich source coach contains prediction measurement errors applications and 
  for(const t of ['ÖNCE TAHMİN ET','24 mA','0,576 W','Gerilim ölçümünü keşfet','Sık yapılan 4 hata','Bu mantığı nerede göreceksin?','Öğrenci görevi','data-dc-source-measure="source"','data-dc-source-measure="free"'])assert.ok(m.includes(t),t);
  assert.match(m,/function isProbeLeadWire/);assert.match(m,/filter\(w=>!isProbeLeadWire\(l,w\)\)/);
  assert.match(m,/project\.wires=clone\(\(l\.project\.wires\|\|\[\]\)\.filter\(w=>isProbeLeadWire\(l,w\)\)\)/);
- assert.match(m,/tutorial-pedagogy\.js\?v=1\.19\.20-pedagogy65-lm358-output/);
+ assert.match(m,/tutorial-pedagogy\.js\?v=20261128-sc331-bothrails3/);
 });
 
 test('source rich CSS and cache chain are current',()=>{
  const c=fs.readFileSync(path.join(root,'dist','tutorial.css'),'utf8'),h=fs.readFileSync(path.join(root,'dist','index.html'),'utf8'),b=fs.readFileSync(path.join(root,'dist','tutorial-bootstrap.js'),'utf8');
  for(const t of ['tutorial-source-mission','tutorial-source-predict','tutorial-source-measure-grid','tutorial-source-compare','tutorial-source-errors'])assert.ok(c.includes(t),t);
- assert.match(h,/tutorial\.css\?rev=20261010-measure-batch-d2/);assert.match(h,/tutorial-bootstrap\.js\?rev=20261012-junction-fix1/);
- assert.match(b,/tutorial-mode\.js\?v=20261012-junction-fix1/);
+ assert.match(h,/tutorial\.css\?rev=20261010-measure-batch-d2/);assert.match(h,/tutorial-bootstrap\.js\?rev=20261129-sc083-lesson1/);
+ assert.match(b,/tutorial-mode\.js\?v=20261129-sc083-lesson1/);
+ assert.match(fs.readFileSync(path.join(root,'dist','tutorial-mode.js'),'utf8'),/tutorial-source-first20-specific\.js\?v=20261129-sc083-source-verified1/);
 });

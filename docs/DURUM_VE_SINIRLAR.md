@@ -371,3 +371,9 @@ Gerçek Windows/Edge kullanıcı incelemesinde dashboardda yalnız ilk üç tasa
 - `dc-circuits-src-01`: 24 V sanal DC kaynak / 100 Ω yük, 0,24 A ve UNI-T UT33D+ serbest problu deneydir. Önceden serbest/tekli/bozuk probda yanlış ve uyarısız **0,0 V** görünüyordu; yalnız bu dersin boş/çözümlenemeyen DCV/ACV prob teması **OL** ile ayrıldı. Geçerli aynı-düğüm 0 V, ters prob −24 V ve normal +24 V korunur.
 - Geç yüklenen SC082–101 konu katmanı yalnız native doğrulanmış SC082'de var olan dört öğretici ölçüm adımını, açıklamayı ve doğru REVIEW bağlamını ezmez; özgün konu bilgi sorusu kalır. Diğer 19 dersin eski overlay kuralı değişmedi.
 - Native hedefli negatif/pozitif ve çevrimdışı yükleme sürüm denetimleri Windows/Edge görsel kabulünün yerine geçmez. P0-04, SC331 K1 kaynak yapışması/mekanik geri bildirimi ve 3000 ms STOP kilidi değişmedi. SC082 **REVIEW**, bağımsız sertifikalı COMPLETE **0/1686**.
+
+## 2026-11-29 · SC083 çalışan DC kaynak deneyinin onarımı
+
+- SC083 `dc-circuits-src-02` Native 24 V/1 kΩ/24 mA ve serbest problu 5 malzeme/4 kablo dersidir. Önce 9 yeni senaryonun 5'i başarısızdı: dört temassız/geçersiz prob uyarısız 0 V, son kaynak katmanı çalışan devreyi yanlış biçimde doğrulanmamış kavramsal kart yapıyordu. İki kusur yalnız SC083 kimliği/topolojisine sınırlandırılarak düzeltildi; diğer 19 kaynak konusu ve genel solver korunur.
+- 12 V/12 mA varyasyonu, ters −24 V, aynı düğüm gerçek 0 V, kablo ucu temasları, kopuk besleme/dönüş ve V yuvası eksikliği pozitif/negatif native senaryolarla korunur. İki tarihsel DC suite'in eski fixture/önbellek versiyon beklentileri ayrıca düzeltilmiştir. Bütün çevrimdışı cache zinciri güncellendi.
+- **Gerçek Windows/Edge, fiziksel terminal/3D, kaydet/aç ve pedagojik bağımsız kabul NOT_RUN/REVIEW**. Bu onarım SC331 K1 fiziksel kaynak-yapışması emniyeti, Siemens mirror kontak ve 3000 ms STOP hakkında yeni güvenlik garantisi değildir. Sertifikalı COMPLETE **0/1686**.

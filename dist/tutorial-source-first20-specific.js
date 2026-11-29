@@ -15,6 +15,13 @@ for(let i=0;i<rows.length;i++){
   l.quiz={question,options:[...options],answer:0,why:story};
   continue;
  }
+ // SC083 is likewise a solved 24 V / 1 kΩ wiring and movable-probe lesson.
+ // Do not replace the verified instructions with an unverified concept card.
+ if(id==='dc-circuits-src-02'&&l.dcSourceRich===true&&l.kind==='wiring'&&
+    l.project?.tutorialExplore?.type==='dc-source-connections'&&l.project.components.length===5&&l.project.wires.length===4){
+  l.quiz={question,options:[...options],answer:0,why:story};
+  continue;
+ }
  
  l.learningGoal=checkpoint[i];
  l.explanation=practice[i]+' '+story+' Bu dersin mevcut genel örnek şeması konuya özel kablolu deney olarak doğrulanmış değildir.';
