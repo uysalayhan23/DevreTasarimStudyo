@@ -56,6 +56,18 @@
       "note": "Native ve pedagojik ilerleme vardır; zorunlu görsel kabul yokken COMPLETE ilan edilmez."
     },
     {
+      "lessonId": "dc-circuits-src-01",
+      "sequence": 82,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-source-first20-specific.js",
+      "sourceBlobSha": "7f93e7769ace420e51bccb86ff9e963f56f42042",
+      "pending": [
+        "Gerçek Windows/Edge ile serbest kırmızı/siyah prob teması, boşta OL uyarısı, doğru/ters polarite ve öğretici anlatımı görsel kabulü",
+        "SC082 için bağımsız pedagojik/3D terminal ve kablo temas görsel kabulü; test yükleyicisindeki tarihsel beklenti farklarının ayrı triage edilmesi"
+      ],
+      "note": "24 V / 100 Ω için 0,24 A Native.solve; serbest/tekli/geçersiz prob artık OL, bağlı problar +24/−24/0 V. Sonradan yüklenen kavramsal katman doğrulanmış 4 adımlı keşif deneyini ezmez. SC083–101 ayrı inceleme bekler. Hedefli native PASS; Windows/Edge ve bağımsız COMPLETE yok."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
@@ -71,6 +83,6 @@
       "note": "SC331 10 malzeme/23 kablo; özgün 3L+→I3 ve sanal KV1 (3L+–3M) NO→I4 geri bildirimi, 13 network DTS Ladder V1: yalnız iki banka besleme hattı kesilip geri geldiğinde START'sız çalışma Native.solve'da engellendi. Genel CPU/bank modeli değişmedi; kontaktör, kısa devre/yapışma, gerçek donanım, Windows/Edge ve diğer kabul kapıları açık. Tarihsel 77 ve sıralı SC078 beklemesi korunur."
     }
   ],
-  "note": "78–81 REVIEW durumunda. Teknik inceleme 82'ye geçebilir, sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",
+  "note": "78–82 REVIEW durumunda. SC082 hedefli native onarım yapıldı, gerçek Windows/Edge kabulü açık; sıralı COMPLETE ilerlemesi ancak 78'in tam kabulüyle yükselir. Öğrenci ekranındaki kullanıcı tamamlama sayacı ayrı kalır.",
   "activeTechnicalLesson": 82
 }

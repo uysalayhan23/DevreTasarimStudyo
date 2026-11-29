@@ -365,3 +365,9 @@ Gerçek Windows/Edge kullanıcı incelemesinde dashboardda yalnız ilk üç tasa
 - Mevcut ürünlerden hiçbiri fiziksel terminal anchor bakımından verified yapılmadı; terminal konumu uydurulmadı.
 - WP-001 ve WP-002 ana P0 kayıtları kapsam tamamlanana kadar açık kalır.
 - Son doğrulanan run: `37206171985` → SUCCESS.
+
+## 2026-11-29 · SC082 native serbest prob ölçümü ve anlatım doğruluğu
+
+- `dc-circuits-src-01`: 24 V sanal DC kaynak / 100 Ω yük, 0,24 A ve UNI-T UT33D+ serbest problu deneydir. Önceden serbest/tekli/bozuk probda yanlış ve uyarısız **0,0 V** görünüyordu; yalnız bu dersin boş/çözümlenemeyen DCV/ACV prob teması **OL** ile ayrıldı. Geçerli aynı-düğüm 0 V, ters prob −24 V ve normal +24 V korunur.
+- Geç yüklenen SC082–101 konu katmanı yalnız native doğrulanmış SC082'de var olan dört öğretici ölçüm adımını, açıklamayı ve doğru REVIEW bağlamını ezmez; özgün konu bilgi sorusu kalır. Diğer 19 dersin eski overlay kuralı değişmedi.
+- Native hedefli negatif/pozitif ve çevrimdışı yükleme sürüm denetimleri Windows/Edge görsel kabulünün yerine geçmez. P0-04, SC331 K1 kaynak yapışması/mekanik geri bildirimi ve 3000 ms STOP kilidi değişmedi. SC082 **REVIEW**, bağımsız sertifikalı COMPLETE **0/1686**.

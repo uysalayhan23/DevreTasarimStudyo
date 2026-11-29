@@ -8,6 +8,13 @@ for(let i=0;i<rows.length;i++){
  const topic=i<10?'dc-circuits':'measurement-workshop',id=topic+'-src-'+String(i%10+1).padStart(2,'0');
  const l=L.byId[id];if(!l||l.topicId!==topic)throw Error('Source lesson mismatch '+id);
  const [story,question,options]=rows[i];
+ // SC082 already has a native-verified 24 V / 100 Ω free-probe experiment.
+ // Keep its real measurement instructions; only retain this layer's unique quiz.
+ if(id==='dc-circuits-src-01'&&l.dcUsageRich===true&&l.kind==='explore'&&
+    l.project?.tutorialExplore?.type==='dc-usage'&&l.project.components.length===5&&l.project.wires.length===4){
+  l.quiz={question,options:[...options],answer:0,why:story};
+  continue;
+ }
  
  l.learningGoal=checkpoint[i];
  l.explanation=practice[i]+' '+story+' Bu dersin mevcut genel örnek şeması konuya özel kablolu deney olarak doğrulanmış değildir.';

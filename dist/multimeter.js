@@ -181,17 +181,19 @@
   }
 
 
-  // SC024 only: floating/detached UNI-T probe tips cannot indicate 0 V.
-  if(project?.tutorialLesson?.id==='opamp-apps-outline-024'&&
-     c.id==='v1'&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
+  // SC024 / SC082: a detached free probe is not a valid 0 V measurement.
+  const freeProbeMeter=(project?.tutorialLesson?.id==='opamp-apps-outline-024'&&c.id==='v1')||
+    (project?.tutorialLesson?.id==='dc-circuits-src-01'&&project?.tutorialExplore?.type==='dc-usage'&&c.id==='m');
+  if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
     const Leads=typeof module==='object'&&module.exports?
       require('./probe-leads.js'):root.DTSProbeLeads;
+    const prefix=c.id;
     const contacted=id=>{
       const lead=project.components.find(x=>x.id===id),target=lead?.probeTarget;
       const ep=target&&Leads?.resolve(project,context.byId,target);
       return !!(ep&&(!ep.j||project.wires.some(w=>[w.from,w.to].some(e=>e?.j===ep.j))));
     };
-    if(!contacted('v1-red')||!contacted('v1-black')){
+    if(!contacted(prefix+'-red')||!contacted(prefix+'-black')){
       c._meter={display:'OL',unit:'V',value:null,
         warning:'Ölçüm probu açık veya temas yok. Kırmızı ve siyah prob uçlarını ölçüm noktalarına dokundurun.',
         beep:false,mode,range};

@@ -2975,3 +2975,10 @@ MQ-00 scope: `uysalayhan23/DevreTasarimStudyo` `main`; **no new test files, no t
 - `loop-powered-1`–`loop-powered-4` ile `active-passive-1`–`active-passive-4` derslerinde gerçek 3–4 kablolu verici döngülerinin ayrı görevleri, 250 Ω ideal yük hesabı ve WAZ5 U1/10–11 besleme ile U1/7–8 çıkış ayrımı doğal Türkçeyle açıklandı. Sekiz dersin amaç, açıklama, gözlem, beş adım ve quiz içerikleri derslere özgü güncellendi.
 - Hedefli JavaScript öncesi/sonrası incelemesi: sekiz pedagojik kayıt değişti, 1.686 müfredat kaydının proje, kablo, rehber adım ve REVIEW/simülasyon kabul alanları korundu. Çevrimdışı index→bootstrap→mode→next-batch-i önbellek revizyonları güncellendi. Native Node.js, Windows/Edge ve malzeme 3D görsel kabulü yapılmadı.
 - Sıralı pedagojik inceleme ilerlemesi **49 ders**; mevcut 1.655 hedef ile 1.686 benzersiz ders kimliği arasındaki fark açık kayıt olarak korunur. Sonraki grup `pnp-npn-1`–`pnp-npn-4` (50–53).
+
+## 2026-11-29 — SC082 (`dc-circuits-src-01`) doğrulanmış serbest prob kaydı
+
+- Bu kayıt 82. sıradaki **DC kaynak ve kullanım** dersine ilişkindir; 17 Ekim tarihli başka kapsamın `SC079–082` ses malzemesi kayıtlarıyla birleştirilmez. Yeni bir mükerrer MQ hata kimliği açılmaz.
+- MQ-07 lider / MQ-05–06 çapraz / MQ-12 hedefli native / MQ-13 repo sürekliliği: çalışan 24 V/100 Ω, 5 malzeme/4 kablo deneyi son katmanda haksız biçimde kavramsal diye etiketleniyordu; iki serbest veya geçersiz UNI-T probu da uyarısız 0,0 V okuyordu. Yalnız doğrulanmış SC082'nin öğrenme adımları korundu ve boşta prob ölçümü OL'ye döndürüldü. Fiziksel kablolar, diğer 19 kaynak dersi, Golden ve SC331 3000 ms STOP değişmedi.
+- Önce 9 hedefli koşulun 6'sı FAIL; ardından pozitif/negatif hedefli düzeltme testleri PASS. Özgün tarihsel 22 kontroldeki 8 FAIL'in test dosyası olmadığı için birebir sınıflandırılması yapılmadı; eski cache/VM fixture beklentileri elektriksel kusur olarak sayılmaz.
+- Durum **REVIEW**: Windows/Edge kullanıcı ölçümü, fiziksel/3D terminal ve bağımsız pedagojik kabul açık. SC083–101 için farklı derslere ait doğrulanmamış genel overlay durumu ayrıca incelenir; 0/1686 COMPLETE korunur.
