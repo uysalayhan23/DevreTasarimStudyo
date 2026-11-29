@@ -4,6 +4,23 @@ const rows=[["Bir evin elektrik tesisatını düşün: beslemenin panodan aydın
 for(let i=0;i<rows.length;i++){
  const id='installation-systems-src-'+String(i+1).padStart(2,'0'),l=L.byId[id];
  if(!l||l.topicId!=='installation-systems')throw Error('Installation source lesson missing '+id);
+ if(i===0){
+  // SC112 is a validated four-wire virtual circuit, not an unwired general-installation card.
+  // Guard every source device and terminal pair before preserving its five-step teaching layer.
+  const types=['supply-1p','mcb-1p','wall-switch','ceiling-light'];
+  const endpoints=['pg0/L>pg1/1','pg1/2>pg2/13','pg2/14>pg3/X1','pg3/X2>pg0/N'];
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==4||p?.wires?.length!==4||
+     p.components.some((c,j)=>c.id!=='pg'+j||c.typeId!==types[j])||
+     p.wires.some((w,j)=>w.from?.c+'/'+w.from?.p+'>'+w.to?.c+'/'+w.to?.p!==endpoints[j])||
+     l.steps?.length!==4||l.beginnerSteps?.length!==5||
+     !l.explanation?.includes('Kayıtlı şemadan izlenecek bağlantılar:'))
+   throw Error('SC112 canonical switch lighting source changed; review required');
+  l.pedagogyReview={...l.pedagogyReview,version:'20261129-sc112-source-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';

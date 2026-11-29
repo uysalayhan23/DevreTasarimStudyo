@@ -2,17 +2,22 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 test('SC112-121: ten unique installation lessons retain source circuits',()=>{
- const L=JSON.parse(JSON.stringify(require('../dist/tutorial-source-outline.js')));
+ const L=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs').curriculum();
  const ids=Array.from({length:10},(_,i)=>'installation-systems-src-'+String(i+1).padStart(2,'0'));
- const before=new Map(ids.map(id=>[id,JSON.stringify({project:L.byId[id]?.project,steps:L.byId[id]?.steps})]));
+ const before=new Map(ids.map(id=>[id,JSON.stringify({project:L.byId[id]?.project,steps:L.byId[id]?.steps,beginnerSteps:L.byId[id]?.beginnerSteps,quiz:L.byId[id]?.quiz,explanation:L.byId[id]?.explanation})]));
  vm.runInNewContext(read('tutorial-installation-first10-specific.js'),{window:{DTSTutorialLessons:L}});
  const questions=new Set();
  for(const id of ids){
   const l=L.byId[id];assert.ok(l,id);
-  assert.equal(JSON.stringify({project:l.project,steps:l.steps}),before.get(id),'canonical changes '+id);
-  assert.equal(l.beginnerSteps.length,3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
+  const prior=JSON.parse(before.get(id));
+  assert.equal(JSON.stringify({project:l.project,steps:l.steps}),JSON.stringify({project:prior.project,steps:prior.steps}),'canonical changes '+id);
+  assert.equal(l.beginnerSteps.length,id===ids[0]?5:3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
   assert.ok(!questions.has(l.quiz.question));questions.add(l.quiz.question);
-  assert.match(l.explanation,/gerçek sahada doğrulanmış bir kablolu uygulama değildir/);
+  if(id===ids[0]){
+   assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
+   assert.equal(JSON.stringify(l.quiz),JSON.stringify(prior.quiz));
+   assert.equal(l.explanation,prior.explanation);
+  }else assert.match(l.explanation,/gerçek sahada doğrulanmış bir kablolu uygulama değildir/);
   assert.equal(l.pedagogyReview.visualAcceptance,false);
   assert.equal(l.pedagogyReview.simulationAcceptance,false);
  }

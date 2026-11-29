@@ -218,6 +218,18 @@
       "note": "SC111 dört sembollü kablosuz RCD kavram kartının özgün dört adımı ve ölçülmeyen kaçak akım/açma süresi uyarısı son katmanda korunur. Quiz'de gerçekte bulunmayan ampermetre ve dirençli yük malzemesi yerine kaynak, RCD, priz ve PE sembolleriyle tutarlı akım farkı sorusu verilir. Sahte kablo, RCD/MCB değişimi, sahte açma sonucu veya güvenlik kabulü özgün korumayı devralamaz. Windows/Edge ve fiziksel RCD testi NOT_RUN; COMPLETE değil."
     },
     {
+      "lessonId": "installation-systems-src-01",
+      "sequence": 112,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-installation-first10-specific.js",
+      "sourceBlobSha": "ed6d24e8d66f29d2f18664ef943a138f95974691",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde G1/Q1/S1/H1 sanal şemasının dört bağlantısı, beş özgün öğretim adımı, aç/kapa/koruma deneyleri ve kayıt-yeniden açma görsel kabulü",
+        "Bağımsız pedagojik kabul ve gerçek tesisatın koruma seçimi, PE sürekliliği, tesisat testleri ve yetkin kişi doğrulaması; native sanal devre fiziksel tesisat güvenliği kanıtı değildir"
+      ],
+      "note": "SC112'nin kanonik kaynakta doğrulanmış dört cihazlı ve dört kablolu sanal anahtarlı aydınlatma devresi, beş özgün öğrenme adımı, quiz ve L/N/PE ayrımı son genel öğretici katmanda korunur. Yanlış cihaz veya kablo ucu korunmuş gibi kabul edilmez. Native sanal anahtar/MCB testi fiziksel güvenlik garantisi değildir; Windows/Edge NOT_RUN, COMPLETE değil. SC331 K1 A1/A2 yeniden bağlantı riski açık."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
