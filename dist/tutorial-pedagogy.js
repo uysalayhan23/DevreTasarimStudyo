@@ -7389,9 +7389,10 @@ for(const id of ['electronic-switching-src-13','electronic-switching-src-14']){
   W('rg','2','q1','G','Bölücü → Q1/G','Kontrol akımı gate yüküne doğrudan değil bölücüyle aktarılır.','#43a047','SIGNAL'),
   W('rp','2','g1','M','RP/2 → 0 V','Gate düğümü için dirençli dönüş yolu.','#111827','0V'),
   W('g1','P','h1','X1','+24 V → H1/X1','Yük enerjisi op-amp OUT üzerinden çekilmez.','#8b5a2b','+24V'),
-  W('h1','X2','q1','D','H1/X2 → Q1/D','Ayrı güç kolunun drain bağlantısı.','#8b5a2b','+24V'),
+  W('h1','X2','q1','D','H1/X2 → Q1/D','Anahtarlanan yükün MOSFET drain dönüşü; sabit +24 V kaynağı değildir.','#8b5cf6','LOAD'),
   W('q1','S','g1','M','Q1/S → 0 V','Yük akımının sıfır volt dönüşü.','#111827','0V')
  );
+ p.colorRoles['#8b5cf6']='LOAD';
  l.steps=p.wires.map(w=>({from:clone(w.from),to:clone(w.to),hint:w.tutorialHint,why:w.tutorialWhy,color:w.color,role:w.role,size:w.size}));
  l.materials=materialRows(p);
  l.summary='NTC sıcaklık artışında çalışan sanal yük: B1 sıcaklığa duyarlı direnç, LM358P karşılaştırıcı, RG/RP kapı bölücüsü, IRF540N anahtar ve ayrı H1 yükü.';

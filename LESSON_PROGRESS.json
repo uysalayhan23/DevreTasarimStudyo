@@ -604,6 +604,19 @@
       "note": "SC142 gerçek authored Opto-triyak ile flaşör: ayrı sanal 5 V DC G1/T1 2 Hz %50, RIN330, MOC3021 pin1=A/2=K/4=T1/6=T2, izole AC1 12 V RMS 50 Hz, H1 120 Ω, BTA16 MT1/MT2/G 30 mA sanal tutma, RDR330, RG180, RREF10k: 10 cihaz/14 birebir terminal teli. İlk test-first 11 testte 5 PASS/6 FAIL; eski same-ID outline 5/10 kablolu olduğu için tek yanlış test varsayımı düzeltilip gerçek RED'ler ayrıştırıldı. Native 21 farklı aynı-domain şöntün 19'unda sahte verified/RMS; son i20 guard olmayınca 20/20 sahte source/acceptance mutasyonu geçiyordu; 5 V G1/P hatalı +24V kırmızıydı; kablo editörü 6/14 rol/renk, ortak MT2 LOAD/SIGNAL uyarısı, DC–AC sinyal kısa devresi ve junction split planlaması hatalıydı. En dar onarım: yalnız SC142 5V DC+ kahverengi ve SIGNAL mor legend; Native SC19 on farklı wire-only neti korur, 45/45 şönt fail-closed ve meşru junction geçerli. Editör yalnız SC142 besleme domainini, rol/renk, 14/14 plan/sync, DC–AC ve same-domain kısa devreyi korur; kanonik ortak MT2 yük/gate spuru ile junction-split eşdeğeri yanlış conflict almaz. Dört özgün adım korundu, 16 sanal deney ve tam 14/14 pratik, optik LED/AC iki yarım dalga/sıfır geçiş quiz geldi; final i20 kaynak 10/14 ref/parametre/pin/rol/renk/materyal/neden/step/quiz ve sahte üretici/fiziksel/Windows/native/bağımsız kabulü fail-closed reddeder. Son ek junction testinde 13 test 12 PASS/1 RED, dar onarım sonrası 13/13 PASS. Eski aynı-ID 5/10 outline ve outline-060 donor, SC129–141 ve SC331 korunur; yalnız sanal teknik PASS, fiziksel/Windows/bağımsız COMPLETE yoktur."
     },
     {
+      "lessonId": "sensor-analog-apps-src-01",
+      "sequence": 143,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "11959d66cd4715dcd4fbfe644d389677c8017be9",
+      "pending": [
+        "SC143 NTC 10k/Beta3950, LM358P 12 V comparator, IRF540N gate ve 240 ohm H1 sanal OFF-ON-OFF modeli; gercek sensor toleransi, opamp rail swing ve MOSFET termal/ureticisi NOT_RUN/REVIEW",
+        "Windows/Edge 3D terminal/prob, Farkli Kaydet gercek uygulama deneyimi ve bagimsiz pedagojik kabul NOT_RUN/REVIEW; 19/19 pratik, Node Native ve testler fiziksel guvenlik PASS degildir",
+        "NTC/reference acik uc ve gate pull-down kopuklarinda sanal floating high fiziksel kestirim sayilmaz; SC331 K1 A1/A2 START'siz motor rearm OPEN/BLOCKED/REVIEW, normal 3000 ms STOP/Siemens NC21/22 korunur"
+      ],
+      "note": "SC143 gercek authored 13 cihaz/19 terminal kablosu: G1 24V, B1 NTC 10k/Beta3950, LM358P U1, R1/R2/R3 ve RG/RP 10k, IRF540N Q1, H1 240ohm, V1 ve iki serbest prob. TEST-FIRST 9 testte 3 PASS/6 RED; kablo editoru 4 besleme hattini kirmiziya sessiz ceviriyordu ve 21 shunt kontrolunun 7'sini kabul ediyordu; H1/X2>Q1/D sabit +24V etiketi yanlisti; prob temassiz 0V, pedagojik 4/19, eski 9 parca/quiz ve 23+ sahte kabul gecisleri. En dar duzeltme: SC143 editor kahverengi +24V, LOAD mor drain, 7 ayrik tel-net kisa devre korumasi, SC143 free-probe OL guard, i21 exact source/acceptance final guard, 8 ozgun adim + 15 deney, 19/19 pratik, NTC/LM358/MOSFET quiz. Gercek NTC kaynak 15->35->15C H1 OFF->ON~0.1A->OFF; floating node fiziksel guvenlik garantisi degil. Same-ID outline, donor-031/085, SC129–142/SC331 riski korunur."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

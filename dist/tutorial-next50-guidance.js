@@ -1872,6 +1872,136 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC142_VIRTUAL_MOC3021_AC_OPTO_TRIAC_HALF_CYCLE_NOT_PHYSICAL_ISOLATION_IGT_MAINS_WINDOWS_ACCEPTANCE'};
  }
+ // SC143: only the authored thirteen-part, nineteen-wire NTC comparator
+ // receives source-exact guidance. Same-ID conceptual and donor lessons remain
+ // separate; malformed authored copies must fail closed, not skip validation.
+ if(i===21&&(l.project?.components?.length>=10||
+   l.project?.projectId==='tutorial-session-source-sensor-analog-apps-src-01'||
+   review.titleTopologyStatus==='NTC_THERMAL_LOADED_SWITCH_SOURCE_ALIGNED')){
+  const p=l.project,parts=[
+   ['g1','arduino-bench-supply','G1'],['s1','sensor-ntc','B1'],
+   ['r1','resistor','R1'],['u1','lm358p-dip8','U1'],
+   ['r2','resistor','R2'],['r3','resistor','R3'],
+   ['v1','unit-ut33d-plus','V1'],['v1-red','test-probe-red','PRV1'],
+   ['v1-black','test-probe-black','PBV1'],['rg','resistor','RG'],
+   ['rp','resistor','RP'],['q1','irf540n-mosfet','Q1'],
+   ['h1','standard-light','H1']],
+   endpoints=['g1/P>s1/1','s1/2>r1/1','r1/2>g1/M','s1/2>u1/3',
+    'g1/P>r2/1','r2/2>r3/1','r3/2>g1/M','r2/2>u1/2',
+    'g1/P>u1/8','g1/M>u1/4','v1/V>v1-red/PLUG',
+    'v1/COM>v1-black/PLUG','u1/1>rg/1','rg/2>rp/1',
+    'rg/2>q1/G','rp/2>g1/M','g1/P>h1/X1',
+    'h1/X2>q1/D','q1/S>g1/M'],
+   roles=['+24V','SIGNAL','0V','SIGNAL','+24V','SIGNAL','0V',
+    'SIGNAL','+24V','0V','MEASURE','MEASURE','SIGNAL','SIGNAL',
+    'SIGNAL','0V','+24V','LOAD','0V'],
+   colors=['#8b5a2b','#43a047','#111827','#43a047','#8b5a2b',
+    '#43a047','#111827','#43a047','#8b5a2b','#111827',
+    '#e53935','#111827','#43a047','#43a047','#43a047',
+    '#111827','#8b5a2b','#8b5cf6','#111827'],
+   originals=[
+    'B1 NTC ve R1 10 kΩ algılama bölücüsünü incele.',
+    'R2/R3 10 kΩ ile U1 pin 2 referansında 12 V oluştuğunu doğrula.',
+    'B1/2 → U1 pin 3 ve U1 pin 8/4 besleme bağlantılarını ayırt et.',
+    'U1 pin 1 → RG/RP gate bölücüsü → IRF540N Q1/G yolunu takip et.',
+    'G1/P → H1 → Q1/D-S → 0 V güç yolunu op-amp çıkışından ayrı göster.',
+    'B1 sıcaklığını sanal 15 °C ayarla ve H1 OFF durumunu gözlemle.',
+    'Sıcaklığı 35 °C yap; H1 ON ve yaklaşık 100 mA sayısal akımını gözlemle.',
+    '15 °C ye geri dönerek H1 OFF durumunu karşılaştır; gerçek donanım kabulü çıkarma.'],
+   oldQuiz={question:'“NTC ile sıcaklıkta çalışan devre” konusunda hangi temel teknik ilke doğrudur?',
+    options:['Sensörün giriş/çıkış ve besleme uçları modelinin terminal tanımıyla doğrulanır.',
+     'PNP ve NPN her zaman aynı bağlanır.','Sensör uçları gövde renginden belirlenir.'],
+    why:'İlgili temel ilke: Sensörün giriş/çıkış ve besleme uçları modelinin terminal tanımıyla doğrulanır. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+   safety='Yalnız 24 V düşük gerilimli sanal NTC devresi; gerçek ürün, ısıl, şebeke ve üretici donanım kabulü yapılmadı.',
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   goodWire=(w,j)=>pair(w)===endpoints[j]&&w.role===roles[j]&&
+    w.color===colors[j]&&typeof w.tutorialWhy==='string'&&w.tutorialWhy.length>10,
+   unaccepted=x=>x===undefined||x===false,
+   thermal=review.ntcThermalSwitch,
+   valid=!!(l.title==='NTC ile sıcaklıkta çalışan devre'&&l.kind==='wiring'&&
+    l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+    p.referenceOnly!==true&&p.components?.length===13&&p.wires?.length===19&&
+    p.junctions?.length===0&&l.steps?.length===19&&l.materials?.length===13&&
+    l.beginnerSteps?.length===8&&p.colorRoles?.['#8b5cf6']==='LOAD'&&
+    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+    p.components[0].dcVoltage===24&&
+    [2,4,5,9,10].every(j=>p.components[j].resistance===10000)&&
+    p.components[6].meterPosition===4&&p.components[11].mq07NtcThermalSwitch===true&&
+    p.components[12].resistance===240&&
+    p.wires.every(goodWire)&&
+    l.steps.every((s,j)=>pair(s)===endpoints[j]&&s.role===roles[j]&&
+     s.color===colors[j]&&s.hint===p.wires[j].tutorialHint&&s.why===p.wires[j].tutorialWhy)&&
+    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+     m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>12)&&
+    l.beginnerSteps.every((s,j)=>s===originals[j])&&
+    l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&
+    l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+    l.quiz.why===oldQuiz.why&&l.safety===safety&&
+    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+    review.componentIds?.length===9&&
+    review.componentIds.every((v,j)=>v===[
+     'arduino-bench-supply','sensor-ntc','resistor','lm358p-opamp-a',
+     'resistor','resistor','unit-ut33d-plus','test-probe-red','test-probe-black'][j])&&
+    review.titleTopologyIssue===null&&
+    review.titleTopologyStatus==='NTC_THERMAL_LOADED_SWITCH_SOURCE_ALIGNED'&&
+    thermal?.supplyV===24&&thermal.referenceV===12&&
+    thermal.ntcR25Ohm===10000&&thermal.ntcBetaK===3950&&
+    thermal.gateDividerOhm?.[0]===10000&&thermal.gateDividerOhm?.[1]===10000&&
+    thermal.loadOhm===240&&thermal.manufacturerCalibrated===false&&
+    review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+    review.independentPedagogicalAcceptance===false&&
+    review.manufacturerCalibrationVerified===false&&
+    unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+    unaccepted(review.nativeDynamicAcceptance)&&
+    unaccepted(review.manufacturerGeometryAccepted)&&
+    unaccepted(review.physicalSafetyAccepted)&&
+    l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.fullyRich===false&&
+    l.practiceGuide?.physicalTestAccepted===false&&
+    l.practiceGuide?.pedagogicalAcceptance===false&&
+    l.practiceGuide?.steps?.length===8);
+  if(!valid)throw Error('SC143 canonical NTC LM358P IRF540N thirteen-part nineteen-wire source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'NTC B1 10 kΩ/25 °C ve sanal Beta 3950 ile 15 °C yaklaşık 15,84 kΩ, 35 °C yaklaşık 6,51 kΩ olur.',
+   'G1 24 V → B1/1 üst kol, B1/2 → R1 10 kΩ alt kol ile LM358P U1/3 IN+ gerilimini izle.',
+   '15 °C IN+ yaklaşık 9,29 V, 25 °C yaklaşık 12 V, 35 °C IN+ yaklaşık 14,54 V değişimini karşılaştır.',
+   'R2/R3 10 kΩ referans bölücüsü U1 pin 2 IN− ucunda yaklaşık 12 V tutar; koparsa kesin OUT varsayma.',
+   'LM358P U1 pin 8=V+ ve pin 4=0 V; pin 1=OUT soğukta LOW, sıcakta HIGH sanal karşılaştırıcıdır.',
+   'U1/1 → RG 10 kΩ → Q1/G; RP 10 kΩ gate düğümünden 0 V dönüşüne bağlanır.',
+   'Sıcak sanal OUT yaklaşık 22 V iken IRF540N Q1/G yaklaşık 11 V olur; bu gerçek üretici swing garantisi değildir.',
+   'G1/P → H1 240 Ω → Q1/D-S → G1/M güç yolunu LM358 çıkışından ayrı göster; ON yaklaşık 100 mA.',
+   'Sıcaklığı 15→25→35→15 °C değiştir; H1 OFF→OFF→ON→OFF ve eşik çevresinde fiziksel histerezis yok.',
+   'UNI-T V1 UT33D+ DCV ve kırmızı/siyah sanal problarla U1 OUT ve gerçek 0 V ölç; temassız uç OL olmalıdır.',
+   'Tüm 19 terminal kablosunu tek tek ayır; iki ölçüm probu PLUG kopması devre yükünü tek başına kapatmaz.',
+   'NTC alt dönüşü veya 12 V karşılaştırıcı referansı koparsa yüzer giriş sonucu kesin fiziksel LOW/ON ilan etme.',
+   'S1/R1/R2/R3/RG/RP şöntleri, MOSFET gate ve D-S bypass bağlantıları kanonik öğretim devresi değildir.',
+   'Native STOP/clear, aynı now ve Farklı Kaydet/parse ile başlangıç durumunu yeniden aç; özgün şablonu değiştirme.',
+   'Gerçek NTC Beta toleransı, LM358P çıkış kapasitesi, IRF540N termal güvenlik, Windows/Edge ve bağımsız kabul NOT_RUN/REVIEW.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((s,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(s).replace('>',' → ')+
+    ' ('+s.role+'). '+s.why),
+    '15/25/35/15 °C NTC ve 12 V LM358 referansını karşılaştır; H1 OFF/OFF/ON/OFF gözle.',
+    'RG/RP gate bölücüsünü ve 240 Ω yük güç yolunu ayrı kur; 0,1 A yalnız sanal hesap.',
+    'Serbest UNI-T probları ayrıldığında OL; iki uç gerçekten G1/M üzerindeyken 0 V ölç.',
+    'Algılama/referans ve gate pull-down açığı veya bypass için sanal sonucu fiziksel garanti sayma.',
+    'STOP/clear, same-now ve Farklı Kaydet/parse; gerçek üretici/Windows/Edge kabulü NOT_RUN.'],
+   observations:['NTC soğuk→sıcak direnci azalır, LM358 IN+ 12 V eşikten yükselir.',
+    'Q1 gate yaklaşık 11 V, H1 sanal akımı 100 mA; fiziksel IRF540N kalibrasyonu değildir.',
+    'Temassız probe OL, gerçek aynı-düğüm 0 V; kopuk karşılaştırıcı referansında güvenlik PASS yok.']};
+  l.quiz={question:'NTC sıcaklığı 15 °C’den 35 °C’ye yükselince LM358P karşılaştırıcı ve IRF540N H1 yükü nasıl değişir?',
+   options:['NTC direnci düşer; IN+ yaklaşık 9,29 V→14,54 V ile 12 V IN− referansını aşar, U1 OUT yükselir ve Q1/H1 sanal olarak ON olur.',
+    'NTC direnci artar ve LM358P referansı otomatik 24 V olur; H1 sürekli OFF kalır.',
+    'Bu sanal deney gerçek LM358P çıkış kapasitesi ve IRF540N termal güvenliğini PASS onaylar.'],
+   answer:0,why:'NTC/R1 bölücüsü 24 V içinde IN+ gerilimini sıcaklıkla yükseltir; sabit R2/R3 12 V IN− eşiğini aşınca LM358P OUT ve RG/RP gate bölücüsü IRF540N yükünü sanal ON yapar.'};
+  l.pedagogyReview={...review,version:'20261130-sc143-ntc-lm358-mosfet1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,nativeReviewReason:'SC143_VIRTUAL_NTC_LM358_MOSFET_FLOATING_INPUT_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

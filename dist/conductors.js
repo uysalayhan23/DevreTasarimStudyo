@@ -27,6 +27,27 @@
   const sc142Supply=(project,c,d)=>sc142Project(project)&&c?.id==='g1'&&
     c?.typeId==='arduino-bench-supply'&&c?.dcVoltage===5&&
     d?.arduinoRole==='bench-supply';
+  // SC143's authored 24 V NTC comparator uses brown +24V, unlike the
+  // generic red bench-supply default. Do not migrate neighboring projects.
+  const sc143Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-01'&&
+    p?.components?.length===13;
+  const sc143Supply=(project,c,d)=>sc143Project(project)&&c?.id==='g1'&&
+    c?.typeId==='arduino-bench-supply'&&c?.dcVoltage===24&&
+    d?.arduinoRole==='bench-supply';
+  function sc143SeparateNets(project,from,to,ignoreWireId){
+    if(!sc143Project(project))return true;
+    const parents=new Map(),find=k=>{
+      if(!parents.has(k))parents.set(k,k);
+      let x=k;while(parents.get(x)!==x)x=parents.get(x);
+      while(parents.get(k)!==k){const n=parents.get(k);parents.set(k,x);k=n}return x;
+    };
+    const join=(a,b)=>{const x=find(key(a)),y=find(key(b));if(x!==y)parents.set(x,y)};
+    for(const w of project.wires||[])if(w.id!==ignoreWireId&&!w.probeLead&&
+      w.role!=='MEASURE'&&w.role!=='MECHANICAL'&&!w.mechanical)join(w.from,w.to);
+    join(from,to);
+    const anchors=['g1/P','g1/M','s1/2','r2/2','u1/1','rg/2','h1/X2'];
+    return new Set(anchors.map(s=>{const [c,p]=s.split('/');return find(key({c,p}))})).size===anchors.length;
+  }
   const sc142Route=(a,b)=>{
     const lhs=a?.c+'/'+a?.p,rhs=b?.c+'/'+b?.p;
     const known=[
@@ -115,7 +136,8 @@
     if(polarity.has('positive')){
       const sources=members.filter(({c,p})=>powerTerminalPolarity(byId[c.typeId],p)==='positive');
       if(sources.length&&sources.every(({c})=>
-        sc141Supply(project,c,byId[c.typeId])||sc142Supply(project,c,byId[c.typeId])))
+        sc141Supply(project,c,byId[c.typeId])||sc142Supply(project,c,byId[c.typeId])||
+        sc143Supply(project,c,byId[c.typeId])))
         return SC141_DC_POSITIVE;
       return DC_POSITIVE;
     }
@@ -158,6 +180,7 @@
     if(d.id==='sinamics-v20-1p')return [line('13','+24V','control:'+c.id),line('14','0V','control:'+c.id),...['U','V','W'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(sc141Supply(project,c,d))return [line('P','DC+','sc141-dc:'+c.id),line('M','0V','sc141-dc:'+c.id)];
     if(sc142Supply(project,c,d))return [line('P','DC+','sc142-dc'),line('M','0V','sc142-dc')];
+    if(sc143Supply(project,c,d))return [line('P','+24V','sc143-dc'),line('M','0V','sc143-dc')];
     if(sc142Project(project)&&c.id==='ac1'&&d.id==='virtual-isolated-ac-12v')
       return [line('AC','L1','sc142-ac'),line('RET','N','sc142-ac')];
     if(['supply','supply3'].includes(d.kind))return d.pins.map(p=>line(p.id,p.id==='L'?'L1':p.id,'mains'));
@@ -216,6 +239,8 @@
     if(key(from)===key(to))return {ok:false,reason:'Kablonun iki ucu aynı terminale bağlanamaz.'};
     if(!sc142SeparateNets(project,from,to,ignoreWireId))
       return {ok:false,reason:'SC142 sanal DC flaşör, opto-triyak gate ve izole AC güç netleri kısa devreyle birleştirilemez.'};
+    if(!sc143SeparateNets(project,from,to,ignoreWireId))
+      return {ok:false,reason:'SC143 NTC algılama, LM358 karşılaştırıcı ve MOSFET güç/gate netleri kısa devreyle birleştirilemez.'};
     const socketCheck=Leads.check(project,byId,from,to,ignoreWireId);if(!socketCheck.ok)return socketCheck;
     const lead=Leads.info(project,byId,{from,to});if(lead)return {ok:true,...lead,probeLead:true};
     const graph=analyze(project,byId,{ignoreWireId});if(graph.invalidCatalog)return {ok:false,reason:'Katalog terminal listesi bozuk.'};const a=graph.at(from),b=graph.at(to);

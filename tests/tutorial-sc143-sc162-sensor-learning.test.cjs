@@ -3,8 +3,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const QA=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 const ids=Array.from({length:20},(_,i)=>'sensor-analog-apps-src-'+String(i+1).padStart(2,'0'));
-const quizRepaired=new Set([1,11,12,15,16,17,18,19,20]);
-test('SC143-162: 20 lesson-specific stories and 9 formerly generic quiz repairs',()=>{
+const quizRepaired=new Set([11,12,15,16,17,18,19,20]);
+test('SC143-162: 20 stories, eight generic quiz repairs and SC143 source-specific quiz preserved',()=>{
  const L=QA.curriculum();
  vm.runInNewContext(read('tutorial-next50-guidance.js'),{window:{DTSTutorialLessons:L}});
  const original=new Map(ids.map(id=>[id,JSON.stringify({project:L.byId[id].project,steps:L.byId[id].steps,kind:L.byId[id].kind,review:L.byId[id].pedagogyReview,quiz:L.byId[id].quiz,goal:L.byId[id].learningGoal})]));
@@ -29,7 +29,7 @@ test('SC143-162: 20 lesson-specific stories and 9 formerly generic quiz repairs'
   }
   assert.notEqual(l.pedagogyReview?.physicalAcceptance,true);
  }
- assert.equal(stories.size,20);assert.equal(replaced,9);
+ assert.equal(stories.size,20);assert.equal(replaced,8);
  vm.runInNewContext(read('tutorial-sensor-first20-stories.js'),ctx);
  assert.equal(L.byId[ids[0]].beginnerSteps.length,old.get(ids[0]).steps+1,'double application');
 });
