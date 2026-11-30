@@ -513,6 +513,19 @@
       "note": "SC135 gerçek authored 6 cihaz/9 terminal kablosu, eski aynı-ID 3 cihazlı/3 kablolu supply-1p/wall-switch/ceiling-light outline'dan ayrıdır. Sanal 12V G1/P→PWM1/V+ ve G1/P→H1/X1 DC+ kahverengi, H1/X2→Q1/C anahtarlanan yük dönüşü SIGNAL gate mor yerine gri CONTROL oldu. UI butonu geçersiz duty, kopuk PWM/RG/RP/Q1 C/E/H1 yolu veya C–E bypass ile başarılı sınama vermiyor; Native faz örnekleriyle 0/25/50/75/100 doğrulanır. Son katman tam 6/9 parametre/ref/terminal/rol/renk/materyal/dört özgün pedagojik adım ve sahte fiziksel/üretici/Windows/AC/photometry kabulünü fail-closed reddeder, eski kavramsal outline korunur. Dört özgün adım + on PWM/IGBT deney adımı, 9/9 kablo uygulama rehberi ve PWM sınavı eklendi; normalize parlaklık gerçek lümen değildir. SC129–134/331 emniyet sınırları, 0 COMPLETE, Golden ve Actions kilitleri korunur; Windows ve fiziksel kabul REVIEW/NOT_RUN."
     },
     {
+      "lessonId": "electronic-switching-src-13",
+      "sequence": 136,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "8cc5f2932f9445ea8e762f9fe35ea92b7471180c",
+      "pending": [
+        "SC136 TYN612RG gerçek authored 5 cihaz/6 uçlu kablo ile S1 kısa gate tetikleme ve DC tutma; Windows/Edge/3D terminal, Farklı Kaydet/yeniden açma ve bağımsız pedagojik görsel kabulü NOT_RUN",
+        "Sanal 12 V/120 Ω = teorik 0,1 A, SCR 0,03 A eğitim tutma eşiği, gate≈12V düğüm örneği gerçek TYN612RG gate/holding akımı, pin gövde geometrisi, üretici kalibrasyonu, termal/SOA veya elektriksel emniyet ölçümü değildir",
+        "SC136 ilk önce kapısı kesilirse OFF; tutunmuş SCR'de yalnız gate bırakmak STOP değildir. Anot/katot kesilip bağlanması yeni gate istemeli. SC331 K1 A1/A2 START'sız yeniden çalışma OPEN/BLOCKED/REVIEW, normal 3000ms STOP ve Siemens 3RH2911 NC21/22 korunacak"
+      ],
+      "note": "SC136 kaynakta sanal 12 V G1, NO S1/13-14, RG 1 kΩ, TYN612RG Q1 G/A/K ve H1 120 Ω gerçek 5/6; aynı-ID 3/3 supply-1p/wall-switch/ceiling-light kavramsal outline ve ayrı SCR donor korunur. Altı yanlış CONTROL/+24V kablosu iki DC+ besleme, iki SIGNAL gate, CONTROL anot yük dönüşü ve 0V katot dönüşü olarak ayrıldı. Native mevcut sanal gate kısa basışında H1 OFF→ON→tutularak ON; akım kolu kes/yeniden bağla OFF ve yeni gate tetiklemesiyle ON; STOP/clear ve SaveAs/parse korunur. Son SC136 guard gerçek 5/6 terminal/rol/renk/ref/parametre, dört özgün adım, materyal/quiz, sahte üretici/fiziksel/Windows/native kabulünü fail-closed reddeder. Özgün dört adım üstüne on deney, 6/6 pratik ve SCR tetikleme-tutma sınavı eklendi. 0 COMPLETE ve tarihsel 77 korunur; fiziksel/Windows bağımsız kabul REVIEW/NOT_RUN."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

@@ -1070,6 +1070,111 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC135_LOW_VOLTAGE_DC_PWM_NOT_AC_PHASE_PHOTOMETRY_OR_PHYSICAL_IGBT_ACCEPTANCE'};
  }
+ // SC136 real 12 V DC TYN612RG SCR is a five-part, six-wire authored lesson.
+ // Its same-ID legacy three-part supply/wall-switch/light quiz is not a circuit.
+ if(i===14&&((l.kind==='wiring'&&l.project?.components?.length>=5)||
+    l.project?.components?.some(c=>c.id==='q1'&&c.mq07ScrHoldLesson===true)||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.catalogProductId==='tyn612rg-scr'||
+    review.titleTopologyStatus==='VIRTUAL_DC_SCR_GATE_SOURCE_ALIGNED')){
+  const p=l.project,parts=[['g1','arduino-bench-supply','G1'],
+   ['sw','push-no','S1'],['rg','resistor','RG'],
+   ['q1','tyn612rg-scr','Q1'],['h1','standard-light','H1']],
+  routes=[['g1/P>sw/13','DC+','#8b5a2b'],
+   ['sw/14>rg/1','SIGNAL','#8b5cf6'],
+   ['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['g1/P>h1/X1','DC+','#8b5a2b'],
+   ['h1/X2>q1/A','CONTROL','#808080'],
+   ['q1/K>g1/M','0V','#111827']],
+  originalSteps=[
+   'Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'
+  ],oldQuiz={
+   question:'“Tristörün DC’de tetiklenmesi” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız sanal 12 V SCR tutma akımı ve gate tetikleme modeli; gerçek ürün ölçümleri ve ısıl/fiziksel kabul yoktur.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  cfg=review.scrVirtual,
+  valid=!!(l.title==='Tristörün DC’de tetiklenmesi'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===6&&
+   p.junctions?.length===0&&l.steps?.length===6&&l.materials?.length===5&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].dcVoltage===12&&p.components[0].sourceEnabled!==false&&
+   p.components[1].state===false&&p.components[2].resistance===1000&&
+   p.components[3].mq07ScrHoldLesson===true&&unaccepted(p.components[3].physicalAcceptance)&&
+   p.components[4].resistance===120&&p.wires.every(matches)&&
+   l.steps.every((step,j)=>matches(step,j)&&step.hint===p.wires[j].tutorialHint&&
+    step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('DC SCR tetikleme/tutma')&&
+   l.explanation?.includes('TYN612RG')&&l.explanation?.includes('12 V/120 Ω')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='VIRTUAL_DC_SCR_GATE_SOURCE_ALIGNED'&&
+   review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+   review.catalogProductId==='tyn612rg-scr'&&
+   review.manufacturerPinMap==='front view 1=K,2=A,3=G'&&
+   review.manufacturerGeometryAccepted===false&&review.dynamicLatchingAccepted===false&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.windowsVisualAcceptance===false&&review.independentPedagogicalAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   cfg?.nativeHoldingCurrentThreshold===true&&cfg.manufacturerCalibrated===false&&
+   l.practiceGuide?.physicalTestAccepted===false&&
+   l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC136 canonical 5-part 6-wire SCR DC trigger source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'G1 sanal 12 V, S1 NO 13/14, RG 1 kΩ, TYN612RG Q1 G/A/K ve H1 120 Ω yükünü adlarıyla tanı.',
+   'G1/P → S1/13 pozitif 12 V girişini; S1/14 → RG/1 → RG/2 → Q1/G gate SIGNAL yolunu kur.',
+   'G1/P → H1/X1 pozitif yük beslemesini ve H1/X2 → Q1/A anot yük dönüşünü izle.',
+   'Q1/K → G1/M katot 0 V dönüşünü tamamla; Q1/G tetiklemesi A–K güç akımının kendisi değildir.',
+   'İlk S1 OFF iken H1 OFF gözle; kısa S1 basışında gate gerilimi ve H1 ON değerini Native çöz.',
+   'S1 bırak: gate 0 V olur, ancak A–K akımı sanal tutma eşiğinin üstündeyse H1 ON kalır.',
+   'Önce RG/2 → Q1/G koparsa H1 OFF; tutma başladıktan sonra gate kopsa bile H1 ON kalabilir.',
+   'H1/X2 → Q1/A veya Q1/K → G1/M akım yolu kesilince tutma düşer; yeniden bağla, yeni S1 tetiklemesi olmadan H1 OFF kalır.',
+   'S1 gate butonu STOP değildir; yeniden kısa basışla tetikle, doğru güç yolu ve STOP/clear sıfırlamasını ayır.',
+   'Sanal I≈12/120=0,1 A ideal yük örneğidir; TYN612RG üretici tutma eşiği, termik veya fiziksel güvenlik ölçümü değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'S1 OFF → kısa basış → S1 bırakma: ilk OFF, gate darbesi sırasında ON ve sanal A–K tutma ile ON gözle.',
+    'Önce gate RG kopukluğu; sonra tutma sonrası gate kopması. Gate OFF, anot STOP değildir.',
+    'H1/X2→Q1/A veya Q1/K→G1/M kopar: H1 OFF; yeniden bağla ve yeni gate darbesi gerektiğini doğrula.',
+    'Farklı Kaydet/parse ve STOP/clear dene; sanal latch gerçek SCR ürün, fiziksel veya Windows kabulü değildir.'],
+   observations:['S1 kapalıyken H1 OFF; kısa S1 gate darbesinde H1 ON, bırakıldığında sanal tutma varsa H1 ON.',
+    'Sanal gate gerilimi basışta ideal ≈12 V, bırakınca 0 V; gerçek TYN612RG G–K ölçümü değildir.',
+    'Anot/katot yük dönüşü kopunca tutma sıfırlanır; yeniden bağlanma tek başına tetikleme değildir.',
+    'Sanal 30 mA model tutma eşiği veya teorik 0,1 A gerçek üretici kalibrasyonu, emniyet ve ısı testi değildir.']};
+  l.quiz={question:'TYN612RG SCR DC devresinde S1 kısa gate basışı ve bırakılması sonrası H1 neden yanık kalabilir?',
+   options:['Sanal A–K yük akımı tutma eşiğini karşılıyorsa S1 bırakılıp gate 0 V olsa da SCR tutulabilir; anot/katot akımı kesilince yeni gate gerekir.',
+    'S1 bırakıldığında gate açık olduğundan SCR güç yolunu mutlaka keser.',
+    '12 V/120 Ω hesabı her gerçek TYN612RG için kesin üretici tutma eşiği ve termik güvenlik garantisidir.'],
+   answer:0,why:'S1 yalnız gate tetikleme komutudur. SCR sanal anot–katot akımı yeterliyken tutunabilir; yük akımı kesilince tutma biter ve yeniden gate darbesi gerekir. 0,1 A teorik değerdir.'};
+  l.pedagogyReview={...review,version:'20261130-sc136-scr-dc-latch1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   dynamicLatchingAccepted:false,manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC136_SCR_VIRTUAL_LATCH_NOT_MANUFACTURER_THERMAL_OR_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

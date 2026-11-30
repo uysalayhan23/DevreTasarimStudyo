@@ -6689,13 +6689,15 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('h1','standard-light',1090,330,'H1','120 Ω sanal DC yük',{resistance:120})
  ];
  p.wires.push(
-  W('g1','P','sw','13','G1/P → S1/13','Sanal gate komutu 12 V kaynaktan gelir.'),
-  W('sw','14','rg','1','S1/14 → RG/1','S1 açıkken gate kontrol yolu ayrılır.'),
-  W('rg','2','q1','G','RG/2 → Q1/G','RG üzerinden SCR gate tetikleme girişi.'),
-  W('g1','P','h1','X1','G1/P → H1/X1','Yük için sanal pozitif güç yolu.'),
-  W('h1','X2','q1','A','H1/X2 → Q1/A','Yükten SCR anot terminaline güç yolu.'),
-  W('q1','K','g1','M','Q1/K → G1/M','Katot sanal dönüş referansına bağlanır.')
+  W('g1','P','sw','13','G1/P → S1/13','Sanal gate komutu 12 V kaynaktan gelir.','#8b5a2b','DC+'),
+  W('sw','14','rg','1','S1/14 → RG/1','S1 açıkken gate kontrol yolu ayrılır.','#8b5cf6','SIGNAL'),
+  W('rg','2','q1','G','RG/2 → Q1/G','RG üzerinden SCR gate tetikleme girişi.','#8b5cf6','SIGNAL'),
+  W('g1','P','h1','X1','G1/P → H1/X1','Yük için sanal pozitif güç yolu.','#8b5a2b','DC+'),
+  W('h1','X2','q1','A','H1/X2 → Q1/A','Yükten SCR anot terminaline güç yolu.','#808080','CONTROL'),
+  W('q1','K','g1','M','Q1/K → G1/M','Katot sanal dönüş referansına bağlanır.','#111827','0V')
  );
+ p.colorRoles['#8b5a2b']='DC+';
+ p.colorRoles['#8b5cf6']='SIGNAL';
  setLesson(l,p,{kind:'wiring',
   summary:'DC SCR tetikleme/tutma deneyi: S1 kısa gate darbesi sonrasında anot akımı yeterliyse iletimin sürmesini gözle.',
   explanation:'AMAÇ: Tristörün gate (G) ile kontrol edilen anot (A)–katot (K) iletimini düşük gerilimli sanal ortamda gözlemek. MALZEMELER: G1 sanal 12 V DC kaynak; S1 gate komutu; RG 1 kΩ gate direnci; Q1 SCR A/K/G terminalleri; H1 120 Ω eğitim yükü. KONTROL YOLU: G1/P → S1/13-14 → RG/1-2 → Q1/G. GÜÇ YOLU: G1/P → H1/X1-X2 → Q1/A → Q1/K → G1/M. Gate geri dönüşü katotun 0 V referansına göredir. HESAP ÖRNEĞİ: İdeal direnç yükünde kaynak 12 V ve yük 120 Ω ise yalnız güç yolu ilettiği varsayımında teorik I=12/120=0,1 A, P=12×0,1=1,2 W; bunlar özgün solverda ölçülmüş akım ya da gerçek SCR gerilim düşümü değildir. ÇALIŞMA: Başlangıç S1 OFF; S1 ON yapıldığında gate yolunu ve H1 durumunu özgün elektriksel solverda incele; S1 bırakılınca yeniden çözüm al. Model gerçek SCR tutma akımıyla latch etme, ters gerilim, anahtarlama süresi veya termal davranış hesaplamaz; S1 bırakıldığında sanal modelin sonucu fiziksel SCR kesim garantisi değildir. ÖĞRENCİ DENEYİ: RG→G bağlantısı kaldırılırsa H1 neden iletim göstermemelidir? H1→A bağlantısı kesilirse gate komutu neden yükü enerjileyemez? KONTROL SORULARI: A/K güç yolu ile G kontrol yolu neden farklıdır; hesaplanan 0,1 A değeri hangi ideal varsayıma dayanır; bu basitleştirilmiş model neden gerçek tristörün tutma akımını doğrulamaz? GERÇEK DONANIM UYARISI: Yalnız yazılım tabanlı kavram gösterimidir.'});
