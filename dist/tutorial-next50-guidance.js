@@ -517,9 +517,116 @@ for(let i=0;i<50;i++){
  }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
- if(id==='electronic-switching-src-08'&&unverifiedHysteresis){
+ if(id==='electronic-switching-src-08'&&
+    (review.mq07BjtScope==='SC030_BD139_COUPLED_EMITTER'||
+     l.project?.projectId==='tutorial-session-source-'+id||
+     l.project?.components?.some(c=>c.id==='q1'&&c.typeId==='bd139-npn'))){
+   // The earlier same-ID conceptual outline is not this authored source.
+   // Validate at the last loaded overlay so corrupted wiring, measurements or
+   // forged acceptance cannot be laundered through the teaching guidance.
+   const p=l.project,parts=[
+     ['g1','arduino-bench-supply','G1'],['rv1','potentiometer','RV1'],
+     ['rin','resistor','RIN'],['rpd','resistor','RPD'],
+     ['q1','bd139-npn','Q1'],['q2','bd139-npn','Q2'],
+     ['rc1','resistor','RC1'],['rc2','resistor','RC2'],
+     ['re','resistor','RE'],['rfb','resistor','RFB'],
+     ['rb2','resistor','RB2'],['v1','meter-voltmeter','V1']
+   ],routes=[
+     ['g1/P>rv1/1','DC+','#8b5a2b'],['rv1/3>g1/M','0V','#111827'],
+     ['rv1/2>rin/1','SIGNAL','#43a047'],['rin/2>q1/B','SIGNAL','#43a047'],
+     ['rin/2>rpd/1','SIGNAL','#43a047'],['rpd/2>g1/M','0V','#111827'],
+     ['g1/P>rc1/1','DC+','#8b5a2b'],['rc1/2>q1/C','SIGNAL','#43a047'],
+     ['rc1/2>rfb/1','SIGNAL','#43a047'],['rfb/2>q2/B','SIGNAL','#43a047'],
+     ['rfb/2>rb2/1','SIGNAL','#43a047'],['rb2/2>g1/M','0V','#111827'],
+     ['g1/P>rc2/1','DC+','#8b5a2b'],['rc2/2>q2/C','SIGNAL','#43a047'],
+     ['q1/E>re/1','SIGNAL','#43a047'],['q2/E>re/1','SIGNAL','#43a047'],
+     ['re/2>g1/M','0V','#111827'],['rc2/2>v1/1','SIGNAL','#43a047'],
+     ['v1/2>g1/M','0V','#111827']
+   ],values=[['g1','dcVoltage',12],['rv1','potMax',10000],
+     ['rin','resistance',10000],['rpd','resistance',100000],
+     ['rc1','resistance',2200],['rc2','resistance',2200],
+     ['re','resistance',680],['rfb','resistance',10000],
+     ['rb2','resistance',22000]],pair=w=>
+       w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+     checkRoute=(w,j)=>pair(w)===routes[j][0]&&
+       w.role===routes[j][1]&&w.color===routes[j][2],
+     scope='İki gerçek ST BD139 NPN Q1/Q2 B-C-E uçları, ayrı 2,2 kΩ kolektör dirençleri, ortak 680 Ω emiter direnci, Q1/C→10 kΩ→Q2/B kuplajı ve RV1 giriş ayarı kaynakta terminal bağlantılıdır.',
+     boundary='Mevcut native BJT modeli yaklaşık eşik/iletim ve sanal C-E anahtarlaması kullanır; histerezisin iki farklı geçiş eşiği, solver kararlılığı, transistör yük çizgisi, sayısal DC voltaj, üretici gerçek modeli ve Windows görüntüsü henüz test edilmedi. Bu kaynak grafiği elektriksel Schmitt PASS veya çalışan donanım kabulü değildir.',
+     originalSteps=[
+       'G1 sanal 12 V besleme ve RV1/1–2–3 giriş ayarını tanı.',
+       'RV1/2 → RIN → Q1/B ve RPD→0 V bağlantılarını incele.',
+       'Q1/C → RC1 ve RFB → Q2/B → RB2/0 V kontrol kuplajını izle.',
+       'Q1/E ve Q2/E aynı RE üst düğümüne, RE alt ucu 0 V a bağlı mı kontrol et.',
+       'Q2/C → RC2 ve V1/1, V1/2 → 0 V çıkış uçlarını izle.',
+       boundary
+     ],
+     unaccepted=value=>value===undefined||value===false,
+     valid=!!(l.title==='Transistörlü Schmitt Trigger'&&
+       l.kind==='wiring'&&p?.referenceOnly!==true&&
+       p.projectId==='tutorial-session-source-'+id&&
+       p.tutorialLesson?.id===id&&p.workspaceMode==='control'&&
+       l.workspaceMode==='control'&&
+       p.components?.length===parts.length&&p.wires?.length===routes.length&&
+       p.junctions?.length===0&&l.steps?.length===routes.length&&
+       l.materials?.length===parts.length&&l.beginnerSteps?.length===6&&
+       p.colorRoles?.['#8b5a2b']==='DC+'&&
+       p.colorRoles?.['#111827']==='0V'&&
+       p.colorRoles?.['#43a047']==='SIGNAL'&&
+       p.components.every((c,j)=>c.id===parts[j][0]&&
+         c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+       p.components[0].sourceEnabled!==false&&
+       values.every(([name,key,value])=>
+         p.components.find(c=>c.id===name)?.[key]===value)&&
+       Number.isFinite(Number(p.components[1].potentiometer))&&
+       Number(p.components[1].potentiometer)>=0&&
+       Number(p.components[1].potentiometer)<=100&&
+       p.wires.every(checkRoute)&&l.steps.every(checkRoute)&&
+       l.materials.every((m,j)=>m.componentId===parts[j][0]&&
+         m.typeId===parts[j][1])&&
+       review.mq07BjtScope==='SC030_BD139_COUPLED_EMITTER'&&
+       review.titleTopologyStatus==='SOURCE_TOPOLOGY_REPAIRED_NATIVE_PENDING'&&
+       review.titleTopologyIssue==='BJT_SCHMITT_HYSTERESIS_NATIVE_PENDING'&&
+       review.nativeHysteresisAcceptance===false&&
+       review.physicalAcceptance===false&&
+       review.windowsVisualAcceptance===false&&
+       review.independentPedagogicalAcceptance===false&&
+       unaccepted(review.simulationAcceptance)&&
+       unaccepted(review.visualAcceptance)&&
+       unaccepted(review.nativeDynamicAcceptance)&&
+       unaccepted(review.manufacturerCalibrationVerified)&&
+       unaccepted(review.manufacturerThresholdsAccepted)&&
+       review.noSubstitute===true&&
+       l.safety==='Yalnız düşük gerilimli yazılım modeli. Fiziksel transistor montajı veya şebeke deneyi değildir.'&&
+       l.learningGoal==='Gerçek BD139 B/C/E, RV1/2 giriş, Q1/C→RFB→Q2/B, ortak Q1/E+Q2/E→RE ve Q2/C→V1 terminallerini şemadan ayırt etmek.'&&
+       l.summary==='Transistörlü Schmitt Trigger: '+scope+' Dinamik çift-eşik davranışı bekliyor.'&&
+       l.explanation==='AMAÇ: İki NPN arasındaki ortak emiter ve kolektör-baz kuplajının duruma bağlı etkileşimini göstermek. '+scope+' G1 yalnız 12 V sanal kaynak, V1 Q2 kolektörünü izleyen voltmetredir. '+boundary&&
+       l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
+       l.quiz?.question==='İki BD139 lu Schmitt kaynak devresinde Q1/C ile Q2/B arasında hangi eleman vardır?'&&
+       l.quiz?.answer===0&&l.quiz?.options?.length===3&&
+       l.quiz?.why==='Q1/C değişimi RFB üzerinden Q2/B girişine gelir; ortak emiter direnci de iki durumu etkileyebilir. Gerçek iki eşik ölçümü bekliyor.');
+   if(!valid)throw Error('SC131 canonical two-BD139 source or acceptance changed; review required');
    const caution='Native RV1 giriş taramasında bazı yükselen ve düşen adımlarda çözücü kararsız kaldı. İki farklı güvenilir geçiş eşiği ve gerçek histerezis henüz doğrulanmadı; bu devre REVIEW durumundadır.';
    if(!l.explanation.includes(caution))l.explanation+=' '+caution;
+   l.beginnerSteps=[...l.beginnerSteps,
+     'RV1 girişini düşük ayardan yüksek ayara doğru yavaşça artır ve V1 sanal kolektör gerilimini not al. Çözücü bir adımda kararsızsa o noktayı ölçülmüş geçiş eşiği kabul etme.',
+     'RV1 ayarını bu kez yüksekten düşüğe azalt; aynı giriş seviyesine iki yönden geldiğinde farklı kararlı Q2/V1 durumu olup olmadığını karşılaştır. Histerezis bunun kanıtlanmasını gerektirir; bu kaynakta henüz PASS değildir.',
+     'Q1/C → RFB/1 veya RFB/2 → Q2/B geri besleme yolunu koparıp deneyi tekrar düşün: geri beslemesiz devreyi Schmitt histerezisi diye kabul etme. Bu model üretici BD139/SPICE eğrisi, fiziksel anahtarlama eşiği veya Windows/Edge doğrulaması değildir.'];
+   l.practiceGuide={...l.practiceGuide,
+     steps:['Sanal G1 12 V kaynağını, RV1/1–2–3 girişini, Q1/Q2 B-C-E uçlarını tanı.',
+       'RIN 10 kΩ, RPD 100 kΩ ve Q1 baz bağlantısını kontrol et.',
+       'RC1 ve RC2 2,2 kΩ üst beslemelerini ve ortak RE 680 Ω emiter dönüşünü izle.',
+       'Q1/C → RFB 10 kΩ → Q2/B kuplajını ve RB2 22 kΩ bias dönüşünü doğrula.',
+       'V1/1 Q2/C ve V1/2 G1/M uçlarıyla sanal kolektör gerilimini oku.',
+       'RV1 girişini düşükten yükseğe artır; her kararsız adımı REVIEW olarak not et.',
+       'RV1 girişini yüksekten düşüğe azalt ve aynı giriş düzeyinde önceki duruma bağlı iki kararlı sonucu ara.',
+       'RFB veya RE bağlantısını kesince doğrulanmamış histerezis kabulünü reddet; fiziksel eşik güvenliği sonucu çıkarma.'],
+     observations:['Kaynak ve voltmetre yalnız sanal 12 V grafiğine bağlıdır.',
+       'İki ayrı kararlı eşik native olarak gösterilene kadar histerezis REVIEW kalır.']};
+   l.quiz={question:'Schmitt Trigger devresinde RV1 yükselirken ve düşerken farklı anahtarlama eşikleri neden aranır?',
+     options:['Pozitif geri besleme önceki çıkış durumuna bağımlı iki geçiş seviyesi oluşturabilir; ikisini ayrı kararlı native ölçümle doğrulamak gerekir.',
+       'RFB direnci varsa her devrede ölçüm yapmadan iki eşik garanti edilir.',
+       'Yalnız RV1 değerini artırmak histerezisi ve BD139 üretici güvenliğini kanıtlar.'],answer:0,
+     why:'Ortak emiter ve Q1/C → RFB → Q2/B geri beslemesi iki ayrı geçişi mümkün kılabilir. Giriş yönünü değiştirip aynı girişte geçmişe bağlı kararlı durum gözlenmeden native histerezis doğrulanmış değildir.'};
    l.learningSupport.schmittNativeReviewCaution=caution;
  }
 }

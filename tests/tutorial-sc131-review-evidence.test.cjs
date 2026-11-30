@@ -14,15 +14,21 @@ test('SC131 explains unverified native hysteresis without modifying 19-wire two-
  assert.match(l.explanation,/çözücü kararsız kaldı/);
  assert.match(l.explanation,/gerçek histerezis henüz doğrulanmadı/);
 });
-test('SC131 fresh increasing/decreasing native sweeps contain unstable transition points, cannot be accepted',()=>{
+test('SC131 directional native sweeps recover only prior-stable virtual BJT branches; physical acceptance remains REVIEW',()=>{
  const ascending=[0,10,20,30,40,50,60,70,80,90,100],descending=[100,90,80,70,60,50,40,30,20,10,0];
  for(const points of [ascending,descending]){
   const p=structuredClone(original.project),states=[];
   for(const [i,pct] of points.entries()){
    p.components.find(x=>x.id==='rv1').potentiometer=pct;
    const result=Sim.solve(p,defs,{now:i*100});
-   states.push({pct,unstable:!result.stable||result.oscillating||result.blocked});
+   states.push({pct,unstable:!result.stable||result.oscillating||result.blocked,
+    recovery:result.sc131VirtualSeededRecovery===true,
+    volts:p.components.find(x=>x.id==='v1')._voltageValue});
   }
-  assert.ok(states.some(x=>x.unstable),'Native transition instability must not be silently accepted');
+  assert.ok(states.every(x=>!x.unstable),'Previously stable BJT branch must converge throughout sweep');
+  assert.ok(states.some(x=>x.recovery),'The transition must exercise a bounded native alternate seed');
+  assert.ok(states.every(x=>x.volts>=0&&x.volts<=12.01),'12 V source bounds virtual readings');
  }
+ assert.equal(L.byId[id].pedagogyReview.nativeHysteresisAcceptance,false);
+ assert.equal(L.byId[id].pedagogyReview.physicalAcceptance,false);
 });

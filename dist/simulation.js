@@ -43,6 +43,9 @@
     });
   }
   function clear(project){
+    // STOP clears SC131's numerical branch history like all other runtime memory.
+    if(project?.tutorialLesson?.id==='electronic-switching-src-08')
+      for(const c of project.components)delete c._sc131StablePair;
     for(const c of project.components){delete c._sc12BrightnessPct;delete c._sc12DimmerVerified;}
     for(const c of project.components){V20.clear(c);ACS.clear(c);HCFA.clear(c);PLC?.clear?.(c);DigitalIC?.clear?.(c);delete c._motorHz;delete c._motorRPM;delete c._motorDrive;delete c._motorAngle;delete c._sc11SpeedPercent;delete c._sc11DriveTargetPercent;delete c._sc11ResponseNow;delete c._sc11VgsMean;delete c._mq07NtcGateV;delete c._mq07PtcGateV;delete c._mq07LdrGateV;}
     for(const c of project.components){for(const k of ['_sensorSignal','_instrument','_controller','_pid','_alarmArmed1','_alarmArmed2','_voltageValue','_meter','_clamp','_shownMeterWarning','_a1pid','_autoTune','_ncv'])delete c[k]}
@@ -576,6 +579,44 @@
       inputV:vin,outputV};
   }
 
+  // SC131: a numerical restart may select an actual converged branch of the
+  // existing discrete BJT network, but only after a prior stable observation.
+  // This is not a fabricated voltage threshold, transistor SPICE calibration,
+  // or a guarantee that a cold/edited circuit has hysteresis.
+  function sc131CanonicalBjt(project){
+    if(project?.tutorialLesson?.id!=='electronic-switching-src-08'||
+       project.workspaceMode!=='control'||
+       project.components?.length!==12||project.wires?.length!==19)return null;
+    const parts=[['g1','arduino-bench-supply'],['rv1','potentiometer'],
+      ['rin','resistor'],['rpd','resistor'],['q1','bd139-npn'],
+      ['q2','bd139-npn'],['rc1','resistor'],['rc2','resistor'],
+      ['re','resistor'],['rfb','resistor'],['rb2','resistor'],
+      ['v1','meter-voltmeter']],
+      routes=[
+        ['g1/P>rv1/1','DC+'],['rv1/3>g1/M','0V'],
+        ['rv1/2>rin/1','SIGNAL'],['rin/2>q1/B','SIGNAL'],
+        ['rin/2>rpd/1','SIGNAL'],['rpd/2>g1/M','0V'],
+        ['g1/P>rc1/1','DC+'],['rc1/2>q1/C','SIGNAL'],
+        ['rc1/2>rfb/1','SIGNAL'],['rfb/2>q2/B','SIGNAL'],
+        ['rfb/2>rb2/1','SIGNAL'],['rb2/2>g1/M','0V'],
+        ['g1/P>rc2/1','DC+'],['rc2/2>q2/C','SIGNAL'],
+        ['q1/E>re/1','SIGNAL'],['q2/E>re/1','SIGNAL'],
+        ['re/2>g1/M','0V'],['rc2/2>v1/1','SIGNAL'],
+        ['v1/2>g1/M','0V']];
+    const cs=project.components;
+    if(!cs.every((c,i)=>c.id===parts[i][0]&&c.typeId===parts[i][1])||
+       !project.wires.every((w,i)=>w.mechanical!==true&&
+         w.from?.c+'/'+w.from?.p+'>'+w.to?.c+'/'+w.to?.p===routes[i][0]&&
+         w.role===routes[i][1])||
+       cs[0].sourceEnabled===false||cs[0].dcVoltage!==12||
+       cs[1].potMax!==10000||!Number.isFinite(Number(cs[1].potentiometer))||
+       Number(cs[1].potentiometer)<0||Number(cs[1].potentiometer)>100||
+       ![['rin',10000],['rpd',100000],['rc1',2200],['rc2',2200],
+         ['re',680],['rfb',10000],['rb2',22000]].every(([id,value])=>
+           cs.find(c=>c.id===id)?.resistance===value))return null;
+    return {q1:cs[4],q2:cs[5]};
+  }
+
 
   // SC793: strictly opt-in SANAL capacitor-run single-phase topology check.
   // Not a phase angle, inrush, torque or measured RPM simulation.
@@ -617,6 +658,45 @@
   }
 
   function solve(project,byId,options={}){
+    if(!options._sc131BjtRetry&&project?.tutorialLesson?.id==='electronic-switching-src-08'){
+      const pair=sc131CanonicalBjt(project),q1=project.components?.find(c=>c.id==='q1');
+      if(!pair){if(q1)delete q1._sc131StablePair;}
+      else{
+        const now=Number(options.now),prior=pair.q1._sc131StablePair;
+        if(options.reset||!Number.isFinite(now)||
+           (prior&&(!Number.isFinite(prior.now)||now<prior.now)))
+          delete pair.q1._sc131StablePair;
+        if(!Number.isFinite(now))
+          return solve(project,byId,{...options,_sc131BjtRetry:true});
+        const previous=pair.q1._sc131StablePair;
+        const accepted=r=>{
+          if(!r.stable||r.oscillating||r.blocked||r.shortCircuit)return false;
+          // A stable generic OFF transistor may have an unset field; its
+          // electrical semantics are false. Materialize both explicit states.
+          pair.q1._bjtOn=!!pair.q1._bjtOn;
+          pair.q2._bjtOn=!!pair.q2._bjtOn;
+          return pair.q1._bjtOn!==pair.q2._bjtOn;
+        };
+        const first=solve(project,byId,{...options,_sc131BjtRetry:true});
+        if(accepted(first)){
+          pair.q1._sc131StablePair={q1:!!pair.q1._bjtOn,q2:!!pair.q2._bjtOn,now};
+          return first;
+        }
+        if(!previous||!first.oscillating)return first;
+        // At most one alternate seed. The generic solver itself must reach
+        // a stable fixed point; otherwise keep the native REVIEW failure.
+        pair.q1._bjtOn=!previous.q1;
+        pair.q2._bjtOn=!previous.q2;
+        const second=solve(project,byId,{...options,_sc131BjtRetry:true});
+        if(accepted(second)){
+          pair.q1._sc131StablePair={q1:!!pair.q1._bjtOn,q2:!!pair.q2._bjtOn,now};
+          return {...second,sc131VirtualSeededRecovery:true,
+            physicalAcceptance:false,manufacturerThresholdsAccepted:false};
+        }
+        delete pair.q1._sc131StablePair;
+        return second;
+      }
+    }
     // SC129/SC130: advance the authored RC/BJT models in bounded virtual-time slices.
     // A sparse UI refresh must not discard elapsed capacitor time. When S1
     // changes at a sample, assign only the final 250 ms slice to the new

@@ -448,6 +448,19 @@
       "note": "SC130 24V sanal G1, S1 NO13/14, RB1k, C1 100µF, RP2k, BD139 Q1, RL1k, UNI-T V1 ve iki ayrı sanal probdan 10 bileşen/12 gerçek terminal kablosunu korur. İki G1/P rayı +24V rolüne düzeltildi; eski sekiz materyal metadata 10 gerçek parçaya çıkarıldı. Özgün 8 başlangıç adımı korunup dört OFF-delay, 16V bölücü, kısa basma, kopuk RP/Q1-baz ve OL prob deney adımı geldi; genel röle NO/NC sınavı SC130 RC/Q1 gecikmeli kapanma sorusuna dönüştü. 80+ sahte bileşen, parametre, 12 kablo uç/rol/renk, malzeme, sözde fiziksel PASS, projectId/workspace mutasyonu fail-closed. Native aynı now'da C1 tekrar deşarj yapmaz ve seyrek 500/1000ms çözümler 250ms substeps ile eşlenir. S1 basılı t250 Q1 ON C1≈12,631V, t2000 ≈16V, bırak t2250 7,110V ON, t3000 .624V ON, t3250 .277V OFF; fiziksel garanti yok. SC129 ON-delay kazanımları ve SC331 K1 A1/A2 START'sız yeniden çalışma OPEN/BLOCKED korunur. Windows/Edge/fiziksel kabul NOT_RUN, yalnız REVIEW."
     },
     {
+      "lessonId": "electronic-switching-src-08",
+      "sequence": 131,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "32f8741ce9c9a1cbe332d1fed0cfc2690c9635d9",
+      "pending": [
+        "SC131 12 V ve iki BD139 sanal 19-kablo devresinin Windows/Edge görünümü, 3D terminal-kablo hizası, dosyaya kaydetme/yeniden açma ve bağımsız pedagojik kabul NOT_RUN; Node editableCopy/parse yalnız sınırlı smoke testidir",
+        "Önceki kararlı Q1/Q2 durumundan tek alternatif çözüm ile ideal sanal çift yönlü geçiş elde edilse de soğuk orta-eşik başlangıcı kararsızdır; nativeHysteresisAcceptance=false ve fiziksel gerçek iki eşik/üretici SPICE kalibrasyonu doğrulanmadı",
+        "Gerçek BD139 VBE, hFE, sıcaklık, ortak emiter/geri besleme toleransları, VCE(sat), ölçüm ve elektriksel güvenlik üretici/gerçek donanım testleri NOT_RUN; SC331 K1 A1/A2 START'sız motor yeniden çalışma riski açık"
+      ],
+      "note": "SC131 gerçek authored 12 eleman/19 terminal kablosu/19 rehber adım ve iki ST BD139 B/C/E grafiğidir; eski NE555 outline değildir. G1 supply-dc-plus 12 V etiketiyle gerçekte sabit 24 V üretiyordu; yalnız bu ders için dcVoltage=12 uygulayan arduino-bench-supply'a çevrildi, 3 DC+ ve 5 0V dönüş rolü düzeltildi. Son katman cihaz/ref/parametre/19 tel/19 adım/materyal, fiziksel güvenlik metni, native/üretici kabul tahrifleri için fail-closed. Pedagojide RV1 yükselen/düşen tarama, RFB ve ortak emiter negatifleri, geçmişe bağlı iki eşik amacı öğretildi. Native genel BJT çözücü değiştirilmeden yalnız tam SC131 grafiği ve önceki kararlı Q1/Q2 durumu varsa bir kez ters tohumla ikinci çözüm yapılır; sanal %5 taramada yükselen %70, düşen %65 geçiş, V1 yaklaşık 2,833/11,997 V. STOP/clear, zaman damgası eksikliği, eski geri besleme, mekanik/eksik tel ve editableCopy/parse negatifleri korunur. Bu ideal sayısal çözüm üretici kalibrasyonu veya fiziksel PASS değildir; kaynak/çözücü teknik test kazanımlarına rağmen REVIEW/0 COMPLETE."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

@@ -5062,9 +5062,14 @@ for(const spec of [
  const p=base(id,l.title);
  const part=(id,type,x,y,ref,label,extra,why)=>
   p.components.push(C(id,type,x,y,ref,label,{...extra,tutorialPurpose:why}));
- const link=(from,fp,to,tp,why,color='#43a047')=>
-  p.wires.push(W(from,fp,to,tp,from+'/'+fp+' → '+to+'/'+tp,why,color,'SIGNAL'));
- part('g1','supply-dc-plus',70,170,'G1','12 VDC yalnız sanal eğitim kaynağı',
+ const link=(from,fp,to,tp,why,color='#43a047')=>{
+  const role=from==='g1'&&fp==='P'?'DC+':to==='g1'&&tp==='M'?'0V':'SIGNAL';
+  p.wires.push(W(from,fp,to,tp,from+'/'+fp+' → '+to+'/'+tp,why,color,role));
+ };
+ // Unlike supply-dc-plus (fixed 24 V), bench-supply honors dcVoltage=12.
+ // Keep this SC131-only: the general supply model and prior lessons are locked.
+ p.colorRoles['#8b5a2b']='DC+';
+ part('g1','arduino-bench-supply',70,170,'G1','12 VDC yalnız sanal eğitim kaynağı',
   {dcVoltage:12},'İdealize düşük gerilim DC kaynak; fiziksel devre montaj veya üretici kabulü değildir.');
  part('rv1','potentiometer',260,225,'RV1','10 kΩ sanal giriş eşiği ayarı',
   {potMax:10000,potentiometer:50},'RV1/1 ve RV1/3 kaynak uçları; RV1/2 sürgü giriş seviyesi ayarıdır.');
