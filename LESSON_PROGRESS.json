@@ -366,12 +366,24 @@
       "sequence": 124,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-switching-relay-source-batch-u.js",
-      "sourceBlobSha": "60f416ddc0b44787a136607dfaa8f6b6d985455f",
+      "sourceBlobSha": "a1bcf1d7a370e6f0c10ec46f6c8d7229d4618dcb",
       "pending": [
         "Gerçek Windows/Edge üzerinde sanal G1/S1/K1 NO13–14/NC21–22/H1/H2 yedi bileşenin dokuz terminal-kablo bağlantısı, beş özgün öğretim adımı, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız pedagojik ve üretici/fiziksel röle kabulü: 24 VDC bobin akımı, NO/NC gerçek ürün terminalleri, mekanik gecikme/kontak yapışması, ürün güç/termik değerleri ve gerçek kablolama ölçümleri"
       ],
       "note": "SC124 özgün G1 24 V, S1 13–14, K1 A1/A2 bobin, K1 13–14 NO/H1 ve 21–22 NC/H2 toplam yedi cihaz/dokuz kablo/dokuz rehber adım korunur. Son röle katmanının beş kaynak öğretim adımını dörde indirip özgün ayrıntılı açıklamayı/öğrenme hedefini silmesi düzeltildi; gerçek yedi cihaz türü review.componentIds listesine işlendi. Kaynak katmanındaki zaten doğru A1/A2 quiz ve sanal 24 VDC güvenlik metni değişmedi. Referans, K1 tag, kablo terminalleri/rolleri, kaynak gerilimi, malzeme, öğretim adımı ve sahte kabul fail-closed reddedilir. Native OFF→ON→OFF H1/H2 ters çalışması, bobin/NO/NC hattı kopma negatifleri PASS. Gerçek Windows/Edge, üretici/fiziksel ve bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 bağlantı onarımıyla START olmadan motor çalışması riski aynen açık."
+    },
+    {
+      "lessonId": "electronic-switching-src-02",
+      "sequence": 125,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-switching-relay-source-batch-u.js",
+      "sourceBlobSha": "a1bcf1d7a370e6f0c10ec46f6c8d7229d4618dcb",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde sanal G1/S0/S1/K1 NO13–14/K1 A1–A2 mühürleme devresinin beş bileşen, altı kablo ve yedi özgün öğretim adımının terminal-kablo/quiz/kaydet-yeniden açma görsel kabulü",
+        "Bağımsız pedagojik/gerçek 24 VDC kontrol devresi kabulü: gerçek STOP NC ve START NO ürün terminalleri, K1 yardımcı kontağının bobinle eşleşmesi, bobin akımı/mekanik gecikme/kontak yapışması, uygun koruma ve sahada ölçüm; normal STOP bir E-STOP değildir"
+      ],
+      "note": "SC125 24 V G1/P→S0/21–22 ve paralel S1/13–14 ile K1/13–14 üzerinden K1/A1→A2→G1/M beş cihaz/altı kablo/altı rehber adım özgün korundu. Son röle katmanının yedi detaylı öğretim adımını dörde indirip kaynak özeti/hedefi/altı terminali açıklayan metni ezmesi onarıldı. Zaten doğru K1 paralel mühürleme quizi ve sanal 24 V güvenliği değiştirilmedi. Ref/ID/tür, 24 V/1 A kaynak, altı gerçek terminal+rol, malzeme, kaynak adımı, sahte junction ve sahte kabul için erken fail-closed koruma eklendi. Native START→bırak (mühürleme)→STOP→bırak (yeniden çalışmaz)→yeni START ve bobin/tutma hattı kopma/K1-K2 tag negatifleri PASS. Gerçek Windows/Edge, üretici, fiziksel/bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 kablo geri bağlantısında START'sız motor çalışma riski ayrı olarak açık."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

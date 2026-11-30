@@ -63,6 +63,45 @@ for(const r of rows){
   source124={summary:l.summary,learningGoal:l.learningGoal,
    explanation:l.explanation,beginnerSteps:clone(l.beginnerSteps)};
  }
+ // SC125: STOP must interrupt both the START and K1 seal-in branches. Guard
+ // the full authored six-edge graph before any unverified acceptance bypass.
+ let source125=null;
+ if(r.id==='electronic-switching-src-02'&&l.pedagogyReview?.noSubstitute===true){
+  const parts=[['g1','arduino-bench-supply','G1'],['stop','push-nc','S0'],
+   ['start','push-no','S1'],['hold','contact-no','K1'],['coil','coil-relay','K1']];
+  const routes=[['g1/P>stop/21','CONTROL'],['stop/22>start/13','CONTROL'],
+   ['stop/22>hold/13','CONTROL'],['start/14>coil/A1','CONTROL'],
+   ['hold/14>coil/A1','CONTROL'],['coil/A2>g1/M','0V']];
+  const p=l.project,review=l.pedagogyReview;
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  if(l.kind!=='wiring'||p.referenceOnly===true||
+     p.components?.length!==parts.length||p.wires?.length!==routes.length||
+     p.junctions?.length!==0||l.steps.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==7||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.components[0].dcVoltage!==24||p.components[0].currentLimit!==1||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     !l.beginnerSteps[0]?.includes('START bırakıldıktan sonra enerjinin neden sürdüğünü')||
+     !l.beginnerSteps[1]?.includes('G1/P → S0/21')||
+     !l.beginnerSteps[2]?.includes('S0/22 → S1/13')||
+     !l.beginnerSteps[3]?.includes('S0/22 → K1/13')||
+     !l.beginnerSteps[4]?.includes('S1/14 → K1/A1')||
+     !l.beginnerSteps[5]?.includes('Başlat→bırak→STOP')||
+     !l.beginnerSteps[6]?.includes('gerçek solver çıktısı olmadan')||
+     !l.explanation?.includes('STOP açılınca her iki yol da enerjisiz kalmalıdır')||
+     !l.explanation?.includes('K1/A2 → G1/M')||
+     !l.learningGoal?.includes('hangi sonucun kuramsal')||
+     !l.summary?.includes('6 terminal bağlantısı')||
+     review.titleTopologyStatus!=='SOURCE_ALIGNED'||review.titleTopologyIssue!==null||
+     review.physicalAcceptance!==false||review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true)
+   throw Error('SC125 canonical K1 seal-in source changed; review required');
+  source125={summary:l.summary,learningGoal:l.learningGoal,
+   explanation:l.explanation,beginnerSteps:clone(l.beginnerSteps)};
+ }
  if(l.designStandard==='rich-reference-v1'||l.pedagogyReview?.simulationAcceptance===true){affected.push(r.id+':rich-preserved');continue}
  const before=JSON.stringify(l.project),p=l.project;
  if(p.components.length!==r.parts.length||p.components.some((c,i)=>c.typeId!==r.parts[i])||p.wires.length!==r.wires||l.steps.length!==r.wires)
@@ -73,16 +112,18 @@ for(const r of rows){
   if(!ids.has(w.from?.c)||!ids.has(w.to?.c)||!stepEnds.has(JSON.stringify([w.from?.c,w.from?.p,w.to?.c,w.to?.p])))
    throw Error('Unmatched canonical terminal '+r.id);
  }
- l.learningGoal=source124?source124.learningGoal:r.goal;
- l.summary=source124?source124.summary:r.goal;
- l.explanation=source124?source124.explanation:r.story+' Bu bir sanal bağlantı çalışmasıdır; gerçek cihazın ölçülmüş çalışma garantisi değildir.';
- l.beginnerSteps=source124?source124.beginnerSteps:clone(r.steps);
+ const source=source124||source125;
+ l.learningGoal=source?source.learningGoal:r.goal;
+ l.summary=source?source.summary:r.goal;
+ l.explanation=source?source.explanation:r.story+' Bu bir sanal bağlantı çalışmasıdır; gerçek cihazın ölçülmüş çalışma garantisi değildir.';
+ l.beginnerSteps=source?source.beginnerSteps:clone(r.steps);
  l.quiz={question:r.question,options:clone(r.answers),answer:0,why:r.why};
  l.safety='Yalnız sanal 24 VDC röle devresinde çalışılır; gerçek enerjili tesisata bağlantı yapılmaz.';
  l.pedagogyReview={...(l.pedagogyReview||{}),
   version:'v1.19.20-switching-relay-batch-u',
   reviewed:true,codeImplemented:true,sourceCircuitPreserved:true,
   ...(source124?{componentIds:r.parts.slice(),version:'20261130-sc124-relay-preserved1'}:{}),
+  ...(source125?{version:'20261130-sc125-seal-preserved1'}:{}),
   simulationAcceptance:l.pedagogyReview?.simulationAcceptance??false,
   visualAcceptance:l.pedagogyReview?.visualAcceptance??false};
  if(JSON.stringify(l.project)!==before)throw Error('Canonical project modified '+r.id);
