@@ -111,6 +111,71 @@ for(let i=0;i<50;i++){
   l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:true,
    nativeAcceptanceRequired:true,nativeReviewReason:'KNX_BLIND_MOTOR_MAINS_AND_TELEGRAM_UNVERIFIED'};
  }
+ // SC126: preserve the real authored virtual motor lesson; generic outline
+ // fixtures remain unmodified. Fail closed if a caller strips noSubstitute
+ // or changes the lesson kind while its authored MQ07 marker remains.
+ if(i===4&&(l.kind==='wiring'||review.noSubstitute===true||review.mq07Batch==='001_200')){
+  const parts=[['g1','arduino-bench-supply','G1'],['sw','push-no','S1'],
+   ['k1','coil-relay','K1'],['ka','contact-both','K1'],
+   ['kb','contact-both','K1'],['m1','motor-dc','M1']];
+  const routes=[['g1/P>sw/13','+24V'],['sw/14>k1/A1','CONTROL'],
+   ['k1/A2>g1/M','0V'],['g1/P>ka/21','+24V'],
+   ['g1/P>kb/13','+24V'],['g1/M>ka/13','0V'],
+   ['g1/M>kb/21','0V'],['ka/11>m1/+','CONTROL'],
+   ['kb/11>m1/−','CONTROL']];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,r=review.relayReversalVirtual;
+  const teaching=[
+   'Yalnız sanal 24 V G1 ve M1 motor modelini bul',
+   'K1 bobini ile K1A ve K1B kontaklarının aynı K1 referansını',
+   'S1 bırakılmışken K1A/11–21 ve K1B/11–21',
+   'M1/+ = +24 V ve M1/− = 0 V',
+   'iki ortak kontağın 11–13 tarafına',
+   'S1’i bırakıp ileri dönüşün geri geldiğini'];
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==routes.length||
+     p?.junctions?.length!==0||l.steps?.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==teaching.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.components[0].dcVoltage!==24||p.components[1].state!==false||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     l.beginnerSteps.some((s,j)=>!s.includes(teaching[j]))||
+     !l.beginnerSteps[5].includes('Fiziksel yük altında ani yön terslemenin')||
+     !l.summary?.includes('S1 bırakılmışken M1 kutbu')||
+     !l.explanation?.includes('K1A/11-21 ve K1B/11-21')||
+     !l.explanation?.includes('K1A/11-13 ve K1B/11-13')||
+     !l.learningGoal?.includes('+1→−1→+1')||
+     l.quiz?.question!=='“Röle ile motor yönü değiştirme” konusunda hangi temel teknik ilke doğrudur?'||
+     l.safety!=='Yalnız sanal 24 VDC motor yönü eğitim modeli. Gerçek motorda aniden yön değiştirme, kilitleme, kontaktör seçimi ve fiziksel güvenlik bu dersin simülasyonunda doğrulanmamıştır.'||
+     review.noSubstitute!==true||
+     review.titleTopologyStatus!=='VIRTUAL_DUAL_CHANGEOVER_MOTOR_REVERSAL_ALIGNED'||
+     review.titleTopologyIssue!==null||review.physicalAcceptance!==false||
+     review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false||
+     review.manufacturerCalibrationVerified!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true||
+     r?.coilRef!=='K1'||r?.motorId!=='m1'||
+     r?.contactIds?.length!==2||r.contactIds[0]!=='ka'||r.contactIds[1]!=='kb'||
+     r.sourceV!==24||r.forwardSpin!==1||r.reverseSpin!==-1||
+     r.physicalInterlockVerified!==false||r.mechanicalTransientVerified!==false)
+   throw Error('SC126 canonical dual-changeover motor reversal changed; review required');
+  l.quiz={question:'S1 bırakılmış → basılı → yeniden bırakılmışken K1 kontakları ve M1 motor yönü nasıl değişir?',
+   options:['K1A/K1B önce NC 11–21, sonra NO 11–13, sonra NC 11–21; M1 ileri → geri → ileri döner.',
+    'S1 bırakılınca M1 durur; basılınca her iki kontak da açık kalır.',
+    'K1A 11–13 ve K1B 11–21 eşzamanlı seçim yapar; motor yönü değişmez.'],
+   answer:0,why:'S1 OFF iken K1 enerjisizdir; K1A/K1B 11–21 NC uçları M1 üzerine +24 V / 0 V uygular ve ileri (+1) döner. S1 ON iken bobin iki 11–13 NO kontağını seçer, polarite terslenir ve M1 geri (−1) döner. S1 bırakıldığında yeniden ileri (+1) döner; S1 bir STOP/durma düğmesi değildir. Bu yalnız sanal motordur; fiziksel mekanik geçiş ve güvenlik doğrulanmamıştır.'};
+  l.safety+=' S1 bırakıldığında M1 ileri dönmeye devam eder; S1 bir STOP/durma veya acil durdurma kumandası değildir. Gerçek rölenin mekanik geçişi, yük altında yön değiştirme ve motor güvenliği doğrulanmamıştır.';
+  l.pedagogyReview={...review,version:'20261130-sc126-motor-reversal-preserved1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,
+   physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false};
+  l.learningSupport={...l.learningSupport,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'VIRTUAL_MOTOR_REVERSAL_ONLY_PHYSICAL_INTERLOCK_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){

@@ -342,7 +342,7 @@
       "sequence": 122,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "0b4fcae57ac2baeca1c93fbe937c4c12f7bd5332",
+      "sourceBlobSha": "fb56d2515e63f19ddffa04ef0c20c1323d86deb9",
       "pending": [
         "Gerçek Windows/Edge üzerinde ANT1–AD1–TV1 anten şemasının üç bileşen, iki SIGNAL kablo ve beş özgün öğretim adımı; terminal/kablo çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız pedagojik ve fiziksel RF/koaksiyel kabulü: ölçülmüş yayın sinyali, merkez iletken ve kalkan sürekliliği, gerekli ürün/LNB beslemesi ve gerçek TV alımı; bu Native.solve modelinde RF kaynağı, ayrı kalkan hattı ve alım ölçümü bulunmuyor"
@@ -354,7 +354,7 @@
       "sequence": 123,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "0b4fcae57ac2baeca1c93fbe937c4c12f7bd5332",
+      "sourceBlobSha": "fb56d2515e63f19ddffa04ef0c20c1323d86deb9",
       "pending": [
         "Gerçek Windows/Edge üzerinde PS1, A1, A2, H1 dört bileşen, dört KNX SIGNAL ve iki aydınlatma L1/N kablosu, altı rehber bağlantı ve yedi özgün başlangıç adımının terminal çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız KNX üretici/ürün ve fiziksel 230 VAC kabulü: gerçek BUS güç kaynağı beslemesi ve gerilimi, telegram/protokolü, aktüatörün yük anahtarlaması, PE ve gerçek aydınlatma ölçümü; kaynakta güneşlik motoru, limit anahtarı ve yön kilidi yoktur"
@@ -384,6 +384,18 @@
         "Bağımsız pedagojik/gerçek 24 VDC kontrol devresi kabulü: gerçek STOP NC ve START NO ürün terminalleri, K1 yardımcı kontağının bobinle eşleşmesi, bobin akımı/mekanik gecikme/kontak yapışması, uygun koruma ve sahada ölçüm; normal STOP bir E-STOP değildir"
       ],
       "note": "SC125 24 V G1/P→S0/21–22 ve paralel S1/13–14 ile K1/13–14 üzerinden K1/A1→A2→G1/M beş cihaz/altı kablo/altı rehber adım özgün korundu. Son röle katmanının yedi detaylı öğretim adımını dörde indirip kaynak özeti/hedefi/altı terminali açıklayan metni ezmesi onarıldı. Zaten doğru K1 paralel mühürleme quizi ve sanal 24 V güvenliği değiştirilmedi. Ref/ID/tür, 24 V/1 A kaynak, altı gerçek terminal+rol, malzeme, kaynak adımı, sahte junction ve sahte kabul için erken fail-closed koruma eklendi. Native START→bırak (mühürleme)→STOP→bırak (yeniden çalışmaz)→yeni START ve bobin/tutma hattı kopma/K1-K2 tag negatifleri PASS. Gerçek Windows/Edge, üretici, fiziksel/bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 kablo geri bağlantısında START'sız motor çalışma riski ayrı olarak açık."
+    },
+    {
+      "lessonId": "electronic-switching-src-03",
+      "sequence": 126,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "fb56d2515e63f19ddffa04ef0c20c1323d86deb9",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde G1/S1/K1 K1A/K1B M1 altı eleman, dokuz kablo, dokuz rehber bağlantı, altı özgün öğretim adımı ve yön değiştirme quizinin çizim, kaydet-yeniden açma ve bağımsız pedagojik kabulü",
+        "Gerçek 24 VDC röle ve motorun üretici/fiziksel kabulü: iki değiştirici kontağın eşzamanlılığı ve geçiş boşluğu, motor atalet/frenleme, ani tersleme akım darbesi, kontaktör/kilitleme, güvenli durdurma ve uygun koruma; sanal S1 bırakıldığında motor hâlâ ileri çalışır"
+      ],
+      "note": "SC126 özgün sanal 24 V G1/P→S1/13–14→K1/A1–A2 kontrolü ve K1A/K1B 11–21 NC / 11–13 NO çift motor kutup yönlendirmesi altı cihaz, dokuz kablo, dokuz rehber ve altı öğretim adımıyla aynen korunur. Eski genel röle quizi yerine S1 OFF→ON→OFF: NC→NO→NC, Native motor spin +1→−1→+1 sorusu eklendi; S1 bırakıldığında M1 durmaz ve S1 STOP değildir. review.componentIds gerçek altı simgenin türünü içerir. Yanlış röle ref/cihaz türü, terminal/kablo rolü, kaynak gerilimi, öğretim, malzeme ve uydurulmuş fiziksel/Windows kabulü fail-closed reddedilir. Sadece sanal yön değişimi doğrulanmıştır: mekanik geçiş, gerçek ters akım, kilitleme, üretici ve bağımsız Windows/Edge kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 geri bağlantısında START olmadan motor çalışma riski değişmeden açıktır."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",
