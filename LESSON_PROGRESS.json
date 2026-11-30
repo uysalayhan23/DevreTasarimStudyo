@@ -362,6 +362,18 @@
       "note": "SC123 kaynak şeması PS1 BUS+/−→A1 BUS+/−, A1/1–2→A2 BUS+/− dört SIGNAL hattı ve A2/1→H1/X1 L1, A2/2→H1/X2 N hatlarını, dört cihaz/altı kablo/altı rehber bağlantı ile yedi öğretim adımını korur. Genel faz/nötr/PE quizinin yerine KNX bus ve H1 yük ayrımı soruldu; öğrenme hedefi ve ilk adımda başlıkta geçen güneşliğin gerçekte modellenmediği açıklandı. Yanlış cihaz, ref, terminal, rol, ek/eksik kablo, öğretim adımı ve sahte kabul fail-closed reddedilir. Native gerçek KNX telegramı, şebeke kaynağı, aydınlatma veya güneşlik işlevi üretmez; şema diagram-only. Windows/Edge, bağımsız ve fiziksel kabul NOT_RUN, COMPLETE değil. SC331 K1 A1/A2 START'sız yeniden çalışma riski açık."
     },
     {
+      "lessonId": "electronic-switching-src-01",
+      "sequence": 124,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-switching-relay-source-batch-u.js",
+      "sourceBlobSha": "60f416ddc0b44787a136607dfaa8f6b6d985455f",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde sanal G1/S1/K1 NO13–14/NC21–22/H1/H2 yedi bileşenin dokuz terminal-kablo bağlantısı, beş özgün öğretim adımı, quiz ve kaydet-yeniden açma görsel kabulü",
+        "Bağımsız pedagojik ve üretici/fiziksel röle kabulü: 24 VDC bobin akımı, NO/NC gerçek ürün terminalleri, mekanik gecikme/kontak yapışması, ürün güç/termik değerleri ve gerçek kablolama ölçümleri"
+      ],
+      "note": "SC124 özgün G1 24 V, S1 13–14, K1 A1/A2 bobin, K1 13–14 NO/H1 ve 21–22 NC/H2 toplam yedi cihaz/dokuz kablo/dokuz rehber adım korunur. Son röle katmanının beş kaynak öğretim adımını dörde indirip özgün ayrıntılı açıklamayı/öğrenme hedefini silmesi düzeltildi; gerçek yedi cihaz türü review.componentIds listesine işlendi. Kaynak katmanındaki zaten doğru A1/A2 quiz ve sanal 24 VDC güvenlik metni değişmedi. Referans, K1 tag, kablo terminalleri/rolleri, kaynak gerilimi, malzeme, öğretim adımı ve sahte kabul fail-closed reddedilir. Native OFF→ON→OFF H1/H2 ters çalışması, bobin/NO/NC hattı kopma negatifleri PASS. Gerçek Windows/Edge, üretici/fiziksel ve bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 bağlantı onarımıyla START olmadan motor çalışması riski aynen açık."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

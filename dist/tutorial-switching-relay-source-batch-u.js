@@ -24,6 +24,45 @@ const affected=[];
 for(const r of rows){
  const l=L.byId[r.id];
  if(!l||l.topicId!=='electronic-switching'||!l.project||!Array.isArray(l.steps))throw Error('Missing relay lesson '+r.id);
+ // SC124: the fully authored MQ07 K1 lesson has seven real devices, including
+ // separate NO/NC contacts. Check every terminal and role BEFORE the generic
+ // accepted-lesson early return, so forged acceptance cannot bypass the guard.
+ let source124=null;
+ if(r.id==='electronic-switching-src-01'&&l.pedagogyReview?.noSubstitute===true){
+  const parts=[['g1','arduino-bench-supply','G1'],['b','push-no','S1'],
+   ['k','coil-relay','K1'],['h','lamp-green','H1'],['q','contact-no','K1'],
+   ['nc','contact-nc','K1'],['h2','lamp-red','H2']];
+  const routes=[['g1/P>b/13','CONTROL'],['b/14>k/A1','CONTROL'],
+   ['k/A2>g1/M','0V'],['g1/P>q/13','CONTROL'],['q/14>h/X1','CONTROL'],
+   ['h/X2>g1/M','0V'],['g1/P>nc/21','+24V'],['nc/22>h2/X1','SIGNAL'],
+   ['h2/X2>g1/M','0V']];
+  const p=l.project,review=l.pedagogyReview;
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  if(l.kind!=='wiring'||p.referenceOnly===true||
+     p.components?.length!==parts.length||p.wires?.length!==routes.length||
+     p.junctions?.length!==0||l.steps.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==5||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.components[0].dcVoltage!==24||p.components[0].currentLimit!==1||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     !l.beginnerSteps[0]?.includes('A1/A2 bobin uçlarını bul')||
+     !l.beginnerSteps[1]?.includes('K1/21–22 yolunun kapalı')||
+     !l.beginnerSteps[2]?.includes('Sanal S1 butonuna bas')||
+     !l.beginnerSteps[3]?.includes('Butonu bırakınca')||
+     !l.beginnerSteps[4]?.includes('Bobinin A1/A2 uçları')||
+     !l.explanation?.includes('K1/21–22 normalde kapalı (NC)')||
+     !l.explanation?.includes('Bu sanal modelin gerilimi 24 VDC’dir')||
+     !l.learningGoal?.includes('S1 OFF→ON→OFF')||
+     !l.summary?.includes('A1/A2 bobini')||
+     review.titleTopologyStatus!=='REVIEW'||review.physicalAcceptance!==false||
+     review.windowsVisualAcceptance!==false||review.independentPedagogicalAcceptance!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true)
+   throw Error('SC124 canonical K1 relay source changed; review required');
+  source124={summary:l.summary,learningGoal:l.learningGoal,
+   explanation:l.explanation,beginnerSteps:clone(l.beginnerSteps)};
+ }
  if(l.designStandard==='rich-reference-v1'||l.pedagogyReview?.simulationAcceptance===true){affected.push(r.id+':rich-preserved');continue}
  const before=JSON.stringify(l.project),p=l.project;
  if(p.components.length!==r.parts.length||p.components.some((c,i)=>c.typeId!==r.parts[i])||p.wires.length!==r.wires||l.steps.length!==r.wires)
@@ -34,14 +73,16 @@ for(const r of rows){
   if(!ids.has(w.from?.c)||!ids.has(w.to?.c)||!stepEnds.has(JSON.stringify([w.from?.c,w.from?.p,w.to?.c,w.to?.p])))
    throw Error('Unmatched canonical terminal '+r.id);
  }
- l.learningGoal=r.goal;l.summary=r.goal;
- l.explanation=r.story+' Bu bir sanal bağlantı çalışmasıdır; gerçek cihazın ölçülmüş çalışma garantisi değildir.';
- l.beginnerSteps=clone(r.steps);
+ l.learningGoal=source124?source124.learningGoal:r.goal;
+ l.summary=source124?source124.summary:r.goal;
+ l.explanation=source124?source124.explanation:r.story+' Bu bir sanal bağlantı çalışmasıdır; gerçek cihazın ölçülmüş çalışma garantisi değildir.';
+ l.beginnerSteps=source124?source124.beginnerSteps:clone(r.steps);
  l.quiz={question:r.question,options:clone(r.answers),answer:0,why:r.why};
  l.safety='Yalnız sanal 24 VDC röle devresinde çalışılır; gerçek enerjili tesisata bağlantı yapılmaz.';
  l.pedagogyReview={...(l.pedagogyReview||{}),
   version:'v1.19.20-switching-relay-batch-u',
   reviewed:true,codeImplemented:true,sourceCircuitPreserved:true,
+  ...(source124?{componentIds:r.parts.slice(),version:'20261130-sc124-relay-preserved1'}:{}),
   simulationAcceptance:l.pedagogyReview?.simulationAcceptance??false,
   visualAcceptance:l.pedagogyReview?.visualAcceptance??false};
  if(JSON.stringify(l.project)!==before)throw Error('Canonical project modified '+r.id);
