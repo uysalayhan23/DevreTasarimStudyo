@@ -6991,16 +6991,17 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('q1','fga25n120antd-igbt',1020,420,'Q1','FGA25N120ANTD · IGBT G/C/E',{mq07DcPwmDimmer:true}),
   C('h1','standard-light',1320,240,'H1','12 V sanal dimmer yükü',{resistance:120,mq07DcPwmLamp:true})
  ];
+ p.colorRoles={...p.colorRoles,'#8b5a2b':'DC+','#8b5cf6':'SIGNAL','#808080':'CONTROL'};
  p.wires.push(
-  W('g1','P','pwm1','V+','G1/P → PWM1/V+','PWM üretecinin gerçek elektriksel besleme ucu.'),
+  W('g1','P','pwm1','V+','G1/P → PWM1/V+','PWM üretecinin sanal 12 V DC pozitif besleme ucu.','#8b5a2b','DC+'),
   W('pwm1','GND','g1','M','PWM1/GND → G1/M','PWM üreteci ile IGBT ortak referansı.','#111827','0V'),
   W('pwm1','OUT','rg','1','PWM1/OUT → RG/1','Kare dalga gate direnç yoluna gider.','#8b5cf6','SIGNAL'),
   W('rg','2','q1','G','RG/2 → Q1/G','IGBT gate kontrolü.','#8b5cf6','SIGNAL'),
   W('rp','1','q1','G','RP/1 → Q1/G','Gate referans direnci.','#8b5cf6','SIGNAL'),
   W('rp','2','g1','M','RP/2 → G1/M','Gate referansı emitter ile ortak.','#111827','0V'),
   W('q1','E','g1','M','Q1/E → G1/M','IGBT emitter DC dönüş hattı.','#111827','0V'),
-  W('g1','P','h1','X1','G1/P → H1/X1','Sanal lambanın beslemesi.'),
-  W('h1','X2','q1','C','H1/X2 → Q1/C','IGBT collector yük akım yolu.','#8b5cf6','SIGNAL')
+  W('g1','P','h1','X1','G1/P → H1/X1','Sanal lambanın 12 V DC pozitif beslemesi.','#8b5a2b','DC+'),
+  W('h1','X2','q1','C','H1/X2 → Q1/C','IGBT collector üzerinden anahtarlanan yük güç dönüşü, gate sinyali değildir.','#808080','CONTROL')
  );
  setLesson(l,p,{kind:'wiring',
   summary:'12 V DC PWM ile IGBT kontrollü sanal ışık kısma. Duty 0–100% elektriksel ON/OFF örneklenir; AC faz dimmeri değildir.',

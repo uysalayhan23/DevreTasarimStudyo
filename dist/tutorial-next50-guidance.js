@@ -965,6 +965,111 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC134_PWM_MOTOR_VIRTUAL_DUTY_NOT_RPM_OR_PHYSICAL_WINDOWS_ACCEPTANCE'};
  }
+ // SC135 authored DC PWM / FGA25N120ANTD IGBT is six wired parts.
+ // Do NOT catch its same-ID older three-part AC-wall-switch quiz outline:
+ // that outline also contains a component named g1, but has no pwm1.
+ if(i===13&&((l.kind==='wiring'&&l.project?.components?.length>=6)||
+    l.project?.components?.some(c=>c.id==='pwm1')||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.titleTopologyStatus==='REVIEW_DC_PWM_IGBT_DIMMER_NOT_AC_PHASE')){
+  const p=l.project,parts=[
+   ['g1','arduino-bench-supply','G1'],['pwm1','virtual-pwm-generator-v1','PWM1'],
+   ['rg','resistor','RG'],['rp','resistor','RP'],
+   ['q1','fga25n120antd-igbt','Q1'],['h1','standard-light','H1']
+  ],routes=[
+   ['g1/P>pwm1/V+','DC+','#8b5a2b'],['pwm1/GND>g1/M','0V','#111827'],
+   ['pwm1/OUT>rg/1','SIGNAL','#8b5cf6'],['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['rp/1>q1/G','SIGNAL','#8b5cf6'],['rp/2>g1/M','0V','#111827'],
+   ['q1/E>g1/M','0V','#111827'],['g1/P>h1/X1','DC+','#8b5a2b'],
+   ['h1/X2>q1/C','CONTROL','#808080']
+  ],values=[['g1','dcVoltage',12],['pwm1','frequencyHz',1000],
+   ['pwm1','dutyPercent',50],['rg','resistance',1000],
+   ['rp','resistance',100000],['h1','resistance',120]],
+  originalSteps=[
+   'Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'
+  ],oldQuiz={
+   question:'“IGBT ile dimmer” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız 12 V DC sanal PWM/IGBT yük deneyi. AC şebeke faz dimmeri ve gerçek sürücü tasarımı değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  cfg=review.igbtVirtual,
+  valid=!!(l.kind==='wiring'&&l.title==='IGBT ile dimmer'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===9&&
+   p.junctions?.length===0&&l.steps?.length===9&&l.materials?.length===6&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   values.every(([name,key,v])=>p.components.find(c=>c.id===name)?.[key]===v)&&
+   p.components[0].sourceEnabled!==false&&p.components[4].mq07DcPwmDimmer===true&&
+   unaccepted(p.components[4].physicalAcceptance)&&p.components[5].mq07DcPwmLamp===true&&
+   p.wires.every(matches)&&l.steps.every((step,j)=>matches(step,j)&&
+    step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz?.answer===0&&l.quiz?.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('AC faz dimmeri değildir')&&
+   l.explanation?.includes('FGA25N120ANTD IGBT')&&
+   l.explanation?.includes('ölçülmüş lümen')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='REVIEW_DC_PWM_IGBT_DIMMER_NOT_AC_PHASE'&&
+   review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+   review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   review.independentPedagogicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.realPhotometryAccepted)&&
+   review.catalogProductId==='fga25n120antd-igbt'&&
+   review.actualManufacturerModelRecorded===true&&
+   cfg?.realAcDimmer===false&&cfg.manufacturerCalibrated===false&&
+   cfg.normalizedBrightnessOnly===true);
+  if(!valid)throw Error('SC135 canonical 6-part 9-wire IGBT DC PWM dimmer source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'G1 12 V sanal DC kaynağı, PWM1 1000 Hz, RG 1 kΩ, RP 100 kΩ, FGA25N120ANTD Q1 G/C/E ve H1 yükünü ayrı tanı.',
+   'G1/P → PWM1/V+ beslemesini ve PWM1/GND → G1/M ortak 0 V referansını doğrula; PWM1 OUT enerji kaynağı değildir.',
+   'PWM1/OUT → RG/1 → RG/2 → Q1/G gate kontrol yolunu incele; RG gate akımı geçiş yolundadır.',
+   'RP/1 → Q1/G, RP/2 → G1/M gate-emitter referansını ve Q1/E → G1/M dönüşünü ayırt et.',
+   'G1/P → H1/X1 ve H1/X2 → Q1/C ayrı yük güç koludur; collector hattı gate SIGNAL değildir.',
+   'PWM1 1000 Hz için 1 ms periyot vardır; %0/%25/%50/%75/%100 duty, sadece sanal ON süresi oranıdır.',
+   '%50 duty ile 0 ms ve 0,25 ms Q1/H1 ON, 0,75 ms OFF fazını ayrı çöz; %75 için tam 0,75 ms sınırda OFF olabilir.',
+   'RG gate, PWM1 OUT, Q1/C veya Q1/E koparsa H1 enerjilenmez; RP dönüşü açıkken güvenli fiziksel OFF garantisi verme.',
+   'Q1/C–E bypass yapıldığında duty %0 olsa bile H1 ON olabilir: normalize %0 parlaklık güvenli bağlantı kabulü değildir.',
+   'Farklı Kaydet/parse ve STOP ile yeniden başlat; normalize ON-zamanı gerçek lümen, FGA25N120ANTD termik veya AC faz dimmeri değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    '%0/%25/%50/%75/%100 PWM duty için 0 / 0,25 / 0,75 ms Native IGBT ve H1 fazlarını karşılaştır.',
+    'RG, RP, PWM OUT, Q1/C, Q1/E kopuklukları ve C–E bypass kısa yolunu ayrı deneyerek güvenli kabul yapma.',
+    'Farklı Kaydet/parse ve STOP sonrası sanal durumu sıfırla; gerçek lümen ve AC faz kabulü ilan etme.'],
+   observations:['1 kHz PWM için 1 ms periyot; %0/%25/%50/%75/%100 eğitsel normalize H1 ON-zamanıdır.',
+    'Sanal G–E yüksek faz ≈11,88 V, düşük faz 0 V; projede gerçek voltmetre veya fotometre bulunmaz.',
+    'IGBT C/E yük yolu gate sinyal kolu değildir; yüzer RP fiziksel güvenli OFF kanıtlamaz.',
+    'C–E bypass H1 enerjisini duty %0 komutundan bağımsız tutabilir; gerçek AC/termal güvenlik ölçülmedi.']};
+  l.quiz={question:'1000 Hz DC PWM ile FGA25N120ANTD IGBT G/C/E ve H1 yükü için hangi ifade doğrudur?',
+   options:['%50 duty 1 ms periyotta 0,5 ms ideal ON komutudur; gate ve collector/emitter yük yolu ayrıdır, gerçek lümen ölçülmez.',
+    '%50 duty gerçek AC şebeke faz açısını ve ölçülmüş %50 lümeni garanti eder.',
+    'RP kopuk veya C–E bypass varken %0 duty gerçek elektriksel güvenli OFF demektir.'],
+   answer:0,why:'PWM duty, IGBT gate kontrolünün 1 ms periyotta ON süresi oranıdır; collector-emitter üzerinden H1 güç yolu ayrı incelenir. Normalize parlaklık gerçek lümen veya AC faz ölçümü değildir.'};
+  l.pedagogyReview={...review,version:'20261130-sc135-igbt-dc-pwm1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   realPhotometryAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC135_LOW_VOLTAGE_DC_PWM_NOT_AC_PHASE_PHOTOMETRY_OR_PHYSICAL_IGBT_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

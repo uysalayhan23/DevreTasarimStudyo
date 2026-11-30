@@ -500,6 +500,19 @@
       "note": "SC134 gerçek 9 katalog bileşeni/11 pin uçlu kablosu eski aynı-ID 6 Arduino/BJT kavramsal outline'dan ayrı korunur. M1/−→Q1/D anahtarlanan yük dönüşü DC+ değil CONTROL olarak, VG prob kabloları MEASURE olarak işaretlendi. Temassız vgr/vgb sanal TIP yanlış 0V yerine OL/uyarı, gerçek aynı düğüm 0V ve ters okumada eksi gerilim kalır. PWM öğretim eylemi kopuk RG/güç/RP/ölçüm ve D–S bypass için başarılı doğrulama ilan etmez, null/boş duty reddedilir. Son overlay tam 9/11 kaynak ve referans/parametre/prob, eski dört kavramsal başlangıç adımı, quiz, materyal, sahte kabul değerleri için fail-closed; son pedagojide 13 gerçek adım, tüm 11 kablo pratiği, 1kHz faz ve motor hızı sınırlarını öğreten quiz vardır. Duty %50 gerçek %50 RPM veya ölçülmüş 6V motor gerilimi değildir. Native STOP/SaveAs ve SC129–133/331 normal korumalar, sıralı 0 COMPLETE korunur; fiziksel, Windows ve bağımsız kabul REVIEW/NOT_RUN."
     },
     {
+      "lessonId": "electronic-switching-src-12",
+      "sequence": 135,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "5bafbf65f5032a7b70511b6a0500e6829b9f5b37",
+      "pending": [
+        "SC135 authored sanal 12 V DC G1, PWM1 1000Hz, RG1kΩ/RP100kΩ, FGA25N120ANTD IGBT G/C/E ve H1 120Ω 6 cihaz/9 kablo; gerçek Windows/Edge/3D terminal, kaydet/yeniden açma ve bağımsız pedagojik görsel kabulü NOT_RUN",
+        "Duty %0/%25/%50/%75/%100 ile 1 ms sanal PWM örnekli normalize parlaklık gerçekte ölçülmüş lümen, AC faz-açılı dimmer, FGA25N120ANTD VCE(sat), gate yükü, kuyruk akımı, termal/SOA/üretici kalibrasyonu veya fiziksel elektrik güvenliği değildir; fiziksel kabul NOT_RUN",
+        "SC135 250ms örnekleme 1kHz PWM yüksek fazını alias eder; Native.solveSc12DimmerCycle alt fazları ayrı örnekler. SC331 K1 A1/A2 START'sız rearm OPEN/BLOCKED/REVIEW, normal 3000ms STOP ve Siemens 3RH2911 NC21/22 korunacak"
+      ],
+      "note": "SC135 gerçek authored 6 cihaz/9 terminal kablosu, eski aynı-ID 3 cihazlı/3 kablolu supply-1p/wall-switch/ceiling-light outline'dan ayrıdır. Sanal 12V G1/P→PWM1/V+ ve G1/P→H1/X1 DC+ kahverengi, H1/X2→Q1/C anahtarlanan yük dönüşü SIGNAL gate mor yerine gri CONTROL oldu. UI butonu geçersiz duty, kopuk PWM/RG/RP/Q1 C/E/H1 yolu veya C–E bypass ile başarılı sınama vermiyor; Native faz örnekleriyle 0/25/50/75/100 doğrulanır. Son katman tam 6/9 parametre/ref/terminal/rol/renk/materyal/dört özgün pedagojik adım ve sahte fiziksel/üretici/Windows/AC/photometry kabulünü fail-closed reddeder, eski kavramsal outline korunur. Dört özgün adım + on PWM/IGBT deney adımı, 9/9 kablo uygulama rehberi ve PWM sınavı eklendi; normalize parlaklık gerçek lümen değildir. SC129–134/331 emniyet sınırları, 0 COMPLETE, Golden ve Actions kilitleri korunur; Windows ve fiziksel kabul REVIEW/NOT_RUN."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
