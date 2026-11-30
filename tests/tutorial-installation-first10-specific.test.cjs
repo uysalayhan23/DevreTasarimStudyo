@@ -11,7 +11,7 @@ test('SC112-121: ten unique installation lessons retain source circuits',()=>{
   const l=L.byId[id];assert.ok(l,id);
   const prior=JSON.parse(before.get(id));
   assert.equal(JSON.stringify({project:l.project,steps:l.steps}),JSON.stringify({project:prior.project,steps:prior.steps}),'canonical changes '+id);
-  assert.equal(l.beginnerSteps.length,id===ids[0]||id===ids[1]?5:3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
+  assert.equal(l.beginnerSteps.length,ids.slice(0,3).includes(id)?5:3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
   assert.ok(!questions.has(l.quiz.question));questions.add(l.quiz.question);
   if(id===ids[0]){
    assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
@@ -21,6 +21,10 @@ test('SC112-121: ten unique installation lessons retain source circuits',()=>{
    assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
    assert.equal(l.explanation,prior.explanation);
    assert.equal(l.quiz.question,'Komütatörün iki kolu hangi işi yapar?');
+  }else if(id===ids[2]){
+   assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
+   assert.equal(l.explanation,prior.explanation);
+   assert.equal(l.quiz.question,'İki vaviyenin arasında bulunan iki hat ne işe yarar?');
   }else assert.match(l.explanation,/gerçek sahada doğrulanmış bir kablolu uygulama değildir/);
   assert.equal(l.pedagogyReview.visualAcceptance,false);
   assert.equal(l.pedagogyReview.simulationAcceptance,false);

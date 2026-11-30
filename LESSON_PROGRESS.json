@@ -222,7 +222,7 @@
       "sequence": 112,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "1dad1a28e21e19aad794d0cb727d3b422887b4df",
+      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/Q1/S1/H1 sanal şemasının dört bağlantısı, beş özgün öğretim adımı, aç/kapa/koruma deneyleri ve kayıt-yeniden açma görsel kabulü",
         "Bağımsız pedagojik kabul ve gerçek tesisatın koruma seçimi, PE sürekliliği, tesisat testleri ve yetkin kişi doğrulaması; native sanal devre fiziksel tesisat güvenliği kanıtı değildir"
@@ -234,12 +234,24 @@
       "sequence": 113,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "1dad1a28e21e19aad794d0cb727d3b422887b4df",
+      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1, S1, H1/H2, altı kablo ve beş özgün anlatım adımının görsel/etkileşimsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek 230 VAC tesisatın koruma/PE/akım ölçümü ve yetkin kişi kabulü; yalnız native sanal kontak simülasyonu fiziksel tesisat testi değildir"
       ],
       "note": "SC113 iki bağımsız anahtar kolu (S1/1–2 ve S1/3–4), iki lamba, altı özgün bağlantı ve beş öğrenme adımı son genel öğretici katmanda korunur. Kaynak açıklaması geri kazanıldı ve iki ayrı kola özgü yanlışlanabilir quiz sağlandı. Sahte cihaz/kablo/bağlantı adımı koruma kapısını geçemez. Native dört kontak kombinasyonu PASS; gerçek Windows/Edge ve fiziksel kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 riskini değiştirmez."
+    },
+    {
+      "lessonId": "installation-systems-src-03",
+      "sequence": 114,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-installation-first10-specific.js",
+      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde G1/S1/S2/H1, iki gezgin hattı, beş kablo ve özgün beş adımın etkileşim/görsel kabulü; kayıt-yeniden açma testi",
+        "Bağımsız pedagojik ve gerçek AC tesisat koruması, PE sürekliliği, vaviyen ürün uçları ve fiziksel tesisat kabulü; native simülasyon gerçek elektrik güvenlik testi değildir"
+      ],
+      "note": "SC114 iki vaviyenin 11 ortak ve 12/14 gezgin terminallerini içeren dört özgün cihaz/beş bağlantı ve beş öğrenme adımı son genel öğretici katmanda korunur. Konuya ait gezgin soru/yanıtı geri getirildi, sahte cihaz/ref/terminal veya yönlendirilmiş adım reddedildi. Native dört vaviyen kombinasyonu PASS; Windows/Edge ve fiziksel kabul NOT_RUN, COMPLETE değil. SC331 K1 A1/A2 riski açık kalır."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

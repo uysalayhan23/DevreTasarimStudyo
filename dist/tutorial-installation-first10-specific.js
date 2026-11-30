@@ -44,6 +44,29 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===2){
+  // SC114 has two live three-terminal two-way switches and a validated traveler pair.
+  const parts=[['g1','supply-1p','G1'],['s1','wall-vavien','S1'],
+   ['s2','wall-vavien','S2'],['h','ceiling-light','H1']];
+  const endpoints=['g1/L>s1/11','s1/12>s2/12','s1/14>s2/14',
+   's2/11>h/X1','h/X2>g1/N'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j])||
+     l.steps?.length!==endpoints.length||l.steps.some((w,j)=>pair(w)!==endpoints[j])||
+     l.beginnerSteps?.length!==5||!l.explanation?.includes('S1/12 → S2/12'))
+   throw Error('SC114 canonical two-way traveler source changed; review required');
+  l.quiz={question:'İki vaviyenin arasında bulunan iki hat ne işe yarar?',
+   options:['Anahtarların seçtiği güzergâhı taşır','İki ayrı nötr sağlar',
+    'PE üzerinden lamba besler'],answer:0,
+   why:'S1 ve S2 ortak 11 uçları arasında 12 ve 14 gezginleri alternatif sanal faz yoludur. S1 veya S2 konumunun değişmesi H1 durumunu değiştirir; gerçek tesisat kabulü değildir.'};
+  l.pedagogyReview={...l.pedagogyReview,version:'20261130-sc114-two-way-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
