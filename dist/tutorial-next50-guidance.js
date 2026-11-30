@@ -853,6 +853,118 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC133_VIRTUAL_IRF540N_FUNCTION_NOT_PHYSICAL_HEALTH_OR_WINDOWS_ACCEPTANCE'};
  }
+ // SC134: the authored 9-device PWM motor laboratory is distinct from the
+ // older same-ID Arduino/BJT conceptual outline (6 devices, 9 routes).
+ // A stable Native result is not sufficient proof of correct wiring or RPM.
+ if(i===12&&((l.kind==='wiring'&&l.project?.components?.length>=8)||
+    l.project?.components?.some(c=>c.id==='pwm1'||c.id==='g1')||
+    review.titleTopologyStatus==='VIRTUAL_PWM_MOSFET_MOTOR_NATIVE_SWITCHING'||
+    l.project?.projectId==='tutorial-session-source-'+id)){
+  const p=l.project,parts=[
+   ['g1','arduino-bench-supply','G1'],['pwm1','virtual-pwm-generator-v1','PWM1'],
+   ['rg','resistor','RG'],['rp','resistor','RP'],['q1','irf540n-mosfet','Q1'],
+   ['m1','motor-dc','M1'],['vg','unit-ut33d-plus','VG'],
+   ['vgr','test-probe-red','PR'],['vgb','test-probe-black','PB']
+  ],routes=[
+   ['g1/P>pwm1/V+','DC+','#b57b40'],['pwm1/GND>g1/M','0V','#111827'],
+   ['pwm1/OUT>rg/1','SIGNAL','#8b5cf6'],['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['rp/1>q1/G','SIGNAL','#8b5cf6'],['rp/2>g1/M','0V','#111827'],
+   ['q1/S>g1/M','0V','#111827'],['g1/P>m1/+','DC+','#b57b40'],
+   ['m1/−>q1/D','CONTROL','#808080'],
+   ['vg/V>vgr/PLUG','MEASURE','#e53935'],
+   ['vg/COM>vgb/PLUG','MEASURE','#111827']
+  ],values=[['g1','dcVoltage',12],['pwm1','frequencyHz',1000],
+   ['pwm1','dutyPercent',50],['rg','resistance',1000],
+   ['rp','resistance',100000],['vg','meterPosition',3]],
+  initialSteps=[
+   'Önce devrenin amacı: MOSFET ile DC motor hızının neden PWM ile değiştiğini öğrenmek.',
+   'Ekranda kablolu bir laboratuvar ağı olmadığını tespit et; referans materyalini canlı devre sanma.',
+   'Duty cycle arttığında beklenen eğilimi açıkla; motor/PWM simülasyonu yoksa sonucu sayısallaştırma.',
+   'Bu dersin kablolu simülasyon ve gerçek ölçüm sonucu henüz kabul edilmemiştir.'
+  ],oldQuiz={
+   question:'“MOSFET ile DC motor hız kontrolü” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız sanal düşük gerilimli anahtarlama ve öğretici veri; gerçek bir motor sürücüsü veya fiziksel kablolama talimatı değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  cfg=review.mq05PwmVirtual,
+  valid=!!(l.kind==='wiring'&&l.title==='MOSFET ile DC motor hız kontrolü'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===9&&p.wires?.length===11&&
+   p.junctions?.length===0&&l.steps?.length===11&&l.materials?.length===9&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#b57b40']==='DC+'&&
+   p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   values.every(([name,key,value])=>p.components.find(c=>c.id===name)?.[key]===value)&&
+   p.components[0].sourceEnabled!==false&&p.components[4].mq07MosfetHealth===true&&
+   p.components[4].physicalAcceptance!==true&&
+   p.components[7].probeTarget?.c==='q1'&&p.components[7].probeTarget?.p==='G'&&
+   p.components[8].probeTarget?.c==='q1'&&p.components[8].probeTarget?.p==='S'&&
+   p.wires.every(matches)&&l.steps.every((step,j)=>matches(step,j)&&
+     step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+     typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===initialSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz?.answer===0&&
+   l.quiz?.why===oldQuiz.why&&l.quiz.options?.length===3&&
+   l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('%0 / %50 / %100')&&
+   l.explanation?.includes('T=1/1000 Hz=1 ms')&&
+   l.explanation?.includes('motor uçlarında ölçülmüş DC gerilim ya da hız değildir')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='VIRTUAL_PWM_MOSFET_MOTOR_NATIVE_SWITCHING'&&
+   review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+   review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   review.independentPedagogicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.motorSpeedAccepted)&&
+   cfg?.supplyV===12&&cfg.frequencyHz===1000&&cfg.validDuty?.join(',')==='0,50,100'&&
+   cfg.realRpmModel===false&&cfg.motorSpeedVerified===false&&cfg.physicalAcceptance===false);
+  if(!valid)throw Error('SC134 canonical 9-device 11-wire PWM motor source, probes or acceptance changed; review required');
+  l.beginnerSteps=[
+   'G1 sanal 12 V, PWM1 1000 Hz, RG 1 kΩ, RP 100 kΩ, Q1 IRF540N G/D/S, M1 ve VG iki sanal probu ile tanış.',
+   'G1/P → PWM1/V+ ve PWM1/GND → G1/M: PWM1 beslemesi ve 0 V ortak referansını denetle.',
+   'PWM1/OUT → RG/1 → RG/2 → Q1/G kontrol yolunu ve Q1/S → G1/M dönüşünü çiz; sinyal ve motor akımı ayrı yollardır.',
+   'RP/1 → Q1/G ve RP/2 → G1/M gate pull-down bağlantısını doğrula; açık RP gerçek güvenli OFF kanıtlamaz.',
+   'G1/P → M1/+ ve M1/− → Q1/D anahtarlanan yük yolunu incele; Q1/D motorun 12 V doğrudan beslemesi değildir.',
+   'VG/V → vgr/PLUG (Q1/G) ve VG/COM → vgb/PLUG (Q1/S) ölçüm yolunu kontrol et.',
+   'PWM1 1000 Hz için periyot T=1 ms; %50 duty komutunda teorik 0,5 ms ON ve 0,5 ms OFF fazı vardır.',
+   'PWM1 %0 duty seç; 0 / 0,25 / 0,75 ms örneklerinde Q1 ve M1 OFF, VG G–S yaklaşık 0 V bekle.',
+   'PWM1 %50 duty seç; 0 ms ve 0,25 ms ON, 0,75 ms OFF fazlarını ayrı gözle; hız ve DC motor gerilimi ölçülmüş değildir.',
+   'PWM1 %100 duty seç; üç fazda Q1/M1 ON ve VG yüksek (~11,88 V) olur; sonra %0 ile OFF durumuna dön.',
+   'RG→Q1/G ve M1→Q1/D kopukluğunda motor OFF; RP dönüşü yüzerken fiziksel OFF güvenilir değildir. D–S bypass risktir.',
+   'VG kırmızı/siyah sanal prob temassızsa OL ve uyarı bekle; aynı gerçek düğümde iki temas gerçek 0 V olabilir.',
+   'Farklı Kaydet (Save As)/parse ve STOP ile başlangıcı yenile; %50 duty, %50 RPM veya ölçülmüş 6 V motor gerilimi değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+     ' ('+step.role+'). '+step.why),
+    '%0 / %50 / %100 duty ile 0 / 0,25 / 0,75 ms fazlarını ve VG G–S anlık değerini karşılaştır.',
+    'RG gate, RP pull-down ve M1 güç hattı kopukluklarını ayrı sınayarak güvenli OFF hakkında fiziksel hüküm verme.',
+    'VG sanal probun OL/0 V farkını, Farklı Kaydet/parse ve STOP sonrası sıfırlanmış durumu doğrula.'],
+   observations:['%0 duty tüm fazlarda Q1/M1 OFF; %50 duty 0 ve 0,25 ms ON, 0,75 ms OFF; %100 sürekli ON komutudur.',
+    'VG sanal G–S yüksek faz ≈11,88 V, düşük faz 0 V; açık prob OL/uyarı gösterir.',
+    'M1 hız eğilimi gerçek RPM değildir; 12 V × %50=6 V yalnız ideal komut ortalaması, ölçülmüş motor gerilimi değildir.',
+    'Kopuk RG/M1 ve D–S bypass koşulları simülasyon olgularıdır; termal, geri EMK veya fiziksel kabul yoktur.']};
+  l.quiz={question:'1000 Hz PWM1, %50 duty ile IRF540N üzerinden sürülen M1 için hangi yorum doğrudur?',
+   options:['1 ms periyotta ideal komut 0,5 ms ON/0,5 ms OFF olur; VG G–S ve güç yolu ayrı izlenir, %50 RPM kanıtlanmaz.',
+    '12 V × %50, motor terminallerinde ölçülmüş tam 6 V DC ve kesin %50 RPM demektir.',
+    'RP gate pull-down kopunca gerçek MOSFET her koşulda güvenli OFF olur.'],
+   answer:0,why:'PWM duty yalnız gate kontrolünün 1 ms içindeki ON süresini anlatır; M1 motorun fiziksel hızı, termal davranışı ve yük gerilimi ölçülmedi.'};
+  l.pedagogyReview={...review,version:'20261130-sc134-pwm-motor-source1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   motorSpeedAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC134_PWM_MOTOR_VIRTUAL_DUTY_NOT_RPM_OR_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

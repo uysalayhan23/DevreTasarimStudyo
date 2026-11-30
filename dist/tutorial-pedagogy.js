@@ -6638,7 +6638,7 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('vgr','test-probe-red',700,535,'PR','VG kırmızı sanal prob',{sc11MeasurementProbe:true,probeTarget:{c:'q1',p:'G'}}),
   C('vgb','test-probe-black',880,535,'PB','VG siyah sanal prob',{sc11MeasurementProbe:true,probeTarget:{c:'q1',p:'S'}})
  ];
- p.colorRoles={...p.colorRoles,'#b57b40':'DC+','#8b5cf6':'SIGNAL','#111827':'0V'};
+ p.colorRoles={...p.colorRoles,'#b57b40':'DC+','#8b5cf6':'SIGNAL','#111827':'0V','#808080':'CONTROL'};
  p.wires.push(
   W('g1','P','pwm1','V+','G1/P → PWM1/V+','PWM üreteci 12 V pozitif besleme.','#b57b40','DC+'),
   W('pwm1','GND','g1','M','PWM1/GND → G1/M','PWM üreteci 0 V ortak referans.','#111827','0V'),
@@ -6648,9 +6648,9 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   W('rp','2','g1','M','RP/2 → G1/M','Gate pull-down 0 V dönüşü.','#111827','0V'),
   W('q1','S','g1','M','Q1/S → G1/M','MOSFET Source 0 V güç dönüşü.','#111827','0V'),
   W('g1','P','m1','+','G1/P → M1/+','Motorun ayrı 12 V güç beslemesi.','#b57b40','DC+'),
-  W('m1','−','q1','D','M1/− → Q1/D','Motorun MOSFET üzerinden anahtarlanan yük güç yolu.','#b57b40','DC+'),
-  W('vg','V','vgr','PLUG','VG/VΩmA → kırmızı prob','Sanal gate voltaj ölçüm kablosu.','#e53935','CONTROL'),
-  W('vg','COM','vgb','PLUG','VG/COM → siyah prob','Sanal source referans ölçüm kablosu.','#111827','CONTROL')
+  W('m1','−','q1','D','M1/− → Q1/D','Motorun MOSFET üzerinden anahtarlanan yük güç yolu.','#808080','CONTROL'),
+  W('vg','V','vgr','PLUG','VG/VΩmA → kırmızı prob','Sanal gate voltaj ölçüm kablosu.','#e53935','MEASURE'),
+  W('vg','COM','vgb','PLUG','VG/COM → siyah prob','Sanal source referans ölçüm kablosu.','#111827','MEASURE')
  );
  p.projectId='tutorial-session-source-'+id;
  l.project=p;l.workspaceMode=p.workspaceMode;l.kind='wiring';

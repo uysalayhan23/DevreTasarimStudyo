@@ -487,6 +487,19 @@
       "note": "SC133 eski aynı-ID 6 parçalı Arduino/motor kavramsal outline yerine gerçek authored sanal 12 V G1/S1/RG 1 kΩ/RP 100 kΩ/IRF540N Q1 G/D/S/H1 120 Ω/VG/VL ve dört bağımsız prob ile 12 cihaz/12 gerçek tel/12 adım içerir. İki 12V G1/P pozitif hattı DC+ kahverengi; iki kontrol hattı CONTROL gri olarak ayrıldı. VG ve VL temassız/geçersiz TIP OL/uyarı, aynı geçerli düğüm gerçek 0V ve ters ölçüm -11,88V korunur. Sağlıklı-kurulum öğretim ON/OFF eylemi kopuk RG gate veya D-S bypass varken başarılı doğrulama dönmez. STOP SC132 _mq07GateSampleV ve SC133 _mq07HealthGateV geçici gözlem alanlarını temizler; SC132 zaman alt-adımı SC133'e uygulanmaz. Son katman 12 parça/12 terminal/rol/renk/parametre/prob/9 özgün adım/materyal/quiz ve bütün sahte fiziksel, Windows, bağımsız pedagoji, üretici ve native kabul tahriflerini fail-closed reddeder; eski outline korunur. Dokuz özgün başlangıç adımı üstüne dört sanal deney, 12 kablolu uygulama rehberi, gate/kontrol/yük ve RG/RP/bypass sınavı eklendi. OFF→ON→OFF VG 0/11,88/0 V, VL 0/12/0 V yalnız ideal sanal native teknik gözlemdir, gerçek IRF540N sağlamlık veya fiziksel güvenlik PASS değildir; REVIEW/0 COMPLETE."
     },
     {
+      "lessonId": "electronic-switching-src-11",
+      "sequence": 134,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "d15644438175c83220ec48fee4a4d34de78870ef",
+      "pending": [
+        "SC134 authored sanal G1/PWM1/RG/RP/IRF540N/M1/VG 9 bileşen, 11 terminal kablosu, 11 kaynak adımı, 13 öğretim adımı, quiz ve ayrı VG sanal probunun gerçek Windows/Edge 3D terminal-kablo, Save As/yeniden açma ve bağımsız pedagojik görsel kabulü NOT_RUN",
+        "1 kHz %0/%50/%100 PWM ve 0/0,25/0,75 ms yalnız Native anlık anahtarlama davranışıdır; gerçek motor RPM/tork, uçlarında ölçülmüş 6 V DC, yük akımı, geri EMK, flyback/diyot, RDS(on), üretici SOA, termal/motor fiziksel güvenlik ve donanım kabulü NOT_RUN",
+        "SC129–133 korunur; SC132 250ms örnekleme 1kHz PWM fazını alias edebilir, bu nedenle SC134 Native cycle ayrı faz örnekler. SC331 K1 A1/A2 yeniden bağlantısında START'sız motor yeniden çalışma OPEN/BLOCKED/REVIEW ve 3000ms STOP/3RH2911 NC21/22 sınırı açıktır"
+      ],
+      "note": "SC134 gerçek 9 katalog bileşeni/11 pin uçlu kablosu eski aynı-ID 6 Arduino/BJT kavramsal outline'dan ayrı korunur. M1/−→Q1/D anahtarlanan yük dönüşü DC+ değil CONTROL olarak, VG prob kabloları MEASURE olarak işaretlendi. Temassız vgr/vgb sanal TIP yanlış 0V yerine OL/uyarı, gerçek aynı düğüm 0V ve ters okumada eksi gerilim kalır. PWM öğretim eylemi kopuk RG/güç/RP/ölçüm ve D–S bypass için başarılı doğrulama ilan etmez, null/boş duty reddedilir. Son overlay tam 9/11 kaynak ve referans/parametre/prob, eski dört kavramsal başlangıç adımı, quiz, materyal, sahte kabul değerleri için fail-closed; son pedagojide 13 gerçek adım, tüm 11 kablo pratiği, 1kHz faz ve motor hızı sınırlarını öğreten quiz vardır. Duty %50 gerçek %50 RPM veya ölçülmüş 6V motor gerilimi değildir. Native STOP/SaveAs ve SC129–133/331 normal korumalar, sıralı 0 COMPLETE korunur; fiziksel, Windows ve bağımsız kabul REVIEW/NOT_RUN."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

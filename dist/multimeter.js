@@ -191,7 +191,8 @@
     (project?.tutorialLesson?.id==='electronic-switching-src-06'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-07'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-09'&&c.id==='v1')||
-    (project?.tutorialLesson?.id==='electronic-switching-src-10'&&(c.id==='vg'||c.id==='vl'));
+    (project?.tutorialLesson?.id==='electronic-switching-src-10'&&(c.id==='vg'||c.id==='vl'))||
+    (project?.tutorialLesson?.id==='electronic-switching-src-11'&&c.id==='vg');
   if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
     const Leads=typeof module==='object'&&module.exports?
       require('./probe-leads.js'):root.DTSProbeLeads;
@@ -201,7 +202,9 @@
       const ep=target&&Leads?.resolve(project,context.byId,target);
       return !!(ep&&(!ep.j||project.wires.some(w=>[w.from,w.to].some(e=>e?.j===ep.j))));
     };
-    if(!contacted(prefix+'-red')||!contacted(prefix+'-black')){
+    // SC134's authored probes use vgr/vgb, not the older vg-red/vg-black naming.
+    const sc134=project?.tutorialLesson?.id==='electronic-switching-src-11'&&c.id==='vg';
+    if(!contacted(sc134?'vgr':prefix+'-red')||!contacted(sc134?'vgb':prefix+'-black')){
       c._meter={display:'OL',unit:'V',value:null,
         warning:'Ölçüm probu açık veya temas yok. Kırmızı ve siyah prob uçlarını ölçüm noktalarına dokundurun.',
         beep:false,mode,range};
