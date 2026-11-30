@@ -12,7 +12,10 @@ function trace(change=p=>p){
   sw.state=ms>=250&&ms<1250;
   const result=Native.solve(p,defs,{now:ms});
   assert.ok(result.stable&&!result.blocked&&!result.shortCircuit&&!result.oscillating,'native solver unstable at '+ms);
-  assert.equal(meter._meter?.warning,'','UT33D+ connection at '+ms);
+  if(!cap){
+   assert.equal(meter._meter?.display,'OL','removed C1 cannot retain a measurable probe target');
+   assert.match(meter._meter?.warning||'',/prob|temas|uç/i);
+  }else assert.equal(meter._meter?.warning,'','UT33D+ connection at '+ms);
   rows.push({ms,gate:q._mq07GateSampleV,cap:cap?._capacitorVoltage,mosfet:!!q._mosfetOn,lamp:!!lamp._active,meter:meter._meter?.display});
  }
  return rows;

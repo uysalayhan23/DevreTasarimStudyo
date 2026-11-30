@@ -189,7 +189,8 @@
     (project?.tutorialLesson?.id==='measurement-workshop-src-10'&&c.id==='mm')||
     (project?.tutorialLesson?.id==='electronic-switching-src-04'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-06'&&c.id==='v1')||
-    (project?.tutorialLesson?.id==='electronic-switching-src-07'&&c.id==='v1');
+    (project?.tutorialLesson?.id==='electronic-switching-src-07'&&c.id==='v1')||
+    (project?.tutorialLesson?.id==='electronic-switching-src-09'&&c.id==='v1');
   if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
     const Leads=typeof module==='object'&&module.exports?
       require('./probe-leads.js'):root.DTSProbeLeads;

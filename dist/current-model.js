@@ -1362,7 +1362,7 @@
   }
   for(const b of reactive){
    const va=secondary.get(b.a)||[0,0],vb=secondary.get(b.b)||[0,0],vr=[va[0]-vb[0],va[1]-vb[1]],vm=Math.hypot(vr[0],vr[1]);let amps=current(b,secondary);
-   if(b.role==='capacitor-dc'){const signed=(vr[0]-b.previous)/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly&&!(['electronic-switching-src-06','electronic-switching-src-07'].includes(project?.tutorialLesson?.id)&&b.c.id==='c1'&&Number.isFinite(b.c._reactiveNow)&&now<=b.c._reactiveNow)){b.c._capacitorVoltage=vr[0];b.c._reactiveNow=now}}
+   if(b.role==='capacitor-dc'){const signed=(vr[0]-b.previous)/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly&&!(['electronic-switching-src-06','electronic-switching-src-07','electronic-switching-src-09'].includes(project?.tutorialLesson?.id)&&b.c.id==='c1'&&Number.isFinite(b.c._reactiveNow)&&now<=b.c._reactiveNow)){b.c._capacitorVoltage=vr[0];b.c._reactiveNow=now}}
    else if(b.role==='inductor-dc'){const signed=b.previous+vr[0]/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly){b.c._inductorCurrent=signed;b.c._reactiveNow=now}}
    else if(!options.sampleOnly)b.c._reactiveNow=now;
    b.c._currentValue=amps;b.c._voltageValue=vm;b.c._reactiveVoltage=vm;b.c._reactiveCurrent=amps;b.c._reactiveModel=b.reactiveType==='C'?(b.role.endsWith('-ac')?'C · Xc=1/(2πfC)':'C · i=C·dv/dt'):(b.role.endsWith('-ac')?'L · Xl=2πfL':'L · v=L·di/dt');

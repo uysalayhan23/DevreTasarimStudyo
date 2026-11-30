@@ -629,6 +629,112 @@ for(let i=0;i<50;i++){
      why:'Ortak emiter ve Q1/C → RFB → Q2/B geri beslemesi iki ayrı geçişi mümkün kılabilir. Giriş yönünü değiştirip aynı girişte geçmişe bağlı kararlı durum gözlenmeden native histerezis doğrulanmış değildir.'};
    l.learningSupport.schmittNativeReviewCaution=caution;
  }
+ // SC132: retain the real ten-part 12 V FET/RC source. The older two-symbol
+ // JFET outline with this lesson ID is not a substitute for these 12 wires.
+ if(i===10&&((l.kind==='wiring'&&l.title===titles[i]&&
+    l.project?.components?.some(c=>c.id==='g1'||c.id==='sw'))||
+    review.titleTopologyStatus==='VIRTUAL_FET_RC_DELAY_STOP_SOURCE_ALIGNED'||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    l.project?.components?.some(c=>c.id==='q1'&&c.mq07FetRcDelay===true))){
+  const p=l.project,parts=[
+    ['g1','arduino-bench-supply','G1'],['sw','push-no','S1'],
+    ['rc','resistor','RŞ'],['c1','capacitor','C1'],['rd','resistor','RD'],
+    ['q1','mosfet-n','Q1'],['h1','standard-light','H1'],
+    ['v1','unit-ut33d-plus','V1'],['v1-red','test-probe-red','PRV1'],
+    ['v1-black','test-probe-black','PBV1']
+   ],routes=[
+    ['g1/P>sw/13','DC+','#8b5a2b'],['sw/14>rc/1','CONTROL','#8b5a2b'],
+    ['rc/2>c1/1','SIGNAL','#43a047'],['rc/2>q1/G','SIGNAL','#43a047'],
+    ['c1/2>g1/M','0V','#111827'],['rd/1>c1/1','CONTROL','#8b5a2b'],
+    ['rd/2>g1/M','0V','#111827'],['q1/S>g1/M','0V','#111827'],
+    ['g1/P>h1/X1','DC+','#8b5a2b'],['h1/X2>q1/D','CONTROL','#8b5a2b'],
+    ['v1/V>v1-red/PLUG','MEASURE','#e53935'],
+    ['v1/COM>v1-black/PLUG','MEASURE','#111827']
+   ],values=[['g1','dcVoltage',12],['rc','resistance',1000],
+    ['c1','capacitance',.0001],['rd','resistance',20000],
+    ['h1','resistance',120],['v1','meterPosition',3]],
+   originalSteps=[
+    'Sanal G1 12 VDC ve S1/13-14 butonuyla şarj kontrol kolunu bul.',
+    'RŞ 1 kΩ sonrası C1/1 ile Q1/G’nin aynı kontrol düğümünde olduğunu göster.',
+    'C1/2 ve Q1/S terminallerinin 0 V hattına döndüğünü, RD 20 kΩ direncinin kapasitörü boşalttığını açıkla.',
+    'H1/X1-X2 → Q1/D-S yük yolunun kontrol sinyali hattından ayrı olduğunu doğrula.',
+    'UT33D+ DCV 20 V kırmızı ve siyah sanal ölçüm problarının C1/1 ve C1/2 üzerinde olduğunu kontrol et.',
+    'Sıfırla; S1 bas / 1 saniye tut; H1 ON ve C1 yükselişini gözlemle.',
+    'S1 bırak / zamanla ilerlet; H1’in yaklaşık 2 saniye daha yanıp ardından OFF olduğunu göster.',
+    'Bunu yalnız sanal N-kanal FET eşdeğeri say; gerçek JFET ve üretici kalibrasyonunu kabul edilmiş sayma.'
+   ],oldQuiz={question:'“FET’li zaman gecikmeli duran devre” konusunda hangi temel teknik ilke doğrudur?',
+    options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+     'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+    why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+   safety='Yalnız 12 V sanal MOSFET/RC zamanlama eğitimi; üretici fiziksel JFET modeli, gerçek motor güvenliği, gerçek kablolu donanım ve termal kabul değildir.',
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   matchRoute=(w,j)=>pair(w)===routes[j][0]&&w.role===routes[j][1]&&w.color===routes[j][2],
+   unaccepted=x=>x===undefined||x===false,
+   rc=review.fetRcDelayVirtual,
+   valid=!!(l.kind==='wiring'&&l.title==='FET’li zaman gecikmeli duran devre'&&
+     l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+     p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+     p.referenceOnly!==true&&p.components?.length===10&&p.wires?.length===12&&
+     p.junctions?.length===0&&l.steps?.length===12&&l.materials?.length===10&&
+     l.beginnerSteps?.length===8&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+     p.colorRoles?.['#111827']==='0V'&&p.colorRoles?.['#43a047']==='SIGNAL'&&
+     p.components.every((c,j)=>c.id===parts[j][0]&&
+       c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+     values.every(([name,key,value])=>p.components.find(c=>c.id===name)?.[key]===value)&&
+     p.components[0].sourceEnabled!==false&&p.components[1].state===false&&
+     p.components[5].mq07FetRcDelay===true&&
+     unaccepted(p.components[5].physicalAcceptance)&&
+     p.components[8].probeTarget?.c==='c1'&&p.components[8].probeTarget?.p==='1'&&
+     p.components[9].probeTarget?.c==='c1'&&p.components[9].probeTarget?.p==='2'&&
+     p.wires.every(matchRoute)&&l.steps.every(matchRoute)&&
+     l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1])&&
+     l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
+     l.quiz?.question===oldQuiz.question&&l.quiz?.answer===0&&
+     l.quiz?.why===oldQuiz.why&&l.quiz.options?.length===3&&
+     l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+     l.safety===safety&&l.learningGoal?.includes('Q1 ON→gecikmeli OFF')&&
+     l.summary?.includes('S1 bırakılınca C1 RD üzerinden boşalır')&&
+     l.explanation?.includes('R×C=20 kΩ×100 µF=2 s')&&
+     review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+     review.titleTopologyStatus==='VIRTUAL_FET_RC_DELAY_STOP_SOURCE_ALIGNED'&&
+     review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+     review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+     review.independentPedagogicalAcceptance===false&&
+     review.manufacturerCalibrationVerified===false&&
+     unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+     unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.manufacturerThresholdsAccepted)&&
+     rc?.gateMode==='NUMERIC_GS_RC_SAMPLED'&&rc.chargeOhm===1000&&
+     rc.bleedOhm===20000&&rc.capacitanceF===.0001&&rc.sourceV===12&&
+     rc.thresholdV===4&&rc.sampleMs===250&&rc.physicalJfetVerified===false);
+  if(!valid)throw Error('SC132 canonical MOSFET RC timed source, probe or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'Sanal t=250 ms anında S1/13-14 butonuna bas ve C1/1–2 gerilimini V1 sanal problarıyla gözle: Q1/G ideal 4 V eşik üstünde ve H1 ON olur. Aynı now tekrarında C1 yapay şarj edilmemelidir.',
+   'S1 yalnız 250 ms basılıysa gate kısa şarj olur ve erken kapanabilir; 1000 ms basışta daha yüksek C1 sonrası, t=1250 ms bırakıldığında H1 ON kalıp t=3250 ms OFF olabilir. RD 20 kΩ × C1 100 µF = 2 s yalnız zaman sabitidir, kesin OFF garantisi değildir.',
+   'RD/2 → G1/M dönüşünü koparırsan C1 boşalamayıp sanal H1 ON kalabilir; Q1/G veya H1/X2 → Q1/D kablosunu koparırsan yük OFF olur. Bu kopma deneyleri fiziksel güvenlik işlevi değildir.',
+   'V1 kırmızı ya da siyah sanal prob temassız/yanlış hedefteyse OL ve temas uyarısı gerekir; sahte 0,00 V ölçümünü reddet. Bu eşik gerilimleri üretici JFET/IRF540N modeline, sıcaklık toleransına veya Windows/Edge kabulüne aktarılmaz.'];
+  l.practiceGuide={...l.practiceGuide,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step)+' ('+step.role+'). '+step.why),
+    'S1 250 ms ve 1000 ms basışları karşılaştır; aynı gerçek zaman damgasında C1 gerilimini iki kez ileri taşıma.',
+    'Bırakma sonrası RD 20 kΩ boşalmasını 250 ms aralıklarla gözle; RC zaman sabiti ile Q1 OFF eşiğini karıştırma.',
+    'Gate, RD dönüşü ve H1 drain kablolarını tek tek kopar; çalışan yükü fiziksel güvenlik kabulü sayma.',
+    'V1 prob temasını kaldır ve OL/uyarıyı doğrula; kaydedip yeniden açılmış sanal devreyi yeniden başlat.'],
+   observations:['12 V kaynak ve 4 V ideal MOSFET eşiği yalnız sanal öğretim modelidir.',
+    'Kısa/uzun basış ve RD kesintisinde Q1/H1 durumlarını ölç; fiziksel garanti veya Windows PASS verme.']};
+  l.quiz={question:'S1 bırakıldıktan sonra FET Q1 ve H1 neden hemen OFF olmayabilir?',
+   options:['C1 100 µF üzerindeki gate gerilimi RD 20 kΩ üzerinden boşalırken ideal 4 V eşiğinin bir süre üstünde kalabilir; 2 s RC sabiti kesin OFF süresi değildir.',
+    'Röle bobini Q1 drain ucuna bağlanmıştır; NO ve NC aynı anda kapanır.',
+    'C1 her zaman tam 2 saniyede 0 V olur ve fiziksel JFET üretici güvenliği garantilenir.'],
+   answer:0,why:'S1 açıkken C1, RD 20 kΩ üzerinden deşarj olur. Q1/G sanal eşik altına inince H1 OFF olur; kısa ve uzun S1 basışları farklı başlangıç gerilimi oluşturur.'};
+  l.pedagogyReview={...review,version:'20261130-sc132-fet-rc-off-delay1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerThresholdsAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC132_DISCRETE_VIRTUAL_RC_AND_FET_NOT_MANUFACTURER_OR_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

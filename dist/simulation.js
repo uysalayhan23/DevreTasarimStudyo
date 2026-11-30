@@ -46,6 +46,8 @@
     // STOP clears SC131's numerical branch history like all other runtime memory.
     if(project?.tutorialLesson?.id==='electronic-switching-src-08')
       for(const c of project.components)delete c._sc131StablePair;
+    if(project?.tutorialLesson?.id==='electronic-switching-src-09')
+      for(const c of project.components)delete c._sc132PreviousState;
     for(const c of project.components){delete c._sc12BrightnessPct;delete c._sc12DimmerVerified;}
     for(const c of project.components){V20.clear(c);ACS.clear(c);HCFA.clear(c);PLC?.clear?.(c);DigitalIC?.clear?.(c);delete c._motorHz;delete c._motorRPM;delete c._motorDrive;delete c._motorAngle;delete c._sc11SpeedPercent;delete c._sc11DriveTargetPercent;delete c._sc11ResponseNow;delete c._sc11VgsMean;delete c._mq07NtcGateV;delete c._mq07PtcGateV;delete c._mq07LdrGateV;}
     for(const c of project.components){for(const k of ['_sensorSignal','_instrument','_controller','_pid','_alarmArmed1','_alarmArmed2','_voltageValue','_meter','_clamp','_shownMeterWarning','_a1pid','_autoTune','_ncv'])delete c[k]}
@@ -697,19 +699,23 @@
         return second;
       }
     }
-    // SC129/SC130: advance the authored RC/BJT models in bounded virtual-time slices.
+    // SC129/SC130/SC132: advance authored RC switching models in bounded
+    // virtual-time slices; the FET lesson uses 'sw', BJT lessons use 's1'.
     // A sparse UI refresh must not discard elapsed capacitor time. When S1
     // changes at a sample, assign only the final 250 ms slice to the new
     // state, matching the original 250 ms lesson trace. Older intervals use
     // the last observed state; this does not reconstruct unseen user events.
+    const sc132Rc=project?.tutorialLesson?.id==='electronic-switching-src-09'&&
+      project.components?.some(c=>c.id==='q1'&&c.typeId==='mosfet-n'&&c.mq07FetRcDelay===true);
     if(!options._sc129RcSubstep&&
-       ['electronic-switching-src-06','electronic-switching-src-07'].includes(project?.tutorialLesson?.id)&&
+       (sc132Rc||['electronic-switching-src-06','electronic-switching-src-07'].includes(project?.tutorialLesson?.id))&&
        Number.isFinite(options.now)){
       const cap=project.components.find(c=>c.id==='c1'&&c.typeId==='capacitor');
-      const button=project.components.find(c=>c.id==='s1'&&c.typeId==='push-no');
+      const button=project.components.find(c=>c.id===(sc132Rc?'sw':'s1')&&c.typeId==='push-no');
       if(cap&&button){
         const now=options.now,last=Number(cap._reactiveNow);
-        const requested=!!button.state,previous=button._sc129PreviousState;
+        const stateKey=sc132Rc?'_sc132PreviousState':'_sc129PreviousState';
+        const requested=!!button.state,previous=button[stateKey];
         if(Number.isFinite(last)&&now-last>250){
           const boundary=now-250,steps=Math.min(80,Math.ceil((boundary-last)/250));
           const oldState=typeof previous==='boolean'?previous:requested;
@@ -721,7 +727,7 @@
             }
           }finally{button.state=requested}
         }
-        button._sc129PreviousState=requested;
+        button[stateKey]=requested;
       }
     }
     const scopedSchmitt=solveSc712Schmitt(project,byId,options);

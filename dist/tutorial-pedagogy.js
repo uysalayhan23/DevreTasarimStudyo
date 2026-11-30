@@ -6471,8 +6471,9 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('v1-red','test-probe-red',1130,270,'PRV1','Kırmızı sanal prob',{probeTarget:{c:'c1',p:'1'}}),
   C('v1-black','test-probe-black',1335,265,'PBV1','Siyah sanal prob',{probeTarget:{c:'c1',p:'2'}})
  ];
+ p.colorRoles['#8b5a2b']='DC+';
  p.wires.push(
-  W('g1','P','sw','13','G1/P → S1/13','12 V sanal kaynak butonun 13 girişine ulaşır.'),
+  W('g1','P','sw','13','G1/P → S1/13','12 V sanal kaynak butonun 13 girişine ulaşır.','#8b5a2b','DC+'),
   W('sw','14','rc','1','S1/14 → RŞ/1','Buton basılınca şarj akımı RŞ üzerinden akar.'),
   W('rc','2','c1','1','RŞ/2 → C1/1','Şarj edilen C1 üst elektrodudur.','#43a047','SIGNAL'),
   W('rc','2','q1','G','RC düğümü → Q1/G','Depolanmış elektrik potansiyeli N-kanal FET gate ucunda kalır.','#43a047','SIGNAL'),
@@ -6480,7 +6481,7 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   W('rd','1','c1','1','RD/1 → C1/1','20 kΩ boşalma direnci gate düğümüne bağlıdır.'),
   W('rd','2','g1','M','RD/2 → G1/M','Bırakınca gate yükü RD üzerinden azalır.','#111827','0V'),
   W('q1','S','g1','M','Q1/S → G1/M','Kaynak (source) ucu 0 V referansına döner.','#111827','0V'),
-  W('g1','P','h1','X1','G1/P → H1/X1','Lamba gücü kontrol kapasitöründen değil beslemeden alınır.'),
+  W('g1','P','h1','X1','G1/P → H1/X1','Lamba gücü kontrol kapasitöründen değil beslemeden alınır.','#8b5a2b','DC+'),
   W('h1','X2','q1','D','H1/X2 → Q1/D','Lamba akımı FET drain-source anahtar yolundan akar.'),
   W('v1','V','v1-red','PLUG','V1/VΩmA → kırmızı prob','DCV 20 V ölçümünün giriş prob kablosudur.','#e53935','MEASURE'),
   W('v1','COM','v1-black','PLUG','V1/COM → siyah prob','COM referans prob kablosudur.','#111827','MEASURE')
@@ -6496,7 +6497,7 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   'RŞ 1 kΩ sonrası C1/1 ile Q1/G’nin aynı kontrol düğümünde olduğunu göster.',
   'C1/2 ve Q1/S terminallerinin 0 V hattına döndüğünü, RD 20 kΩ direncinin kapasitörü boşalttığını açıkla.',
   'H1/X1-X2 → Q1/D-S yük yolunun kontrol sinyali hattından ayrı olduğunu doğrula.',
-  'UT33D+ DCV 20 V kırmızı/siyah fiziksel sanal problarının C1/1 ve C1/2 üzerinde olduğunu kontrol et.',
+  'UT33D+ DCV 20 V kırmızı ve siyah sanal ölçüm problarının C1/1 ve C1/2 üzerinde olduğunu kontrol et.',
   'Sıfırla; S1 bas / 1 saniye tut; H1 ON ve C1 yükselişini gözlemle.',
   'S1 bırak / zamanla ilerlet; H1’in yaklaşık 2 saniye daha yanıp ardından OFF olduğunu göster.',
   'Bunu yalnız sanal N-kanal FET eşdeğeri say; gerçek JFET ve üretici kalibrasyonunu kabul edilmiş sayma.'

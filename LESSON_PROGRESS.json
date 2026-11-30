@@ -461,6 +461,19 @@
       "note": "SC131 gerçek authored 12 eleman/19 terminal kablosu/19 rehber adım ve iki ST BD139 B/C/E grafiğidir; eski NE555 outline değildir. G1 supply-dc-plus 12 V etiketiyle gerçekte sabit 24 V üretiyordu; yalnız bu ders için dcVoltage=12 uygulayan arduino-bench-supply'a çevrildi, 3 DC+ ve 5 0V dönüş rolü düzeltildi. Son katman cihaz/ref/parametre/19 tel/19 adım/materyal, fiziksel güvenlik metni, native/üretici kabul tahrifleri için fail-closed. Pedagojide RV1 yükselen/düşen tarama, RFB ve ortak emiter negatifleri, geçmişe bağlı iki eşik amacı öğretildi. Native genel BJT çözücü değiştirilmeden yalnız tam SC131 grafiği ve önceki kararlı Q1/Q2 durumu varsa bir kez ters tohumla ikinci çözüm yapılır; sanal %5 taramada yükselen %70, düşen %65 geçiş, V1 yaklaşık 2,833/11,997 V. STOP/clear, zaman damgası eksikliği, eski geri besleme, mekanik/eksik tel ve editableCopy/parse negatifleri korunur. Bu ideal sayısal çözüm üretici kalibrasyonu veya fiziksel PASS değildir; kaynak/çözücü teknik test kazanımlarına rağmen REVIEW/0 COMPLETE."
     },
     {
+      "lessonId": "electronic-switching-src-09",
+      "sequence": 132,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "b4bd3f43eab1b204695bf6edcf53495f523e0071",
+      "pending": [
+        "SC132 gerçek sanal G1 12 V, S1, RŞ 1 kΩ, C1 100 µF, RD 20 kΩ, Q1 N-MOSFET G/D/S, H1 120 Ω ve UNI-T sanal prob çiftinin Windows/Edge çizim, 3D terminal-kablo hizası, quiz, kaydet/yeniden açma bağımsız görsel ve pedagojik kabulü NOT_RUN",
+        "Q1 genel ideal 4 V eğitim MOSFET eşiğidir; gerçek J113 JFET veya IRF540N üretici veri sayfası/SPICE kalibrasyonu, sıcaklık/kaçak/SAO, fiziksel güvenlik ve gerçek kapanma süresi NOT_RUN",
+        "250 ms bounded Native çözüm geçmişte görülmemiş S1 olaylarını yeniden kuramaz; 80 alt-adım sınırı ve gerçek zamanlı olmayan örnekleme üretici veya fiziki zaman garantisi değildir; SC331 K1 A1/A2 START'sız yeniden çalışma OPEN/BLOCKED"
+      ],
+      "note": "SC132 eski 2-parça kablosuz JFET outline yerine 10 gerçek katalog bileşeni ve 12 terminal kablolu authored sanal FET/RC OFF-delay kaynağıdır. İki pozitif 12V G1/P hattı DC+, kahverengi colorRoles DC+ oldu. 10 parça, 12 uç/rol/renk, 12 rehber, 8 özgün başlangıç adımı, sanal prob hedefleri ve sahte fiziksel/native/üretici/Windows kabul bayrakları için son katman fail-closed koruma eklendi; röle/NO-NC genel sınavı C1/RD/Q1 özel RC deşarj quiz'ine dönüştü. Kısa/uzun S1 basma, RD/kontrol/yük kopması ve OL ölçüm negatifleri öğretildi. Native aynı now'da C1 yapay şarj/deşarj etmez; SC132 sw butonu ile 250ms bounded substeps seyrek 500/1000ms UI çağrılarını dengeler, Farklı Kaydet/parse kopyada da çalışır. Ayrı gerçek sanal prob teması yoksa UNI-T OL/uyarı verir; meşru aynı düğüm 0V korunur. SC129/SC130/SC131 ve SC331 normal 3000ms STOP/Siemens NC21/22 korunur. Bu yalnız sanal fizik ve pedagojik teknik kısmi kabul, bağımsız COMPLETE değildir."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
