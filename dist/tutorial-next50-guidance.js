@@ -24,6 +24,43 @@ for(let i=0;i<50;i++){
   nonWorkingDiagramWarning:!!l.project?.referenceOnly||l.kind==='quiz'||nativePending,
   nativeReviewReason:nativePending?(review.titleTopologyIssue||'NATIVE_HYSTERESIS_UNVERIFIED'):null
  };
+ // SC122: only the fully authored lesson may be changed; keep bare outline
+ // fixtures and the other 49 lessons' protection/quiz contracts untouched.
+ if(i===0&&review.noSubstitute===true){
+  const parts=[['d1','satellite-dish','ANT1'],['a1','antenna-distributor','AD1'],
+   ['tv','tv-socket','TV1']];
+  const endpoints=['d1/OUT>a1/IN','a1/OUT>tv/IN'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p?.junctions?.length!==0||l.steps?.length!==endpoints.length||
+     l.beginnerSteps?.length!==5||l.materials?.length!==parts.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j]||w.role!=='SIGNAL')||
+     l.steps.some((w,j)=>pair(w)!==endpoints[j]||w.role!=='SIGNAL')||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     !l.beginnerSteps[1]?.includes('ANT1/OUT → AD1/IN')||
+     !l.beginnerSteps[2]?.includes('AD1/OUT → TV1/IN')||
+     !l.beginnerSteps[3]?.includes('RF kaynak/uygun test cihazı yoksa')||
+     !l.explanation?.includes('merkez iletken sinyali taşır')||
+     !l.explanation?.includes('Kayıtlı şemadan izlenecek bağlantılar:')||
+     l.quiz?.question!=='“Anten tesisatı temel bağlantısı” konusunda hangi temel teknik ilke doğrudur?'||
+     l.safety!==''||review.titleTopologyStatus!=='SOURCE_ALIGNED'||
+     review.physicalAcceptance!==false||review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false)
+   throw Error('SC122 canonical antenna signal route changed; review required');
+  l.quiz={question:'ANT1’den TV1’e anten sinyali hangi terminal sırasını izler?',
+   options:['ANT1/OUT → AD1/IN → AD1/OUT → TV1/IN',
+    'ANT1/IN → AD1/OUT → TV1/OUT','ANT1/OUT → TV1/IN, dağıtıcı gereksizdir'],
+   answer:0,why:'Sanal ANT1/OUT çıkışı AD1/IN girişine, AD1/OUT çıkışı TV1/IN terminaline gider. Bu iki SIGNAL çizgisi RF ölçümü, koaksiyel kalkan sürekliliği veya gerçek yayın alımı kanıtı değildir.'};
+  l.safety='Bu sanal RF anten şeması yalnız ANT1–AD1–TV1 sinyal güzergâhını gösterir. Koaksiyel merkez iletken ve kalkan/ekran ayrı terminal/hatlarla modellenmez; RF sinyal seviyesi, kalkan sürekliliği, LNB beslemesi ve gerçek TV alımı ölçülmez veya fiziksel güvenlik kabulü yapılmaz.';
+  l.pedagogyReview={...review,version:'20261130-sc122-antenna-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:true};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:true,
+   nativeAcceptanceRequired:true,nativeReviewReason:'RF_SOURCE_AND_SHIELD_MODEL_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){

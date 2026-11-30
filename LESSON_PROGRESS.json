@@ -338,6 +338,18 @@
       "note": "SC121 sanal KTK/a→DTK/a→T1/a ve KTK/b→DTK/b→T1/b ayrı telefon çiftleri; üç cihaz/dört SIGNAL bağlantı/dört rehber adım ve beş özgün öğretim adımı son genel katmanda korunur. Konu dışı tesisat teslim quizi yerine a/b doğru eşleme sorusu eklendi. Kaynakta yanlışlıkla 12 VAC zil trafosu anlatan güvenlik metni, besleme santrali/hat gerilimi/zil/konuşma ölçüm modelinin bulunmadığını belirten telefon uyarısıyla değiştirildi. Sahte cihaz, çapraz damar, ek kablo, rehber adımı ve uydurulmuş kabul fail-closed reddedilir. Native pasif telefon sembollerini enerjili göstermez; yanlış a/b veya kısa bağlantıyı elektriksel arıza olarak algılamaz. Windows/Edge, gerçek iletişim ve fiziksel/bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 riski açık."
     },
     {
+      "lessonId": "installation-systems-src-11",
+      "sequence": 122,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "31e111ba7e63f3f7ef99527476068f0cc1f39946",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde ANT1–AD1–TV1 anten şemasının üç bileşen, iki SIGNAL kablo ve beş özgün öğretim adımı; terminal/kablo çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
+        "Bağımsız pedagojik ve fiziksel RF/koaksiyel kabulü: ölçülmüş yayın sinyali, merkez iletken ve kalkan sürekliliği, gerekli ürün/LNB beslemesi ve gerçek TV alımı; bu Native.solve modelinde RF kaynağı, ayrı kalkan hattı ve alım ölçümü bulunmuyor"
+      ],
+      "note": "SC122 kanonik ANT1/OUT→AD1/IN→AD1/OUT→TV1/IN iki SIGNAL güzergâhı, üç sembol ve beş özgün öğretim adımı korunur. Genel faz/nötr/PE sorusu konuyla ilgili RF sinyal yolu quizine dönüştürüldü; RF kaynağı, koaksiyel kalkan ve gerçek alım doğrulanmadığı güvenlik/öğrenme sınırında açıklandı. Bileşen türü/ref, tüm gerçek terminal uçları, rehber adımı, özgün anlatım ve sahte kabul negatif testlerde fail-closed reddedilir. Native pasif anten şeması orijinal, açık ve yanlış uç bağlantılarında RF/enerji kanıtı üretmez. Windows/Edge, bağımsız pedagoji ve fiziksel RF kabulü NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 bağlantısı geri geldiğinde START olmadan motor çalışması riski açık."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
