@@ -6900,14 +6900,16 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('g2','arduino-bench-supply',1030,120,'G2','Bağımsız 5 V sanal çıkış beslemesi',{dcVoltage:5}),
   C('rout','resistor',1320,200,'ROUT','4,7 kΩ sanal fototransistör yükü',{resistance:4700})
  ];
+ p.colorRoles['#8b5a2b']='DC+';
+ p.colorRoles['#8b5cf6']='SIGNAL';
  p.wires.push(
-  W('g1','P','sg','13','G1/P → SG/13','Giriş LED devresi pozitif sanal kaynağı.','#e53935','+24V'),
-  W('sg','14','rin','1','SG/14 → RIN/1','Sanal LED akım sınırlama hattı.','#8b5cf6','SIGNAL'),
-  W('rin','2','u1','1','RIN/2 → U1/1','TLP521 pin 1 LED anot.','#8b5cf6','SIGNAL'),
-  W('u1','2','g1','M','U1/2 → G1/M','TLP521 pin 2 LED katot giriş referansına döner.','#111827','0V'),
-  W('g2','P','rout','1','G2/P → ROUT/1','Bağımsız sanal çıkış pozitif hattı.','#e53935','+24V'),
-  W('rout','2','u1','4','ROUT/2 → U1/4','Pin 4 çıkış fototransistörü collector.','#8b5cf6','SIGNAL'),
-  W('u1','3','g2','M','U1/3 → G2/M','Pin 3 emitter yalnızca G2 negatif hattına döner.','#111827','0V')
+  W('g1','P','sg','13','G1/P → SG/13','Bağımsız 5 V G1 LED beslemesi NO SG/13 girişine gider; G2 çıkış beslemesine bağlanmaz.','#8b5a2b','DC+'),
+  W('sg','14','rin','1','SG/14 → RIN/1','SG kapanınca RIN/1 tarafına yalnız giriş LED kumanda akımı gider.','#8b5cf6','SIGNAL'),
+  W('rin','2','u1','1','RIN/2 → U1/1','RIN 1 kΩ giriş LED akımını sınırlar ve U1/1 anotuna ulaştırır.','#8b5cf6','SIGNAL'),
+  W('u1','2','g1','M','U1/2 → G1/M','U1/2 LED katot yalnız G1/M giriş dönüşüne bağlanır; G2/M ile ortaklanmaz.','#111827','0V'),
+  W('g2','P','rout','1','G2/P → ROUT/1','Bağımsız 5 V G2 beslemesi yalnız çıkış pull-up ROUT/1 ucunu besler.','#8b5a2b','DC+'),
+  W('rout','2','u1','4','ROUT/2 → U1/4','ROUT/2 fototransistör U1/4 collector ucundaki sanal çıkış gerilimini belirler.','#8b5cf6','SIGNAL'),
+  W('u1','3','g2','M','U1/3 → G2/M','U1/3 emitter yalnız G2/M çıkış dönüşüne gider; G1/M elektriksel olarak ayrı kalır.','#111827','0V')
  );
  setLesson(l,p,{kind:'wiring',
   summary:'TLP521-1 optokuplörde sanal giriş LED akımını ve ayrı beslemeli fototransistör kolektör gerilimini karşılaştır. LED tetikleme OFF/ON/OFF olduğunda ışıkla iletim değişmeli; iki tarafta ortak kablo veya ortak GND olmamalı.',

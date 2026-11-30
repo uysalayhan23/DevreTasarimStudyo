@@ -1622,6 +1622,119 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC140_VIRTUAL_AC_TRIAC_TWO_HALVES_RMS_NOT_BTA16_QUADRANT_MAINS_THERMAL_WINDOWS_ACCEPTANCE'};
  }
+ // SC141: separate 5 V LED and photo-transistor supply domains. Only the
+ // real authored TLP521-1 six-part/seven-terminal lesson receives this guard.
+ if(i===19&&(l.kind==='wiring'||l.project?.components?.length>=6||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.catalogProductId==='arduino-tlp521-1'||
+    review.titleTopologyStatus==='REVIEW_TLP521_OPTICALLY_ISOLATED_SIM')){
+  const p=l.project,parts=[['g1','arduino-bench-supply','G1'],
+   ['sg','push-no','SG'],['rin','resistor','RIN'],
+   ['u1','arduino-tlp521-1','U1'],['g2','arduino-bench-supply','G2'],
+   ['rout','resistor','ROUT']],
+  routes=[['g1/P>sg/13','DC+','#8b5a2b'],
+   ['sg/14>rin/1','SIGNAL','#8b5cf6'],['rin/2>u1/1','SIGNAL','#8b5cf6'],
+   ['u1/2>g1/M','0V','#111827'],['g2/P>rout/1','DC+','#8b5a2b'],
+   ['rout/2>u1/4','SIGNAL','#8b5cf6'],['u1/3>g2/M','0V','#111827']],
+  reasons=[
+   'Bağımsız 5 V G1 LED beslemesi NO SG/13 girişine gider; G2 çıkış beslemesine bağlanmaz.',
+   'SG kapanınca RIN/1 tarafına yalnız giriş LED kumanda akımı gider.',
+   'RIN 1 kΩ giriş LED akımını sınırlar ve U1/1 anotuna ulaştırır.',
+   'U1/2 LED katot yalnız G1/M giriş dönüşüne bağlanır; G2/M ile ortaklanmaz.',
+   'Bağımsız 5 V G2 beslemesi yalnız çıkış pull-up ROUT/1 ucunu besler.',
+   'ROUT/2 fototransistör U1/4 collector ucundaki sanal çıkış gerilimini belirler.',
+   'U1/3 emitter yalnız G2/M çıkış dönüşüne gider; G1/M elektriksel olarak ayrı kalır.'],
+  originalSteps=['Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'],
+  oldQuiz={question:'“Optokuplör sağlamlık kontrolü” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+  safety='Yalnız yazılım içi iki ayrı düşük gerilimli sanal kaynak; gerçek izolasyon dayanım veya sağlamlık testi değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  opto=review.virtualOpto,
+  valid=!!(l.title==='Optokuplör sağlamlık kontrolü'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
+   p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].dcVoltage===5&&p.components[1].state===false&&
+   p.components[2].resistance===1000&&p.components[3].mq07OptoVirtual===true&&
+   p.components[3].mq07VirtualCtr===.5&&p.components[3].mq07VirtualLedDropV===1.2&&
+   p.components[3].mq07VirtualVceSatV===.2&&p.components[4].dcVoltage===5&&
+   p.components[5].resistance===4700&&
+   p.wires.every((w,j)=>matches(w,j)&&w.tutorialWhy===reasons[j])&&
+   l.steps.every((step,j)=>matches(step,j)&&step.hint===p.wires[j].tutorialHint&&
+    step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('OFF/ON/OFF')&&
+   l.explanation?.includes('G1/M ile G2/M')&&l.learningGoal?.includes('TLP521-1')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyIssue===null&&review.titleTopologyStatus==='REVIEW_TLP521_OPTICALLY_ISOLATED_SIM'&&
+   review.catalogProductId==='arduino-tlp521-1'&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.independentPedagogicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   unaccepted(review.manufacturerGeometryAccepted)&&
+   opto?.separateSourceDomains===true&&opto.virtualCtr===.5&&
+   opto.manufacturerCtrCalibrated===false&&opto.physicalIsolationTested===false&&
+   l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.canonicalGraphUnchanged===true&&
+   l.practiceGuide?.fullyRich===false&&l.practiceGuide?.steps?.length===8&&
+   l.practiceGuide?.physicalTestAccepted===false&&l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC141 canonical six-part seven-wire isolated TLP521 source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'TLP521-1 pin 1=A LED anot, 2=K LED katot, 3=E emitter, 4=C collector: ışıkla aktarım kabloyla iletim değildir.',
+   'G1 ve G2 ayrı sanal 5 V kaynaklarıdır; iki pozitif DC+ rengi aynı olsa da elektriksel net ve GND ortak değildir.',
+   'G1/P → SG/13 NO girişini kur; SG/14 kapanınca RIN/1 üzerinden LED akımı geçmeye başlar.',
+   'RIN 1 kΩ → U1/1 anot LED akımını sınırlar; RIN direncini bypass etmek güvenli bağlantı değildir.',
+   'U1/2 katodu G1/M dönüşüne bağla, G2/M ile birleştirme; giriş devresinin dönüşü burada biter.',
+   'G2/P → ROUT/1 bağımsız 5 V çıkış pull-up yoludur; ROUT 4,7 kΩ kolektör akımını sınırlar.',
+   'ROUT/2 → U1/4 collector bağlıdır; U1/3 emitter → G2/M çıkış dönüşüdür.',
+   'SG OFF iken giriş LED 0 mA ve fototransistör OFF; sanal collector yaklaşık 5 V görünür.',
+   'SG ON iken ideal 5 V−1,2 V ve RIN 1 kΩ hesabıyla LED akımı yaklaşık 3,8 mA olur.',
+   'Sanal CTR 0,5 ile ROUT 4,7 kΩ yük yeterliyse collector yaklaşık 0,2 V doygunluğa iner; bu üretici garantisi değildir.',
+   'SG bırakılınca LED OFF ve collector yeniden yaklaşık 5 V olur; kısa ve uzun basışı karşılaştır.',
+   'CTR 0,1 için collector yaklaşık 3,214 V olabilir: transistorOn ile 0,2 V doygunluk aynı kavram değildir.',
+   'Yedi bağlantıyı ayrı ayrı kopar; SG, RIN ve ROUT bypass ile G1/G2 arası şöntte sahte yalıtım VERIFIED olamaz.',
+   'STOP/clear, aynı-now ve Farklı Kaydet/parse ile sanal akım izlerini denetle; yeni kaydı kaydet ve yeniden aç.',
+   'Fiziksel TLP521 CTR, izolasyon dayanımı, creepage/clearance, Windows/Edge ve bağımsız pedagojik kabul NOT_RUN/REVIEW kalır.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'SG OFF → ON → OFF: sanal LED akımı 0 → yaklaşık 3,8 mA → 0 ve collector yaklaşık 5 V → 0,2 V → 5 V.',
+    'İdeal CTR 0,1/0,5 etkisini ve ROUT 4,7 kΩ akım sınırını ayrı incele; bazı CTR değerlerinde 0,2 V doyum oluşmaz.',
+    'Yedi teli ayrı kopar, SG/RIN/ROUT bypass ve G1/G2 alanları arası şöntte izolasyon kabulünü reddet.',
+    'STOP/clear, aynı-now ve Farklı Kaydet/parse uygula; fiziksel izolasyon/Windows/üretici kabulü NOT_RUN.'],
+   observations:['G1 giriş LED 1=A/2=K, G2 çıkış fototransistör 3=E/4=C elektriksel bakımdan ayrı tutulur.',
+    'SG OFF collector 5 V, ON sanal 0,2 V ancak CTR/yük yeterliyse; transistorOn gerçek sağlamlık kanıtı değildir.',
+    'G1/M ile G2/M ortaklanması ve SG/RIN/ROUT bypass dersin sanal yalıtım kabulünü bozar.']};
+  l.quiz={question:'TLP521-1 optokuplörde G1 ve G2 ayrıyken SG ON/OFF ve sanal CTR çıkışı nasıl etkiler?',
+   options:['G1 LED 1=A/2=K ışıkla G2 tarafındaki 3=E/4=C fototransistörü etkiler; SG ON 3,8 mA sanal LED akımı ve yeterli CTR ile collector yaklaşık 0,2 V, OFF iken 5 V olabilir. İki dönüş birleştirilmez.',
+    'İki 5 V kaynağın eksi uçları mutlaka ortaklanmalıdır; optokuplörün yalıtımı doğrudan bakır kablo gerektirir.',
+    'Sanal CTR 0,5 ve 0,2 V ölçümü gerçek TLP521 sağlamlığını, üretici yalıtım gerilimini ve Windows/Edge kabulünü kanıtlar.'],
+   answer:0,why:'G1 tarafındaki SG/RIN/LED ışık üretir, G2/ROUT collector yalnız sanal CTR ile sürülür. İki alan kabloyla birleşmez; düşük CTR durumunda collector 0,2 V doygunluğa ulaşmayabilir.'};
+  l.pedagogyReview={...review,version:'20261130-sc141-two-5v-isolated-tlp5211',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC141_VIRTUAL_TLP521_TWO_ISOLATED_5V_DOMAINS_NOT_MANUFACTURER_CTR_BREAKDOWN_WINDOWS_OR_PHYSICAL_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

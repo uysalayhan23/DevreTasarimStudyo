@@ -14,7 +14,13 @@
   const width=s=>2.5*Math.sqrt(sizeNumber(s)/1.5);
   // Fixed DC supply colors are determined by an electrical power TERMINAL,
   // never from generic signal +/- names or AC L/N/PE wire roles.
-  const DC_POSITIVE='#e53935',DC_NEGATIVE='#111827';
+  const DC_POSITIVE='#e53935',DC_NEGATIVE='#111827',SC141_DC_POSITIVE='#8b5a2b';
+  const fixedSupplyRole=color=>color===DC_POSITIVE?'+24V':color===SC141_DC_POSITIVE?'DC+':'0V';
+  // Only the authored SC141 5 V optocoupler has two independent DC+ rails.
+  // General bench supplies and the SC139/other lesson policies are unchanged.
+  const sc141Supply=(project,c,d)=>project?.tutorialLesson?.id==='electronic-switching-src-18'&&
+    ['g1','g2'].includes(c?.id)&&c?.typeId==='arduino-bench-supply'&&
+    c?.dcVoltage===5&&d?.arduinoRole==='bench-supply';
   function powerTerminalPolarity(d,p){
     if(!d||!p||d.diagramOnly||d.visualOnly||p.mechanical)return null;
     const id=String(p.id||'').toUpperCase().replace(/\\s+/g,'').replace(/[−–]/g,'-');
@@ -35,7 +41,14 @@
   function netPowerColor(project,byId,members=[]){
     const polarity=new Set();
     for(const {c,p} of members){const v=powerTerminalPolarity(byId[c?.typeId],p);if(v)polarity.add(v)}
-    return polarity.size>1?'CONFLICT':polarity.has('positive')?DC_POSITIVE:polarity.has('negative')?DC_NEGATIVE:null;
+    if(polarity.size>1)return 'CONFLICT';
+    if(polarity.has('positive')){
+      const sources=members.filter(({c,p})=>powerTerminalPolarity(byId[c.typeId],p)==='positive');
+      if(sources.length&&sources.every(({c})=>sc141Supply(project,c,byId[c.typeId])))
+        return SC141_DC_POSITIVE;
+      return DC_POSITIVE;
+    }
+    return polarity.has('negative')?DC_NEGATIVE:null;
   }
   // EX/SIG wires are independently colored, but an actual supply or grounded
   // terminal in the same net must keep its fixed polarity color.
@@ -67,11 +80,12 @@
     // intentionally feeds U/W through different, mutually exclusive contactors.
     return [];
   }
-  function sourceLines(c,d){
+  function sourceLines(c,d,project){
     if(!d||d.diagramOnly||d.isPLC||d.visualOnly)return [];
     const line=(p,role,domain)=>({ref:{c:c.id,p},role,domain});
     if(d.id==='abb-acs800-r5')return [line('X22:7','+24V','acsdi:'+c.id),line('X22:10','0V','acsdi:'+c.id),...['U2','V2','W2'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(d.id==='sinamics-v20-1p')return [line('13','+24V','control:'+c.id),line('14','0V','control:'+c.id),...['U','V','W'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
+    if(sc141Supply(project,c,d))return [line('P','DC+','sc141-dc:'+c.id),line('M','0V','sc141-dc:'+c.id)];
     if(['supply','supply3'].includes(d.kind))return d.pins.map(p=>line(p.id,p.id==='L'?'L1':p.id,'mains'));
     if(String(d.kind||'').startsWith('supply-dc'))return [line('P',d.excitationSource?'DC+':'+24V','dc:'+c.id),line('M','0V','dc:'+c.id)];
     if(d.kind==='power24')return [line('P','+24V','out:'+c.id),line('M','0V','out:'+c.id)];
@@ -85,7 +99,7 @@
     const parents=new Map(),nets=new Map(),sources=[];
     const find=k=>{if(!parents.has(k))parents.set(k,k);let r=k;while(parents.get(r)!==r)r=parents.get(r);while(parents.get(k)!==k){const next=parents.get(k);parents.set(k,r);k=next}return r};
     const join=(a,b)=>{if(a&&b)parents.set(find(a),find(b))};
-    for(const c of project.components){const d=byId[c.typeId];for(const p of d?.pins||[])find(key({c:c.id,p:p.id}));for(const [a,b] of permanentPairs(d,c))join(key({c:c.id,p:a}),key({c:c.id,p:b}));sources.push(...sourceLines(c,d));}
+    for(const c of project.components){const d=byId[c.typeId];for(const p of d?.pins||[])find(key({c:c.id,p:p.id}));for(const [a,b] of permanentPairs(d,c))join(key({c:c.id,p:a}),key({c:c.id,p:b}));sources.push(...sourceLines(c,d,project));}
     for(const j of project.junctions||[])find(key({j:j.id}));
     const wires=project.wires.filter(w=>w.id!==options.ignoreWireId&&!w.mechanical&&w.role!=='MECHANICAL'&&!Leads.info(project,byId,w,options.componentIndex));
     for(const w of wires)join(key(w.from),key(w.to));
@@ -171,7 +185,7 @@
     const members=[...result.a.members,...result.b.members];
     const fixed=netPowerColor(project,byId,members);
     if(fixed==='CONFLICT')return {ok:false,reason:'DC+ ile DC−/GND besleme uçları doğrudan birleştirilemez.'};
-    if(fixed&&!isolatedFreeColor({freeColor:result.freeColor,anchors:[...result.a.anchors,...result.b.anchors],members},byId))return {...result,freeColor:false,role:result.role|| (fixed===DC_POSITIVE?'+24V':'0V'),color:fixed,size:sizeLabel(project.colorSizes?.[fixed]||size)};
+    if(fixed&&!isolatedFreeColor({freeColor:result.freeColor,anchors:[...result.a.anchors,...result.b.anchors],members},byId))return {...result,freeColor:false,role:result.role||fixedSupplyRole(fixed),color:fixed,size:sizeLabel(project.colorSizes?.[fixed]||size)};
     if(result.freeColor)return {...result,role:'FREE',color:normalizeColor(preferred),size:sizeLabel(project.colorSizes?.[preferred]||size)};
     const role=result.role||project.colorLocks?.[preferred]||project.colorRoles?.[preferred]||'CONTROL';
     const color=chooseColor(project,role,result.b.color||result.a.color||preferred);
@@ -187,7 +201,7 @@
       if(n.roles.size>1||n.domains.size>1||fixed==='CONFLICT'){warnings.push(n);for(const w of n.wires)w._lineConflict=true;continue}
       if(!n.wires.length)continue;
       if(fixed&&!isolatedFreeColor(n,byId)){
-        const role=[...n.roles][0]|| (fixed===DC_POSITIVE?'+24V':'0V');
+        const role=[...n.roles][0]||fixedSupplyRole(fixed);
         if(!project.colorSizes[fixed])project.colorSizes[fixed]=sizeLabel(n.wires.find(w=>w.size)?.size||1.5);
         const bound=!!n.anchors.length||n.wires.some(w=>w.roleBound);
         for(const w of n.wires){delete w.freeColor;w.roleBound=bound;w.color=fixed;w.role=role;w.size=project.colorSizes[fixed];w._lineConflict=false}
@@ -219,8 +233,8 @@
     const net=graph.at(w.from);
     const fixed=netPowerColor(project,byId,net.members);
     if(fixed==='CONFLICT')return {ok:false,reason:'DC+ ve DC−/GND polariteleri aynı hatta bağlanmış.'};
-    if(fixed&&!isolatedFreeColor(net,byId)){if(normalizeColor(color)!==fixed)return {ok:false,reason:'DC besleme ucu sabit kablo rengi: '+(fixed===DC_POSITIVE?'kırmızı':'siyah')+'.'};
-      if(size)project.colorSizes[fixed]=sizeLabel(size);synchronize(project,byId);return {ok:true,role:net.role||(fixed===DC_POSITIVE?'+24V':'0V'),color:fixed};}
+    if(fixed&&!isolatedFreeColor(net,byId)){if(normalizeColor(color)!==fixed)return {ok:false,reason:'DC besleme ucu sabit kablo rengi: '+(fixed===DC_POSITIVE?'kırmızı':fixed===SC141_DC_POSITIVE?'kahverengi':'siyah')+'.'};
+      if(size)project.colorSizes[fixed]=sizeLabel(size);synchronize(project,byId);return {ok:true,role:net.role||fixedSupplyRole(fixed),color:fixed};}
     if(net.freeColor){w.color=normalizeColor(color);if(size)setSize(project,w.color,size);synchronize(project,byId);return {ok:true,role:'FREE',color:w.color}}
     const role=net.role||w.role;
     color=normalizeColor(color);if(project.colorLocks?.[color]&&project.colorLocks[color]!==role)return {ok:false,reason:'Bu renk '+project.colorLocks[color]+' hattına kilitli; '+role+' olarak atanamaz.'};

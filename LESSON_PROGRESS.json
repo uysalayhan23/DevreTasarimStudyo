@@ -578,6 +578,19 @@
       "note": "SC140 gerçek authored sanal izole AC 12 V RMS/50 Hz TRIAC beş parça/yedi terminal kablosu, özgün kaynak pin/rol/renk, aynı-ID kavramsal outline ve ayrı AC donor korundu; SC139 DC latch ile karıştırılmadı. TEST-FIRST RED 10 test 7 PASS/3 FAIL: Native yedi farklı AC/gate/load şöntü hatalı verified/RMS, dört genel başlangıç adımı, eksik 7/7 uygulama ve röle quiz'i, i18 final canonical/acceptance guard yokluğu. Dar onarım yalnız solveSc17TriacDimmerCycle beş farklı AC/RET/yük/TRG1 OUT/gate netini ayırdı; i18 son katman beş cihaz/yedi pin/rol/renk ve parametre, materyal, dört özgün adım, quiz/safety ve sahte üretici/fiziksel/Windows/native/pedagojik kabulü fail-closed reddetti. Dört özgün adım üzerine on üç sanal deney, 7/7 pratik ve iki yarım periyot faz/RMS sınavı. 0/45/90/135/170 derece, pozitif/negatif yarım periyot, sıfır geçiş, TRG1 OFF, tüm açık hatlar ve bypass, junction eşdeğeri, STOP/clear, aynı-now, SaveAs/parse negatif testleri PASS. Fiziksel, Windows ve bağımsız kabul açık REVIEW."
     },
     {
+      "lessonId": "electronic-switching-src-18",
+      "sequence": 141,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "251373a2697db47a4abc83a2fece70228cf9837d",
+      "pending": [
+        "SC141 TLP521-1 iki ayrı sanal 5 V güç domaini, 1 kΩ LED akım direnci, 4,7 kΩ collector pull-up, CTR 0,5, LED 1,2 V ve VCE(sat) 0,2 V yalnız ideal eğitim değerleridir; gerçek CTR dağılımı, izolasyon/creepage, sıcaklık, üretici güvenlik ve fiziksel test NOT_RUN",
+        "Windows/Edge 3D pin/terminal/kablo renkleri, editör etkileşimi, gerçek uygulamada Farklı Kaydet/yeniden açma ve bağımsız pedagojik kabul NOT_RUN / REVIEW; Node SaveAs/parse, Native ve Lines testleri fiziksel/görsel kabul değildir",
+        "SC139/SC140 önceden var olan genel conductors editör renk/rol uyumsuzlukları bağımsız çapraz denetimde REVIEW; SC141'e özel düzeltme bu dersleri değiştirmedi. SC331 K1 A1/A2 PLC çıkışı aktifken geri bağlantıda START'sız motor yeniden çalışma OPEN/BLOCKED/REVIEW, normal 3000 ms STOP ve Siemens 3RH2911 NC21/22 korunur"
+      ],
+      "note": "SC141 gerçek authored altı bileşen/yedi kablo: bağımsız G1 5 V LED giriş ve G2 5 V pull-up çıkış, SG NO13/14, RIN1k, TLP521-1 pin 1=A/2=K/3=E/4=C, ROUT4,7k. Aynı-ID eski outline ve SC142 MOC3021 opto-TRIAC ayrı kaldı. TEST-FIRST 10 test 5 PASS/5 RED: +24V kırmızı ile yanlış etiketli iki 5V güç hattı, 48 giriş-çıkış köprüsünün 28'inde yanlış Native verified/isolated, şöntler, 4/7 öğretim/pratik ve röle quiz, son i19 kanonik/kabul koruması yok. Native yalnız SC141 yedi ayrık elektriksel neti koruyarak SG, RIN, ROUT bypass ve cross-domain şöntleri reddeder; OFF→ON→OFF 0/3,8/0mA LED, ~5/0,2/5V collector ve ideal CTR yalnız sanaldır. Kaynak DC+ kahverengi/0V siyah/SIGNAL mor, editör Lines plan/synchronize/recolor/check yalnız SC141 iki 5V kaynağın rolü ve elektriksel ayrımını korur. İki ek RED 11 test 10 PASS/1 FAIL editör shunt+renk ve 12 test 11 PASS/1 FAIL kahverengi uyarı sözcüğü; kanıtlı dar onarımla 12/12 PASS. Dört özgün adım + 15 sanal deney, tam 7/7 pratik ve optik izolasyon quiz; 6 parça/7 pin-rol-renk/ref/değer/material/steps/safety/quiz ile sahte fiziksel/Windows/native/üretici/bağımsız kabul fail-closed. Native STOP/clear, same-now, SaveAs/parse, kısa/uzun SG, tüm kopuklar, junction eşdeğeri, eski komşu dersler test edildi. Gerçek fiziksel/Windows/bağımsız kabul yoktur; COMPLETE 0/1686, tarihsel77, SC331 riskleri aynen kalır."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

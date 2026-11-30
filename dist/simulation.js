@@ -1609,7 +1609,14 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
       const a=key(w.from),b=key(w.to);if(a&&b)parents.set(find(a),find(b));
     }
     const linked=(a,p,b,q)=>find(a+'/'+p)===find(b+'/'+q);
-    const separate=!!(match&&!linked('g1','M','g2','M')&&!linked('g1','P','g2','P')&&
+    // SC141: all seven LED/SG/RIN and collector/ROUT electrical nets must
+    // remain distinct. Checking only the rails missed bypasses and indirect
+    // bridges through passive components while falsely certifying isolation.
+    const requiredNets=['g1/P','sg/14','rin/2','g1/M','g2/P','rout/2','g2/M'];
+    const unshorted=requiredNets.every((n,i)=>
+      requiredNets.slice(i+1).every(other=>find(n)!==find(other)));
+    const separate=!!(match&&unshorted&&
+      !linked('g1','M','g2','M')&&!linked('g1','P','g2','P')&&
       !linked('g1','P','g2','M')&&!linked('g2','P','g1','M')&&
       !linked('u1','1','u1','4')&&!linked('u1','2','u1','3')&&
       !linked('u1','1','u1','2')&&!linked('u1','4','u1','3'));
