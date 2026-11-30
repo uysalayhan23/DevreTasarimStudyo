@@ -186,7 +186,8 @@
     (project?.tutorialLesson?.id==='dc-circuits-src-01'&&project?.tutorialExplore?.type==='dc-usage'&&c.id==='m')||
     (project?.tutorialLesson?.id==='dc-circuits-src-02'&&project?.tutorialExplore?.type==='dc-source-connections'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='dc-circuits-src-03'&&project?.tutorialExplore?.type==='battery-series'&&c.id==='v1')||
-    (project?.tutorialLesson?.id==='measurement-workshop-src-10'&&c.id==='mm');
+    (project?.tutorialLesson?.id==='measurement-workshop-src-10'&&c.id==='mm')||
+    (project?.tutorialLesson?.id==='electronic-switching-src-04'&&c.id==='v1');
   if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){
     const Leads=typeof module==='object'&&module.exports?
       require('./probe-leads.js'):root.DTSProbeLeads;
@@ -202,6 +203,25 @@
         beep:false,mode,range};
       return;
     }
+  }
+
+  // SC127 uses free TIP contacts, not wired probe-tip shortcuts. An open
+  // RL feed/collector/emitter path leaves the measured collector potential
+  // undefined; the solver's default 0 V must not masquerade as a reading.
+  if(project?.tutorialLesson?.id==='electronic-switching-src-04'&&
+     c.id==='v1'&&d.id==='unit-ut33d-plus'&&mode==='DCV'&&
+     sameTarget(targetOf(project,'v1-red'),'q1','C')&&
+     sameTarget(targetOf(project,'v1-black'),'g1','M')){
+   const linked=(a,ap,b,bp)=>project.wires.some(w=>
+    (w.from?.c===a&&w.from?.p===ap&&w.to?.c===b&&w.to?.p===bp)||
+    (w.from?.c===b&&w.from?.p===bp&&w.to?.c===a&&w.to?.p===ap));
+   const source=project.components.find(x=>x.id==='g1');
+   if(!linked('g1','P','rl','1')||!linked('rl','2','q1','C')||
+      !linked('q1','E','g1','M')||source?.sourceEnabled===false){
+    c._meter={display:'OL',unit:'V',value:null,beep:false,mode,range,
+     warning:'Sanal BD139 kolektör yük beslemesi veya emitör dönüşü açık; bu yüzer düğüm ölçülmüş 0 V değildir.'};
+    return;
+   }
   }
 
   if(mode==='NCV'){const sensed=!!c._ncv;c._meter={display:sensed?'EF':'—',warning:'',beep:sensed};return}

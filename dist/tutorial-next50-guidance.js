@@ -176,6 +176,74 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'VIRTUAL_MOTOR_REVERSAL_ONLY_PHYSICAL_INTERLOCK_UNVERIFIED'};
  }
+ // SC127: preserve the eight actual 24 V BD139 switch and UT33D+ probe routes.
+ // The generic 50-lesson outline stays untouched; authored MQ07 sources fail closed.
+ if(i===5&&(review.noSubstitute===true||review.mq07Batch==='001_200'||
+     l.project?.components?.some(c=>c.id==='v1'))){
+  const parts=[['g1','arduino-bench-supply','G1'],['s1','push-no','S1'],
+   ['rb','resistor','RB'],['q1','bd139-npn','Q1'],
+   ['rl','resistor','RL'],['v1','unit-ut33d-plus','V1'],
+   ['v1-red','test-probe-red','PRV1'],['v1-black','test-probe-black','PBV1']];
+  const routes=[['g1/P>rl/1','+24V'],['rl/2>q1/C','SIGNAL'],
+   ['q1/E>g1/M','0V'],['g1/P>s1/13','+24V'],
+   ['s1/14>rb/1','SIGNAL'],['rb/2>q1/B','SIGNAL'],
+   ['v1/V>v1-red/PLUG','MEASURE'],['v1/COM>v1-black/PLUG','MEASURE']];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,items=p?.components;
+  const teaching=[
+   'Önce devrenin amacı: BJT transistörün küçük kumanda sinyaliyle',
+   'Sanal şemadaki G1/P → RL/1',
+   'Sanal şemadaki RL/2 → Q1/C',
+   'Sanal şemadaki Q1/E → G1/M',
+   'Sanal şemadaki G1/P → S1/13',
+   'Giriş ve çıkış kaynaklarını ayır; baz akımının',
+   'Simülasyonda farklı kontrol durumlarını karşılaştır; gerçek solver'];
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     items?.length!==parts.length||p?.wires?.length!==routes.length||
+     p?.junctions?.length!==0||l.steps?.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==teaching.length||
+     items.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     items[0].dcVoltage!==24||items[0].currentLimit!==1||items[1].state!==false||
+     items[2].resistance!==4700||items[4].resistance!==1000||
+     items[5].meterPosition!==4||
+     items[6].probeTarget?.c!=='q1'||items[6].probeTarget?.p!=='C'||
+     items[7].probeTarget?.c!=='g1'||items[7].probeTarget?.p!=='M'||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     l.beginnerSteps.some((s,j)=>!s.includes(teaching[j]))||
+     !l.summary?.includes('8 gerçek kayıtlı eleman ve 8 terminal')||
+     !l.explanation?.includes('RB/2 → Q1/B')||
+     !l.learningGoal?.includes('gerçek sanal simülasyon gözlemi')||
+     l.quiz?.question!=='“Transistörün anahtar olarak kullanımı” konusunda hangi temel teknik ilke doğrudur?'||
+     l.safety!==''||review.noSubstitute!==true||
+     review.titleTopologyStatus!=='SOURCE_ALIGNED'||review.titleTopologyIssue!==null||
+     review.physicalAcceptance!==false||review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true||
+     review.manufacturerCalibrationVerified===true)
+   throw Error('SC127 canonical BD139 source, probes or acceptance changed; review required');
+  // Preserve the original five terminal introductions and add the missing
+  // base-drive, probe-contact and measured OFF/ON/OFF teaching sequence.
+  l.beginnerSteps=[...l.beginnerSteps.slice(0,5),
+   'Bu devrede tek G1 24 V sanal besleme vardır. S1/14 → RB/1 → RB/2 → Q1/B beyz kumandası, RL/2 → Q1/C → Q1/E yük akımından farklı yoldur.',
+   'S1 butonuna basıldığında (NO 13–14 kapandığında) RB 4,7 kΩ beyz akımını sınırlar; Q1/B ile Q1/E arasındaki sanal eşik modeli Q1/C–Q1/E yük yolunu anahtarlar. Gerçek BD139 akım kazancı veya doyum hesabı yapılmaz.',
+   'V1 UNI-T DCV ölçümünde kırmızı prob kablosunu V1/V → PRV1/PLUG, siyah probu V1/COM → PBV1/PLUG yolundan takip et.',
+   'Kırmızı PRV1 probunun Q1/C, siyah PBV1 probunun G1/M noktasına gerçekten temas ettiğini kontrol et; temas yoksa OL, ölçülmüş sıfır değildir.',
+   'S1 bırakılmış → basılı → bırakılmışken sanal Q1 kesim → iletim → kesim olur; V1 kolektör gerilimi yaklaşık 24 V → 0 V → 24 V gösterir. Gerçek yükte termal veya güvenlik kabulü çıkarma.'];
+  l.quiz={question:'S1 bırakılıp basıldığında BD139 Q1 kolektörü (Q1/C) ve V1 DC voltmetresi nasıl değişir?',
+   options:['S1 OFF: Q1 kesimde, V1 Q1/C–G1/M yaklaşık 24 V; S1 ON: Q1 iletimde, V1 yaklaşık 0 V gösterir.',
+    'S1 OFF iken beyz B yük akımını doğrudan besler ve Q1/C her zaman 0 V kalır.',
+    'S1 ON iken UNI-T probu kopsa da ekrandaki 0 V gerçek ölçüm olarak kabul edilir.'],
+   answer:0,why:'Tek sanal G1 24 V kaynağında S1 OFF iken Q1/B beyz sürmesi yoktur, RL üzerinden Q1/C kolektörü yaklaşık 24 V görülür. S1 ON iken S1/14→RB→Q1/B yolu NPN Q1/C–Q1/E yük yolunu anahtarlar; V1 kırmızı Q1/C, siyah G1/M probu yaklaşık 0 V okur. Bu ideal Native modelidir; gerçek BD139 doyumu, güç ve prob güvenliği kanıtı değildir.'};
+  l.safety='Yalnız sanal 24 VDC / 1 A kaynak, 4,7 kΩ RB, 1 kΩ RL ve ideal BD139 NPN anahtarlama eğitim modelidir. S1 OFF/ON ölçümleri yalnız gerçek sanal UNI-T prob temasıyla yorumlanır; boşta prob 0 V değil OL göstermelidir. Gerçek BD139 beyz akımı/kazancı, doyum gerilimi, ısınma, RL direnç güç dayanımı, üretici ve fiziksel elektriksel güvenlik doğrulanmamıştır.';
+  l.pedagogyReview={...review,version:'20261130-sc127-bd139-switch-preserved1',
+   codeImplemented:true,simulationAcceptance:false,visualAcceptance:false,
+   physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false};
+  l.learningSupport={...l.learningSupport,nativeAcceptanceRequired:true,
+   nativeReviewReason:'IDEAL_BD139_SWITCH_AND_REAL_PROBE_CONTACTS_ONLY_PHYSICAL_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){
