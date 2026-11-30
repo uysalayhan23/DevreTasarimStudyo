@@ -97,6 +97,13 @@ Bu dosya uygulama içindeki kilitleri belgeler; GitHub dal koruması veya Window
 - Gereksiz ajan kalabalığı ve tekrar analiz oluşturulmaz; Teknik Direktör en etkili uzman kombinasyonunu seçer.
 - Katılım ve kanıt kaydı bulunmadan DONE kararı verilemez.
 
+### 2026-11-30 kullanıcı kararı — varsayılan en geniş faydalı çok ajanlı geliştirme
+
+- DTS V3'ün bundan sonraki **her uygun geliştirme turunda** çok ajanlı koordinasyon ana çalışma biçimidir. Ortamın izin verdiği en fazla eşzamanlı uzman kapasitesini, farklı ve doğrulanabilir görevleri üstlenen ajanlarla etkin kullan: kaynak/topoloji, native davranış, pedagoji, negatif test/MQ-12, bağımsız çapraz denetim ve GitHub/saatlik süreklilik/MQ-13.
+- Görev ayrımında **aynı dosyaya eşzamanlı yazım yoktur**. Paralel incelemeler salt okunur yapılır; tek yetkili dosya sahibi test-first dosyası üretebilir, ana ajan onarım ve teslim entegrasyonunu yönetir. Kullanıcının mevcut değişiklikleri ve saatlik otomasyonun yeni commitleri üzerine yazılmaz.
+- Her kanıtlı kusur için sıralama değişmez: **tespit et → önce başarısız olan yanlışlanabilir test → kaynağında dar onarım → pozitif/negatif native ve komşu testler → tam regresyonda yeni FAIL adlarını karşılaştır → [skip ci] koşullu fast-forward `main` teslimi → uzak SHA/blob doğrulaması**.
+- Ajan sayısı bir kalite sonucu değildir: bağımsız katkısı olmayan tekrar veya çakışan yazıcı başlatma. Gerçek Windows/Edge, fiziksel/üretici ve SC331 K1 kabulü doğrulanmadan COMPLETE/PASS verilmez. Golden, Actions ve force-push yasakları ile saatlik otomasyonun mevcut zamanlaması korunur.
+
 
 ## Ortak çalışma uzayı / görsel ölçek kilidi
 

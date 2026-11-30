@@ -16,7 +16,7 @@ test('SC112-121: ten unique installation lessons retain source circuits',()=>{
    prior.project.components[3].ref='X1';
   }
   assert.equal(JSON.stringify({project:l.project,steps:l.steps}),JSON.stringify({project:prior.project,steps:prior.steps}),'canonical changes '+id);
-  assert.equal(l.beginnerSteps.length,id===ids[3]?7:id===ids[5]?6:id===ids[6]?4:ids.slice(0,3).includes(id)||id===ids[4]||id===ids[7]?5:3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
+  assert.equal(l.beginnerSteps.length,id===ids[3]?7:id===ids[5]?6:id===ids[6]?4:ids.slice(0,3).includes(id)||id===ids[4]||id===ids[7]||id===ids[8]?5:3);assert.equal(l.quiz.options.length,3);assert.equal(l.quiz.answer,0);
   assert.ok(!questions.has(l.quiz.question));questions.add(l.quiz.question);
   if(id===ids[0]){
    assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
@@ -50,6 +50,11 @@ test('SC112-121: ten unique installation lessons retain source circuits',()=>{
    assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
    assert.equal(l.explanation,prior.explanation);
    assert.equal(l.quiz.question,'Buat içindeki B1-L ve B1-N eklerini neden ayrı tutmalıyız?');
+  }else if(id===ids[8]){
+   assert.equal(JSON.stringify(l.beginnerSteps),JSON.stringify(prior.beginnerSteps));
+   assert.equal(l.explanation,prior.explanation);
+   assert.equal(l.quiz.question,'BT1 bara çıkışından R1 yüküne faz hangi sırayla ulaşır?');
+   assert.match(l.safety,/230 V AC/);
   }else assert.match(l.explanation,/gerçek sahada doğrulanmış bir kablolu uygulama değildir/);
   assert.equal(l.pedagogyReview.visualAcceptance,false);
   assert.equal(l.pedagogyReview.simulationAcceptance,false);

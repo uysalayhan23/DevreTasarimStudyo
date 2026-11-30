@@ -201,6 +201,45 @@ for(let i=0;i<rows.length;i++){
    physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===8){
+  // SC120 is a live virtual bus tap/MCB/1kΩ load circuit, never an RCD card.
+  // Keep the authored theory-only 230V/0.23A/52.9W steps and exact conductor path.
+  const parts=[['g1','supply-1p','G1'],['bt','one-line-bus-tap','BT1'],
+   ['f1','mcb-1p','F1'],['r1','resistor','R1']];
+  const endpoints=['g1/L>bt/1','bt/2>f1/1','f1/2>r1/1','r1/2>g1/N'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,rev=l.pedagogyReview;
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p?.junctions?.length!==0||l.steps?.length!==endpoints.length||
+     l.beginnerSteps?.length!==5||l.materials?.length!==parts.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.components[3].resistance!==1000||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j]||w.role!==(j===3?'N':'L1'))||
+     l.steps.some((w,j)=>pair(w)!==endpoints[j]||w.role!==(j===3?'N':'L1'))||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     !l.beginnerSteps[0]?.includes('G1/L → BT1/1')||
+     !l.beginnerSteps[2]?.includes('R=1 kΩ')||
+     !l.beginnerSteps[4]?.includes('güvenlik PASS')||
+     !l.explanation?.includes('I=230/1000=0,23 A')||
+     !l.explanation?.includes('P=U²/R=52,9 W')||
+     !l.explanation?.includes('gerçek açma eğrisi')||
+     l.quiz?.question!=='“Busbar çıkış kutusu ve yük bağlantısı” konusunda hangi temel teknik ilke doğrudur?'||
+     rev?.noSubstitute!==true||rev?.titleTopologyStatus!=='SOURCE_ALIGNED'||
+     rev?.numericalMeasurementStatus!=='THEORY_ONLY_UNLESS_ACTUAL_INSTRUMENT_PRESENT'||
+     rev?.independentPedagogicalAcceptance!==false||rev?.windowsVisualAcceptance!==false||
+     rev?.physicalAcceptance===true)
+   throw Error('SC120 canonical busbar/MCB/1kΩ source changed; review required');
+  l.quiz={question:'BT1 bara çıkışından R1 yüküne faz hangi sırayla ulaşır?',
+   options:['BT1/2 → F1/1 → F1/2 → R1/1',
+    'BT1/2 → RCD → PE → R1/1','G1/N → BT1/2 → R1/1'],
+   answer:0,why:'Faz sanal BT1/2 çıkışından F1/1 girişine, F1/2 çıkışından R1/1 yüküne ulaşır; R1/2 G1/N nötrüne döner. 230 V RMS ve 1 kΩ için 0,23 A/52,9 W yalnız teoridir, gerçek ölçüm veya MCB açma/güç dayanımı kabulü değildir.'};
+  l.safety='230 V AC tesisat bağlantıları yalnız yetkin kişilerce güvenli çalışma koşullarında yapılmalıdır. Bu sanal BT1–F1–R1 dersinde 230 V RMS ve 1 kΩ varsayımından 0,23 A ve 52,9 W yalnız teorik hesaplanır; gerçek direnç güç dayanımı, MCB açma eğrisi, PE sürekliliği ve fiziksel tesisat güvenliği doğrulanmamıştır.';
+  l.pedagogyReview={...rev,version:'20261130-sc120-busbar-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
