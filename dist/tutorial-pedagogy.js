@@ -4743,7 +4743,7 @@ for(const spec of [
   C('v1-black','test-probe-black',1260,375,'PBV1','Siyah prob',{probeTarget:{c:'c1',p:'2'}})
  ];
  p.wires.push(
-  W('g1','P','s1','13','G1/P → S1/13','Sanal +24 V besleme normalde açık S1 butonuna ulaşır.',undefined,spec.mode==='on'?'+24V':'CONTROL'),
+  W('g1','P','s1','13','G1/P → S1/13','Sanal +24 V besleme normalde açık S1 butonuna ulaşır.',undefined,'+24V'),
   W('s1','14','rb','1','S1/14 → RB/1','S1 basıldığında RB üzerinden kondansatör düğümüne şarj akımı akar.'),
   W('rb','2','c1','1','RB/2 → C1/1','C1 üst elektrodu zamanla potansiyel kazanır.','#43a047','SIGNAL'),
   W('rb','2','q1','B','RC düğümü → Q1/B','Şarj gerilimi BJT baz eşiğine ulaştığında NPN iletime geçebilir.','#43a047','SIGNAL'),
@@ -4751,7 +4751,7 @@ for(const spec of [
   W('rp','2','g1','M','RP/2 → G1/M','Buton bırakıldığında C1 gerilimi RP üzerinden boşalır.','#111827','0V'),
   W('c1','2','g1','M','C1/2 → G1/M','Kondansatörün alt elektrodu 0 V referansıdır.','#111827','0V'),
   W('q1','E','g1','M','Q1/E → G1/M','NPN emitter 0 V sanal referans yoluna bağlıdır.','#111827','0V'),
-  W('g1','P','rl','1','G1/P → RL/1','RL kolektör yükü +24 V kaynağa bağlıdır.',undefined,spec.mode==='on'?'+24V':'CONTROL'),
+  W('g1','P','rl','1','G1/P → RL/1','RL kolektör yükü +24 V kaynağa bağlıdır.',undefined,'+24V'),
   W('rl','2','q1','C','RL/2 → Q1/C','Q1 iletimdeyken kolektör yükünden akım akar.'),
   W('v1','V','v1-red','PLUG','V1/VΩmA → kırmızı prob','Kondansatör geriliminin DCV 20 V ölçümü için kırmızı prob girişidir.','#e53935','MEASURE'),
   W('v1','COM','v1-black','PLUG','V1/COM → siyah prob','Siyah prob kondansatör alt elektrodundaki 0 V noktasına temas eder.','#111827','MEASURE')
@@ -4762,7 +4762,7 @@ for(const spec of [
  const focus=spec.mode==='on'?'Gecikmeli açmada sıfırlanıp boşaltılmış C1 şarj olurken baz gerilimi eşik altında kalır; Q1 ilk anda OFF durumundadır.':'Gecikmeli kapamada C1 depoladığı enerjiyi RP üzerinden boşaltırken, S1 bırakılmış olsa bile Q1 bir süre ON kalabilir.';
  l.summary=focus+' Şebeke üzerinde değil, gerçek RC durumunu kullanan 24 V sanal BD139 dersinde bas-bırak zaman çizelgesini gözlemle.';
  l.explanation='Sanal G1/P (+24 V) → S1/13–14 → RB/1–2 ('+spec.chargeLabel+') → C1/1 ve Q1/B düğümüne gider. C1 ('+spec.capLabel+') alt elektrodu C1/2 → G1/M yoluyla 0 V’a döner. RP ('+spec.bleedLabel+') C1/1 ile 0 V arasında paraleldir: S1 açıldığında depolanan yük bu yoldan azalır. Q1 BD139 emitter E → 0 V, collector C → RL/2, RL/1 → +24 V. BJT baz–emitter gerilimi simülasyon eşiği yaklaşık 0,62 V’u geçtiğinde kolektör anahtarlaması açılır. V1 UNI-T UT33D+ DCV 20 V konumundadır; VΩmA ve COM girişlerindeki fiziksel kırmızı/siyah problar C1/1 ve C1/2 elektrotlarını ölçer. Bu devrede süre, RB, RP, C1, başlangıç gerilimi ve BJT eşiğiyle değişir; yalnız RB×C1 hesabını doğrudan anahtarlama süresi ilan etme. '+'Sanal buton S1 ve C1 durumları orijinal simülasyon çözücüsüyle 250 ms aralıklarda ilerletilir. '+(spec.mode==='on'?'Basıldıktan sonra başlangıç OFF → eşik sonrası ON geçişini izle.':'Basılı durumda hızlı ON olduktan sonra bırakmayı izle; gerilim azalana kadar ON kalır, sonra OFF olur.')+' Değerler üretici veri sayfasına göre kalibre edilmiş bir zamanlama veya fiziksel devre güvenlik kabulü değildir.';
- if(spec.mode==='on')l.explanation=l.explanation.replace('fiziksel kırmızı/siyah problar','sanal kırmızı/siyah ölçüm probları');
+ l.explanation=l.explanation.replace('fiziksel kırmızı/siyah problar','sanal kırmızı/siyah ölçüm probları');
  l.learningGoal='S1/13-14, RB/1-2, C1/1-2, RP/1-2, Q1/B-C-E, RL/1-2 ve V1 prob temaslarını bulup '+(spec.mode==='on'?'gecikmeli AÇMA':'gecikmeli KAPAMA')+' durum değişimini V1 ve Q1 üzerinden doğrulamak.';
  l.beginnerSteps=[
   'Sanal G1/P → S1/13–14 → RB/1-2 kablolarını ve C1/1 üzerinden C1/2 → 0 V hattını izle.',

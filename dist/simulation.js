@@ -617,13 +617,13 @@
   }
 
   function solve(project,byId,options={}){
-    // SC129: advance the authored RC/BJT model in bounded virtual-time slices.
+    // SC129/SC130: advance the authored RC/BJT models in bounded virtual-time slices.
     // A sparse UI refresh must not discard elapsed capacitor time. When S1
     // changes at a sample, assign only the final 250 ms slice to the new
     // state, matching the original 250 ms lesson trace. Older intervals use
     // the last observed state; this does not reconstruct unseen user events.
     if(!options._sc129RcSubstep&&
-       project?.tutorialLesson?.id==='electronic-switching-src-06'&&
+       ['electronic-switching-src-06','electronic-switching-src-07'].includes(project?.tutorialLesson?.id)&&
        Number.isFinite(options.now)){
       const cap=project.components.find(c=>c.id==='c1'&&c.typeId==='capacitor');
       const button=project.components.find(c=>c.id==='s1'&&c.typeId==='push-no');
