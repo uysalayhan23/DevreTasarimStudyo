@@ -617,6 +617,33 @@
   }
 
   function solve(project,byId,options={}){
+    // SC129: advance the authored RC/BJT model in bounded virtual-time slices.
+    // A sparse UI refresh must not discard elapsed capacitor time. When S1
+    // changes at a sample, assign only the final 250 ms slice to the new
+    // state, matching the original 250 ms lesson trace. Older intervals use
+    // the last observed state; this does not reconstruct unseen user events.
+    if(!options._sc129RcSubstep&&
+       project?.tutorialLesson?.id==='electronic-switching-src-06'&&
+       Number.isFinite(options.now)){
+      const cap=project.components.find(c=>c.id==='c1'&&c.typeId==='capacitor');
+      const button=project.components.find(c=>c.id==='s1'&&c.typeId==='push-no');
+      if(cap&&button){
+        const now=options.now,last=Number(cap._reactiveNow);
+        const requested=!!button.state,previous=button._sc129PreviousState;
+        if(Number.isFinite(last)&&now-last>250){
+          const boundary=now-250,steps=Math.min(80,Math.ceil((boundary-last)/250));
+          const oldState=typeof previous==='boolean'?previous:requested;
+          button.state=oldState;
+          try{
+            for(let k=1;k<=steps;k++){
+              const t=k===steps?boundary:Math.min(boundary,last+250*k);
+              solve(project,byId,{...options,now:t,_sc129RcSubstep:true});
+            }
+          }finally{button.state=requested}
+        }
+        button._sc129PreviousState=requested;
+      }
+    }
     const scopedSchmitt=solveSc712Schmitt(project,byId,options);
     if(scopedSchmitt)return scopedSchmitt;
     const sc793=solveSc793CapacitorMotor(project,byId);

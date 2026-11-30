@@ -342,7 +342,7 @@
       "sequence": 122,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "f15d3f6d0e5dafcfca666f7c75ed227c0f59b20b",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
       "pending": [
         "Gerçek Windows/Edge üzerinde ANT1–AD1–TV1 anten şemasının üç bileşen, iki SIGNAL kablo ve beş özgün öğretim adımı; terminal/kablo çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız pedagojik ve fiziksel RF/koaksiyel kabulü: ölçülmüş yayın sinyali, merkez iletken ve kalkan sürekliliği, gerekli ürün/LNB beslemesi ve gerçek TV alımı; bu Native.solve modelinde RF kaynağı, ayrı kalkan hattı ve alım ölçümü bulunmuyor"
@@ -354,7 +354,7 @@
       "sequence": 123,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "f15d3f6d0e5dafcfca666f7c75ed227c0f59b20b",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
       "pending": [
         "Gerçek Windows/Edge üzerinde PS1, A1, A2, H1 dört bileşen, dört KNX SIGNAL ve iki aydınlatma L1/N kablosu, altı rehber bağlantı ve yedi özgün başlangıç adımının terminal çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız KNX üretici/ürün ve fiziksel 230 VAC kabulü: gerçek BUS güç kaynağı beslemesi ve gerilimi, telegram/protokolü, aktüatörün yük anahtarlaması, PE ve gerçek aydınlatma ölçümü; kaynakta güneşlik motoru, limit anahtarı ve yön kilidi yoktur"
@@ -390,7 +390,7 @@
       "sequence": 126,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "f15d3f6d0e5dafcfca666f7c75ed227c0f59b20b",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/S1/K1 K1A/K1B M1 altı eleman, dokuz kablo, dokuz rehber bağlantı, altı özgün öğretim adımı ve yön değiştirme quizinin çizim, kaydet-yeniden açma ve bağımsız pedagojik kabulü",
         "Gerçek 24 VDC röle ve motorun üretici/fiziksel kabulü: iki değiştirici kontağın eşzamanlılığı ve geçiş boşluğu, motor atalet/frenleme, ani tersleme akım darbesi, kontaktör/kilitleme, güvenli durdurma ve uygun koruma; sanal S1 bırakıldığında motor hâlâ ileri çalışır"
@@ -402,7 +402,7 @@
       "sequence": 127,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "f15d3f6d0e5dafcfca666f7c75ed227c0f59b20b",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1 24 V/1 A, S1 NO, RB 4,7 kΩ, BD139 Q1, RL 1 kΩ, UNI-T V1 ve iki serbest probun sekiz gerçek bağlantısı, B/C/E terminal erişimi, öğretici soru/10 adım ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız pedagojik/üretici/fiziksel kabul: gerçek BD139 beyz akımı/giriş sürmesi, akım kazancı, VCE(sat), ısınma ve direnç güç dayanımı; gerçek prob doğruluğu ve yüzer kolektör gerilimi modelin ideal 24V/0V sonucundan fiziksel güvenlik olarak çıkarılamaz"
@@ -414,12 +414,25 @@
       "sequence": 128,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "f15d3f6d0e5dafcfca666f7c75ed227c0f59b20b",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1 12 V/0,5 A, RV1 10 kΩ, RB 4,7 kΩ, BD139 Q1, H1 120 Ω ve V1 voltmetrenin altı cihaz/dokuz DC+/0V/SIGNAL kablosu, dokuz bağlama adımı, dokuz öğretim adımı, quiz, hata görseli ve kaydet-yeniden açma bağımsız kabulü NOT_RUN",
         "Gerçek BD139 beyz akımı/kazancı, pot sürgü ve kolektör eşikleri, VCE(sat), ısınma, yük güç dayanımı, fiziksel transistör C–E kısa devre bypass riski, üretici, bağımsız pedagojik ve fiziksel güvenlik kabulü doğrulanmadı"
       ],
       "note": "SC128 başlığına uygun altı gerçek katalog cihazı ve dokuz terminal bağlantısı korunur; 12 V beslemeye ait yanlış +24V kablo/renk rolleri desteklenen DC+ rolüne düzeltildi. Son kaynak katmanına cihaz ID/tür/ref, 12 V/0,5 A, RV1 10 kΩ %50, RB 4700 Ω, H1 120 Ω, dokuz kablo/rol/renk, dokuz adım, altı malzeme, kaynak anlatımı ve sahte kabul için fail-closed koruma eklendi. Özgün beş öğretim adımı korunup dört ölçüm/negatif adıma genişletildi; quiz RV1 %0/%50/%100 ideal Native Q1/H1 ON/ON/OFF ve V1 0/0/yaklaşık 12 V sonuçlarına dayandırıldı. OFF iken H1 beslemesi veya kolektör kolu kopuksa V1'in kendi 10 MΩ yolu üzerinden yanlış 0 V üretmesi engellenir; geçerli ON durumunda 0 V ölçümü korunur. Gerçek BD139 beyz kazancı/eşik/doyum/termik ve Windows/Edge bağımsız kabulü NOT_RUN/REVIEW; COMPLETE değil. SC331 K1 A1/A2 yeniden bağlama ile START'sız motor çalışma riski aynen açıktır."
+    },
+    {
+      "lessonId": "electronic-switching-src-06",
+      "sequence": 129,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "33e45ea2b97492060321e055b7f01617c1edab68",
+      "pending": [
+        "Gerçek Windows/Edge ile özgün 10 RC/BD139/UNI-T eleman, 12 kablo ve adım, sanal prob teması, 12 öğretim adımı, quiz, görsel ve kaydet/yeniden açma bağımsız kabulü NOT_RUN",
+        "Gerçek üretici onaylı BD139 beyz/kollektör karakteristiği, eşik, C1 tolerans/kaçak, RC anahtarlama süresi, kaynağın ve probun fiziksel ölçüm doğruluğu, elektriksel/termik güvenlik doğrulanmadı",
+        "SC129 sanal çözümde geçmişte görülmemiş kullanıcı giriş olaylarını seyrek çözüm çağrılarından geri kuramaz; 250 ms sanal örnek davranışı gerçek zaman garantisi değildir"
+      ],
+      "note": "Gerçek 24 V G1, S1 NO, RB 47 kΩ, C1 1000 µF, RP 10 kΩ, BD139 Q1, RL 1 kΩ ve iki fiziksel cihaz modelindeki sanal V1 probu ile 10 eleman/12 terminal kablosu/12 kaynak adımı korunur. G1/P pozitif rayların rolü +24V olarak düzeltildi; yanlış genel röle sınavı yerine RC C1 şarj/deşarj, Q1 eşik, kısa S1 darbesi ve RP'nin boşaltması sınanır. Sekiz özgün başlangıç adımı korunup dört yerel native deneyine genişletildi. 75+ sahte topoloji/rol/ölçüm/kabul varyantı fail-closed; ayrık prob OL, aynı now C1 drift yapmaz, 250/500/1000ms çözüm tazelemesi 250ms alt adımlara ayrılır. 1250ms C1 yaklaşık 0,584V Q1 OFF, 1500ms 0,691V Q1 ON; 2250ms bırakma ve 5750ms OFF yalnız ideal sanal 250ms örnek izlemedir. Windows/Edge, fiziksel ve bağımsız kabul NOT_RUN, asla COMPLETE değildir. SC331 K1 A1/A2 yeniden bağlanınca START'sız motor çalışma riski OPEN/BLOCKED kalır."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

@@ -325,6 +325,101 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'IDEAL_POT_BD139_SWITCH_ONLY_REAL_GAIN_THERMAL_AND_HARDWARE_UNVERIFIED'};
  }
+ // SC129: authored 24 V RC/BD139 ON-delay source, not the legacy NE555 outline.
+ // Validate every component and physical pin route before adding timed guidance.
+ if(i===7&&(review.noSubstitute===true||review.mq07Batch==='001_200'||
+    review.mq07RcTiming||l.project?.components?.some(c=>
+      c.id==='c1'||c.id==='rp'||c.id==='q1'||c.typeId==='bd139-npn'))){
+  const parts=[['g1','arduino-bench-supply','G1'],['s1','push-no','S1'],
+   ['rb','resistor','RB'],['c1','capacitor','C1'],
+   ['rp','resistor','RP'],['q1','bd139-npn','Q1'],
+   ['rl','resistor','RL'],['v1','unit-ut33d-plus','V1'],
+   ['v1-red','test-probe-red','PRV1'],['v1-black','test-probe-black','PBV1']];
+  const routes=[['g1/P>s1/13','+24V','#8b5a2b'],
+   ['s1/14>rb/1','CONTROL','#8b5a2b'],
+   ['rb/2>c1/1','SIGNAL','#43a047'],
+   ['rb/2>q1/B','SIGNAL','#43a047'],
+   ['rp/1>c1/1','CONTROL','#8b5a2b'],
+   ['rp/2>g1/M','0V','#111827'],
+   ['c1/2>g1/M','0V','#111827'],
+   ['q1/E>g1/M','0V','#111827'],
+   ['g1/P>rl/1','+24V','#8b5a2b'],
+   ['rl/2>q1/C','CONTROL','#8b5a2b'],
+   ['v1/V>v1-red/PLUG','MEASURE','#e53935'],
+   ['v1/COM>v1-black/PLUG','MEASURE','#111827']];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,items=p?.components,rc=review.mq07RcTiming;
+  const teaching=[
+   'Sanal G1/P → S1/13–14 → RB/1-2',
+   'Q1/B, Q1/E ve Q1/C',
+   'RP direncinin C1 ile paralel',
+   'V1 kırmızı/siyah problarını C1/1 ve C1/2',
+   '“Sıfırla” düğmesiyle',
+   'S1’e sanal bas–tut komutunu',
+   'S1’i bırak; C1 deşarjının',
+   'yalnız sanal solver davranışı'];
+  const quiz='“Zaman gecikmeli çalışan transistör devresi” konusunda hangi temel teknik ilke doğrudur?';
+  const safety='Yalnız simüle edilen düşük gerilimli RC/BJT eğitim devresi. 24 V ve RC sayıları model varsayımıdır; gerçek donanım/üretici kabulü değildir.';
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.projectId!=='tutorial-session-source-electronic-switching-src-06'||
+     p?.workspaceMode!=='control'||l.workspaceMode!=='control'||
+     items?.length!==parts.length||p?.wires?.length!==routes.length||
+     p?.junctions?.length!==0||l.steps?.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==teaching.length||
+     items.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     items[0].dcVoltage!==24||items[1].state!==false||
+     items[2].resistance!==47000||items[3].capacitance!==.001||
+     items[4].resistance!==10000||items[6].resistance!==1000||
+     items[7].meterPosition!==3||
+     items[8].probeTarget?.c!=='c1'||items[8].probeTarget?.p!=='1'||
+     items[9].probeTarget?.c!=='c1'||items[9].probeTarget?.p!=='2'||
+     p.colorRoles?.['#8b5a2b']!=='+24V'||
+     p.colorRoles?.['#43a047']!=='SIGNAL'||
+     p.colorRoles?.['#111827']!=='0V'||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1]||w.color!==routes[j][2])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1]||w.color!==routes[j][2])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     l.beginnerSteps.some((s,j)=>!s.includes(teaching[j]))||
+     !l.summary?.includes('Gecikmeli açmada sıfırlanıp boşaltılmış C1')||
+     !l.explanation?.includes('sanal kırmızı/siyah ölçüm probları')||
+     !l.explanation?.includes('yalnız RB×C1 hesabını doğrudan anahtarlama süresi ilan etme')||
+     !l.learningGoal?.includes('gecikmeli AÇMA')||
+     l.quiz?.question!==quiz||l.quiz?.answer!==0||
+     l.quiz?.options?.length!==3||
+     !l.quiz?.options?.[1]?.includes('Röle bobini')||
+     l.safety!==safety||
+     review.noSubstitute!==true||review.mq07Batch!=='001_200'||
+     review.titleTopologyStatus!=='VIRTUAL_RC_SOURCE_ALIGNED'||
+     review.titleTopologyIssue!==null||
+     review.physicalAcceptance!==false||
+     review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true||
+     review.manufacturerCalibrationVerified===true||
+     rc?.mode!=='on'||rc.chargeOhm!==47000||rc.bleedOhm!==10000||
+     rc.capacitanceF!==.001||rc.nativeSolverRequired!==true||
+     rc.stepMs!==250||rc.manufacturerTimeAcceptance!==false)
+   throw Error('SC129 canonical RC/BD139 timed source, probe or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'Sıfırlanmış sanal RC devresinde S1/13–14 butonuna t=250 ms anında basılı tut: RB 47 kΩ üzerinden C1 1000 µF şarj olur; RP 10 kΩ paralel deşarj yoludur. C1 son geriliminin 24 V olacağını varsayma.',
+   '250 ms örneklemede C1 t=1250 ms anında yaklaşık 0,584 V iken Q1/B eşiğinin altında ve Q1 OFF; t=1500 ms anında yaklaşık 0,691 V ile Q1 ON olur. V1 sanal DCV 20 V kırmızı/siyah probu C1/1–C1/2 değerini izler. Bunlar sanal model sonuçlarıdır.',
+   'S1 t=2250 ms anında bırakılınca C1, RP üzerinden boşalırken Q1 hemen kapanmaz; yaklaşık t=5750 ms anında Q1 OFF olur. Tersine S1 yalnız 250–500 ms basılı tutulursa C1 yaklaşık 0,244 V seviyesinde kalıp Q1/B eşiğini geçemeyebilir.',
+   'RB/2 → Q1/B yolunu ayırınca C1 şarj olsa bile Q1 kapalı kalır; RP/2 → G1/M deşarjı koparsa Q1 bırakmadan sonra uzun süre açık kalabilir. V1 kırmızı/siyah ölçüm ucu açıkta kaldığında sahte 0 V değil OL uyarısı gerekir; gerçek BD139 fiziksel zaman garantisi veya güvenlik PASS değildir.'];
+  l.quiz={question:'Sanal S1 ile C1 şarjında BD139 Q1 neden gecikmeli açılır; kısa basış ne yapar?',
+   options:['RB 47 kΩ üzerinden C1 1000 µF gerilimi yükselir; Q1/B eşiği geçilene dek Q1 OFF kalır, kısa S1 basışı eşik altı kalabilir.',
+    'S1 kısa basılınca C1 mutlaka 24 V olur ve Q1 hemen açılır.',
+    'RP 10 kΩ yalnız kolektör yüküdür; S1 bırakılınca C1 deşarjı ve Q1 gecikmesi oluşmaz.'],
+   answer:0,why:'250 ms adımlı sanal modelde C1 yaklaşık t=1250 ms 0,584 V olduğunda Q1 OFF, t=1500 ms 0,691 V olduğunda Q1 ON görülür. S1 kısa tutulursa eşik geçilmeyebilir; S1 bırakılınca RP 10 kΩ üzerinden C1 deşarj olur ve Q1 gecikerek OFF olur. Değerler gerçek donanım eşiği veya güvenlik kabulü değildir.'};
+  l.safety='Yalnız sanal 24 V RC/BD139 eğitim devresi. C1 şarjı RB 47 kΩ, RP 10 kΩ ve 1000 µF ile örneklenir; bas–tut süresi ve başlangıç C1 gerilimi sonucu değiştirir. Probların V1 ile sanal uçlara fiziksel temas ettiği iddia edilmez. Native yaklaşık 1500 ms ON ve 5750 ms OFF gözlemleri üretici kalibrasyonu, gerçek BD139 garantisi, Windows/Edge veya fiziksel devre güvenliği PASS değildir.';
+  l.pedagogyReview={...review,version:'20261130-sc129-rc-bd139-timing-preserved1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,physicalAcceptance:false,
+   windowsVisualAcceptance:false,independentPedagogicalAcceptance:false,
+   manufacturerCalibrationVerified:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'RC_DISCRETE_VIRTUAL_TIME_ONLY_PHYSICAL_BD139_AND_BROWSER_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){
