@@ -222,7 +222,7 @@
       "sequence": 112,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/Q1/S1/H1 sanal şemasının dört bağlantısı, beş özgün öğretim adımı, aç/kapa/koruma deneyleri ve kayıt-yeniden açma görsel kabulü",
         "Bağımsız pedagojik kabul ve gerçek tesisatın koruma seçimi, PE sürekliliği, tesisat testleri ve yetkin kişi doğrulaması; native sanal devre fiziksel tesisat güvenliği kanıtı değildir"
@@ -234,7 +234,7 @@
       "sequence": 113,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1, S1, H1/H2, altı kablo ve beş özgün anlatım adımının görsel/etkileşimsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek 230 VAC tesisatın koruma/PE/akım ölçümü ve yetkin kişi kabulü; yalnız native sanal kontak simülasyonu fiziksel tesisat testi değildir"
@@ -246,7 +246,7 @@
       "sequence": 114,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/S1/S2/H1, iki gezgin hattı, beş kablo ve özgün beş adımın etkileşim/görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek AC tesisat koruması, PE sürekliliği, vaviyen ürün uçları ve fiziksel tesisat kabulü; native simülasyon gerçek elektrik güvenlik testi değildir"
@@ -258,7 +258,7 @@
       "sequence": 115,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde S1/S2 ara/S3 vaviyenleri, G1/H1, yedi bağlantı, yedi özgün anlatım adımı ve sekiz anahtar kombinasyonunun görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek AC üç noktadan tesisat koruma/PE/ürün terminal eşleşmesi ve fiziksel kabul; native simülasyon gerçek elektrik güvenlik testi değildir"
@@ -270,7 +270,7 @@
       "sequence": 116,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde sanal TR1 sekonderi, B1 13/14, Z1, üç kablo ve beş özgün öğretim adımının görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek zil trafosu üretici/yalıtım/230 VAC primer koruma/12 V AC sekonder terminal doğrulaması ve fiziksel kabul; native simülasyon gerçek elektrik güvenlik testi değildir"
@@ -282,12 +282,24 @@
       "sequence": 117,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "9f632497bbdb689e9d0065597a82bde11b7a25b9",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
       "pending": [
         "Gerçek Windows/Edge üzerinde TR1, B1/B2/B3, Z1, yedi sekonder kablo, altı özgün öğrenme adımı ve üç butonun görsel etkileşim kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek 12 V AC trafo/sekonder/230 VAC primer izolasyon-koruma/ürün uçları ve fiziksel kabul; sanal native test gerçek tesisat güvenlik testi değildir"
       ],
       "note": "SC117 yalıtılmış sanal TR1 12 V AC sekonderde B1/B2/B3 paralel normalde açık üç dal, Z1 ve yedi kablo/altı özgün öğrenme adımı son öğretici katmanda korunur. Öğrenme hedefi ve quiz üç bağımsız butona uyarlanır, componentIds gerçek beş cihazı içerir. Sahte şebeke kaynağı/ref/sekonder terminal/rehber adımı ve güvenlik uyarısı reddedilir. Native 2x8 kombinasyon PASS; gerçek Windows/Edge ve fiziksel trafo kabulü NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 riski açık."
+    },
+    {
+      "lessonId": "installation-systems-src-07",
+      "sequence": 118,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-installation-first10-specific.js",
+      "sourceBlobSha": "5119aa9c3ab9932c27b237863b713282ca4250b3",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde sıfır kablolu G1/Q1/H1/X1/Q2 referans kartının doğru etiketleri, özgün dört öğretim adımı, konuya ait quiz ve kayıt-yeniden açma görsel kabulü",
+        "Bağımsız pedagojik kabul ve gerçek aydınlatma/priz tesisatında ayrı koruma, PE sürekliliği, koruma cihazı seçimi ve yetkin kişinin fiziksel ölçüm/doğrulaması; kaynak kartında hiç kablo veya sahada doğrulanmış çalışma yoktur"
+      ],
+      "note": "SC118 beş sembollü G1/Q1/H1/X1/Q2, sıfır kablo/sıfır bağlantı adımlı tesisat referans kartının kaynakta bulunan dört özgün öğretim adımı, özel sorusu ve sınır uyarısı genel son katmanda korunur. Kaynak metnine aykırı üç ref etiketi düzeltilir; sahte kablo, sahte koruma sonucu, eksik/yanlış cihaz ve sahte güvenlik kabulü negatif testlerde reddedilir. Native çözüm lamba/prizi enerjili göstermez. Windows/Edge ve fiziksel/bağımsız kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 yeniden bağlantı riski açık kalır."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

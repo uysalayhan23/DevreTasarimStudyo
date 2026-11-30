@@ -141,6 +141,30 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===6){
+  // SC118 is a five-device, ZERO-WIRE reference card; never turn it into a live installation.
+  const parts=[['pg0','supply-1p','X1'],['pg1','mcb-1p','Q1'],
+   ['pg2','ceiling-light','X3'],['pg3','socket-power','X4'],['q2','mcb-1p','Q2']];
+  const p=l.project,rev=l.pedagogyReview;
+  if(l.kind!=='quiz'||p?.referenceOnly!==true||p?.components?.length!==parts.length||
+     p?.wires?.length!==0||p?.junctions?.length!==0||l.steps?.length!==0||
+     l.beginnerSteps?.length!==4||l.materials?.length!==parts.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     !l.explanation?.includes('HİÇ kablo yoktur')||
+     l.quiz?.question!=='Bu kablosuz tesisat kartında Q1 ve Q2 neden ayrı gösteriliyor?'||
+     rev?.noSubstitute!==true||rev?.titleTopologyIssue!=='NO_WIRED_CIRCUIT'||
+     rev?.physicalAcceptance!==false||rev?.electricalFunctionAcceptance!==false||
+     rev?.windowsVisualAcceptance!==false||rev?.independentPedagogicalAcceptance!==false)
+   throw Error('SC118 canonical zero-wire light/socket reference changed; review required');
+  // The authored G1/H1/X1 teaching text and material purposes already use these IDs;
+  // repair only the three mismatched visible references, never fabricate wires/PE.
+  p.components[0].ref='G1';p.components[2].ref='H1';p.components[3].ref='X1';
+  l.pedagogyReview={...rev,version:'20261130-sc118-reference-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:true};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
