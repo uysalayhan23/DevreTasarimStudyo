@@ -92,6 +92,29 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===4){
+  // SC116 is an isolated virtual bell secondary with no accessible mains-primary wiring.
+  const parts=[['tr','bell-transformer','TR1'],['b0','bell-push','B1'],
+   ['z','bell-electronic','Z1']];
+  const endpoints=['tr/S1>b0/13','b0/14>z/1','z/2>tr/S2'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j])||
+     l.steps?.length!==endpoints.length||l.steps.some((w,j)=>pair(w)!==endpoints[j])||
+     l.beginnerSteps?.length!==5||!l.explanation?.includes('TR1/S1 alçak gerilim')||
+     !l.safety?.includes('yalıtılmış 12 V AC'))
+   throw Error('SC116 canonical isolated bell secondary source changed; review required');
+  l.quiz={question:'Tek butona basınca hangi yol kapanır?',
+   options:['Yalıtılmış 12 V zil çevrimi','230 V şebeke tarafı',
+    'PE koruma iletkeni'],answer:0,
+   why:'Sanal TR1/S1–S2 yalıtılmış 12 V AC sekonder çevriminde B1/13–14 kapanır ve Z1 çalışır. Primer şebeke bağlantısı bu derste yoktur; fiziksel güvenlik kabulü değildir.'};
+  l.pedagogyReview={...l.pedagogyReview,version:'20261130-sc116-isolated-bell-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';

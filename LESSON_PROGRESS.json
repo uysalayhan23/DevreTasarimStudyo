@@ -222,7 +222,7 @@
       "sequence": 112,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
+      "sourceBlobSha": "7ec36baac9e49a855f3c6db6fcf774f331ea4d33",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/Q1/S1/H1 sanal şemasının dört bağlantısı, beş özgün öğretim adımı, aç/kapa/koruma deneyleri ve kayıt-yeniden açma görsel kabulü",
         "Bağımsız pedagojik kabul ve gerçek tesisatın koruma seçimi, PE sürekliliği, tesisat testleri ve yetkin kişi doğrulaması; native sanal devre fiziksel tesisat güvenliği kanıtı değildir"
@@ -234,7 +234,7 @@
       "sequence": 113,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
+      "sourceBlobSha": "7ec36baac9e49a855f3c6db6fcf774f331ea4d33",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1, S1, H1/H2, altı kablo ve beş özgün anlatım adımının görsel/etkileşimsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek 230 VAC tesisatın koruma/PE/akım ölçümü ve yetkin kişi kabulü; yalnız native sanal kontak simülasyonu fiziksel tesisat testi değildir"
@@ -246,7 +246,7 @@
       "sequence": 114,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
+      "sourceBlobSha": "7ec36baac9e49a855f3c6db6fcf774f331ea4d33",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/S1/S2/H1, iki gezgin hattı, beş kablo ve özgün beş adımın etkileşim/görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek AC tesisat koruması, PE sürekliliği, vaviyen ürün uçları ve fiziksel tesisat kabulü; native simülasyon gerçek elektrik güvenlik testi değildir"
@@ -258,12 +258,24 @@
       "sequence": 115,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
+      "sourceBlobSha": "7ec36baac9e49a855f3c6db6fcf774f331ea4d33",
       "pending": [
         "Gerçek Windows/Edge üzerinde S1/S2 ara/S3 vaviyenleri, G1/H1, yedi bağlantı, yedi özgün anlatım adımı ve sekiz anahtar kombinasyonunun görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek AC üç noktadan tesisat koruma/PE/ürün terminal eşleşmesi ve fiziksel kabul; native simülasyon gerçek elektrik güvenlik testi değildir"
       ],
       "note": "SC115 iki uç vaviyen + ara vaviyenli beş cihaz/yedi bağlantı/yedi öğrenme adımı son öğretici katmanda korunur; ara vaviyen türü eksik kalan componentIds metadata'sına eklendi. Düz/çapraz geçiş quizi kaynakla eşlendi; sahte cihaz/ref/terminal ve rehber adımı reddedilir. Native sekiz kombinasyon PASS; gerçek Windows/Edge ve fiziksel kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 açık riski sürüyor."
+    },
+    {
+      "lessonId": "installation-systems-src-05",
+      "sequence": 116,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-installation-first10-specific.js",
+      "sourceBlobSha": "7ec36baac9e49a855f3c6db6fcf774f331ea4d33",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde sanal TR1 sekonderi, B1 13/14, Z1, üç kablo ve beş özgün öğretim adımının görsel kabulü; kayıt-yeniden açma testi",
+        "Bağımsız pedagojik ve gerçek zil trafosu üretici/yalıtım/230 VAC primer koruma/12 V AC sekonder terminal doğrulaması ve fiziksel kabul; native simülasyon gerçek elektrik güvenlik testi değildir"
+      ],
+      "note": "SC116 yalıtılmış sanal 12 V AC zil trafosu, normalde açık B1 butonu, Z1 ve üç sekonder kablo/beş öğrenme adımı son öğretici katmanda korunur. Konuya özgü quiz geri geldi, sahte şebeke kaynağı/ref/sekonder terminal/rehber adımı ve tehlikeli güvenlik metni reddedilir. Native transformerEnabled/buton dört kombinasyon PASS; gerçek Windows/Edge ve fiziksel trafo kabulü NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 riski açık."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",
