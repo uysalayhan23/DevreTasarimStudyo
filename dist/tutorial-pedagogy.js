@@ -6557,30 +6557,31 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('vl-black','test-probe-black',1260,555,'PBL','VL siyah prob',{probeTarget:{c:'h1',p:'X2'}})
  ];
  p.wires.push(
-  W('g1','P','sw','13','G1/P → S1/13','Gate test anahtarı 12 V sanal beslemeden enerjilenir.'),
-  W('sw','14','rg','1','S1/14 → RG/1','Basılınca RG üzerinden gate test gerilimi oluşur.'),
+  W('g1','P','sw','13','G1/P → S1/13','Gate test anahtarı 12 V sanal beslemeden enerjilenir.','#8b5a2b','DC+'),
+  W('sw','14','rg','1','S1/14 → RG/1','Basılınca RG üzerinden gate test gerilimi oluşur.','#808080','CONTROL'),
   W('rg','2','q1','G','RG/2 → Q1/G','IRF540N G terminaline sınırlanmış gate kontrolü ulaşır.','#43a047','SIGNAL'),
   W('rp','1','q1','G','RP/1 → Q1/G','Gate bırakılınca RP üst ucu üzerinden G-S düşürülür.','#43a047','SIGNAL'),
   W('rp','2','g1','M','RP/2 → G1/M','RP 100 kΩ gate pull-down 0 V dönüşüdür.','#111827','0V'),
   W('q1','S','g1','M','Q1/S → G1/M','IRF540N Source 0 V referansıdır.','#111827','0V'),
-  W('g1','P','h1','X1','G1/P → H1/X1','Sanal test lambası 12 V yük beslemesine bağlanır.'),
-  W('h1','X2','q1','D','H1/X2 → Q1/D','Yük akımı Q1 drain-source kanalından akar.'),
+  W('g1','P','h1','X1','G1/P → H1/X1','Sanal test lambası 12 V yük beslemesine bağlanır.','#8b5a2b','DC+'),
+  W('h1','X2','q1','D','H1/X2 → Q1/D','Yük akımı Q1 drain-source kanalından akar.','#808080','CONTROL'),
   W('vg','V','vg-red','PLUG','VG/VΩmA → kırmızı gate probu','VG kırmızı VΩmA girişini Q1/G test probuna bağlar.','#e53935','MEASURE'),
   W('vg','COM','vg-black','PLUG','VG/COM → siyah source probu','VG COM probu Q1/S referansına temas eder.','#111827','MEASURE'),
   W('vl','V','vl-red','PLUG','VL/VΩmA → kırmızı yük probu','VL kırmızı probu H1/X1 besleme noktasına temas eder.','#e53935','MEASURE'),
   W('vl','COM','vl-black','PLUG','VL/COM → siyah yük probu','VL siyah probu H1/X2 noktasına temas eder.','#111827','MEASURE')
  );
+ p.colorRoles['#8b5a2b']='DC+';
  p.projectId='tutorial-session-source-'+id;
  l.project=p;l.workspaceMode=p.workspaceMode;l.kind='wiring';
  l.steps=p.wires.map(w=>({from:clone(w.from),to:clone(w.to),hint:w.tutorialHint,why:w.tutorialWhy,color:w.color,role:w.role,size:w.size}));
  l.summary='Sanal IRF540N G/D/S fonksiyon taraması: 12 VDC düşük gerilimli kaynak ve S1 gate komutu ile VG multimetrede VGS ve VL multimetrede 120 Ω yük gerilimi ölçülür. S1 bırakıkken VG≈0 V, VL≈0 V; S1 basılıyken VG≈11,88 V, VL≈12 V. Tek test/tek ohm okuması gerçek cihazın kesin sağlamlığını kanıtlamaz.';
- l.explanation='Sanal test kaynağı G1/P 12 V → S1/13-14 → RG/1-2 1 kΩ → Q1/G. RP 100 kΩ, Q1/G → G1/M pull-down hattıdır; Q1/S → G1/M. Güç yolu ayrıdır: G1/P → H1/X1–X2 (120 Ω sanal yük) → Q1/D → Q1/S → G1/M. Q1 IRF540N modelinin G, D, S uçları katalogdan birebir alınır; MOSFET gate gerilimi özgün düğüm çözücüsünde RG/RP direnç bölücüsünden türetilir. VG UNI-T UT33D+ DCV 20 V ölçümünde kırmızı fiziksel sanal prob Q1/G, siyah Q1/S üzerindedir. VL ikinci UT33D+ DCV 20 V cihazında kırmızı prob H1/X1, siyah H1/X2 üzerindedir. S1 OFF→ON→OFF olduğunda VG ≈0→11,88→0 V, VL ≈0→12→0 V ve H1 OFF→ON→OFF beklenir. RG ile gate bağlantısı kopuk senaryosu MOSFET sağlam olsa bile VL=0 gösterir: bu kablo arızasıdır, bozuk MOSFET teşhisi değildir. S1 OFF iken D–S sanal köprüleme VL=12 V oluşturur: bu istenmeyen sürekli iletim davranışıdır, ancak köprüleme testinde fiziksel MOSFET arızası kanıtı sayılmaz. Bu model ideal 4 V gate eşiği kullanan sanal N-MOS anahtardır; üretici IRF540N toleransları, RDS(on), gate kapasitansı, body-diode ölçümü, termal/SOA, fiziksel üretici ve gerçek cihaz sağlamlığı doğrulanmış değildir.';
+ l.explanation='Sanal test kaynağı G1/P 12 V → S1/13-14 → RG/1-2 1 kΩ → Q1/G. RP 100 kΩ, Q1/G → G1/M pull-down hattıdır; Q1/S → G1/M. Güç yolu ayrıdır: G1/P → H1/X1–X2 (120 Ω sanal yük) → Q1/D → Q1/S → G1/M. Q1 IRF540N modelinin G, D, S uçları katalogdan birebir alınır; MOSFET gate gerilimi özgün düğüm çözücüsünde RG/RP direnç bölücüsünden türetilir. VG UNI-T UT33D+ DCV 20 V ölçümünde kırmızı sanal prob Q1/G, siyah Q1/S üzerindedir. VL ikinci UT33D+ DCV 20 V cihazında kırmızı prob H1/X1, siyah H1/X2 üzerindedir. S1 OFF→ON→OFF olduğunda VG ≈0→11,88→0 V, VL ≈0→12→0 V ve H1 OFF→ON→OFF beklenir. RG ile gate bağlantısı kopuk senaryosu MOSFET sağlam olsa bile VL=0 gösterir: bu kablo arızasıdır, bozuk MOSFET teşhisi değildir. S1 OFF iken D–S sanal köprüleme VL=12 V oluşturur: bu istenmeyen sürekli iletim davranışıdır, ancak köprüleme testinde fiziksel MOSFET arızası kanıtı sayılmaz. Bu model ideal 4 V gate eşiği kullanan sanal N-MOS anahtardır; üretici IRF540N toleransları, RDS(on), gate kapasitansı, body-diode ölçümü, termal/SOA, fiziksel üretici ve gerçek cihaz sağlamlığı doğrulanmış değildir.';
  l.learningGoal='IRF540N G, D, S terminallerini güç ve kontrol yollarında ayırt etmek; VG ve VL UT33D+ gerçek sanal prob ölçümlerinde S1 OFF/ON/OFF işlev taramasını görmek, kopuk gate ve D–S istenmeyen iletim işaretlerini kesin fiziksel arıza teşhisi olmadan karşılaştırmak.';
  l.beginnerSteps=[
   'Sanal 12 V kaynak, IRF540N G/D/S, RG 1 kΩ, RP 100 kΩ ve H1 test lambasını tanı.',
   'S1/13–14 üzerinden RG/1-2 ve Q1/G kontrol yolunu; Q1/S 0 V referansını incele.',
   'H1/X1–X2 ve Q1/D–S yük yolunun gate hattından ayrı olduğunu doğrula.',
-  'VG kırmızı VΩmA ve siyah COM fiziksel sanal problarının Q1/G ve Q1/S uçlarında olduğunu kontrol et.',
+  'VG kırmızı VΩmA ve siyah COM sanal problarının Q1/G ve Q1/S uçlarında olduğunu kontrol et.',
   'VL kırmızı/siyah UT33D+ problarını H1/X1-X2 terminal uçlarında doğrula.',
   'Sanal S1 OFF iken iki multimetre yaklaşık 0 V ve H1 OFF okumalı.',
   'Sanal S1 ON yap: VG≈11,88 V, VL≈12 V ve H1 ON sonucunu özgün solver ölçümünden oku.',

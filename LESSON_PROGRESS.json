@@ -474,6 +474,19 @@
       "note": "SC132 eski 2-parça kablosuz JFET outline yerine 10 gerçek katalog bileşeni ve 12 terminal kablolu authored sanal FET/RC OFF-delay kaynağıdır. İki pozitif 12V G1/P hattı DC+, kahverengi colorRoles DC+ oldu. 10 parça, 12 uç/rol/renk, 12 rehber, 8 özgün başlangıç adımı, sanal prob hedefleri ve sahte fiziksel/native/üretici/Windows kabul bayrakları için son katman fail-closed koruma eklendi; röle/NO-NC genel sınavı C1/RD/Q1 özel RC deşarj quiz'ine dönüştü. Kısa/uzun S1 basma, RD/kontrol/yük kopması ve OL ölçüm negatifleri öğretildi. Native aynı now'da C1 yapay şarj/deşarj etmez; SC132 sw butonu ile 250ms bounded substeps seyrek 500/1000ms UI çağrılarını dengeler, Farklı Kaydet/parse kopyada da çalışır. Ayrı gerçek sanal prob teması yoksa UNI-T OL/uyarı verir; meşru aynı düğüm 0V korunur. SC129/SC130/SC131 ve SC331 normal 3000ms STOP/Siemens NC21/22 korunur. Bu yalnız sanal fizik ve pedagojik teknik kısmi kabul, bağımsız COMPLETE değildir."
     },
     {
+      "lessonId": "electronic-switching-src-10",
+      "sequence": 133,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "5bc24d9ea81997eaf377348f4144219f22b0f6b2",
+      "pending": [
+        "SC133 authored 12 bileşen/12 terminal ve 12 V VG/VL ayrı sanal UT33D+ prob çiftinin Windows/Edge, 3D terminal-kablo, kaydet/yeniden aç ve bağımsız pedagojik görsel kabulü NOT_RUN",
+        "IRF540N katalog G/D/S sanal 4 V ideal eşiği gerçek üretici sağlamlık, body diode, RDS(on), gate şarj/kaçak, termal/SOA veya fiziki güvenlik sertifikası değildir; RP 100 kΩ kopuğunda yüzer gate fiziksel boşalma modeli yoktur",
+        "SC331 K1 kontaktör A1/A2 kablosu yeniden bağlandığında PLC Q aktifse START'sız yeniden çalışma OPEN/BLOCKED/REVIEW; normal 3000ms STOP ve Siemens 3RH2911 NC21/22 sınırları korundu"
+      ],
+      "note": "SC133 eski aynı-ID 6 parçalı Arduino/motor kavramsal outline yerine gerçek authored sanal 12 V G1/S1/RG 1 kΩ/RP 100 kΩ/IRF540N Q1 G/D/S/H1 120 Ω/VG/VL ve dört bağımsız prob ile 12 cihaz/12 gerçek tel/12 adım içerir. İki 12V G1/P pozitif hattı DC+ kahverengi; iki kontrol hattı CONTROL gri olarak ayrıldı. VG ve VL temassız/geçersiz TIP OL/uyarı, aynı geçerli düğüm gerçek 0V ve ters ölçüm -11,88V korunur. Sağlıklı-kurulum öğretim ON/OFF eylemi kopuk RG gate veya D-S bypass varken başarılı doğrulama dönmez. STOP SC132 _mq07GateSampleV ve SC133 _mq07HealthGateV geçici gözlem alanlarını temizler; SC132 zaman alt-adımı SC133'e uygulanmaz. Son katman 12 parça/12 terminal/rol/renk/parametre/prob/9 özgün adım/materyal/quiz ve bütün sahte fiziksel, Windows, bağımsız pedagoji, üretici ve native kabul tahriflerini fail-closed reddeder; eski outline korunur. Dokuz özgün başlangıç adımı üstüne dört sanal deney, 12 kablolu uygulama rehberi, gate/kontrol/yük ve RG/RP/bypass sınavı eklendi. OFF→ON→OFF VG 0/11,88/0 V, VL 0/12/0 V yalnız ideal sanal native teknik gözlemdir, gerçek IRF540N sağlamlık veya fiziksel güvenlik PASS değildir; REVIEW/0 COMPLETE."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

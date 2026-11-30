@@ -735,6 +735,124 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC132_DISCRETE_VIRTUAL_RC_AND_FET_NOT_MANUFACTURER_OR_WINDOWS_ACCEPTANCE'};
  }
+ // SC133: strict authored 12-part functional IRF540N source, not the older
+ // same-ID unwired conceptual MOSFET outline. Neither virtual 4 V switching
+ // nor a passing gate/load observation certifies a real transistor's health.
+ if(i===11&&((l.kind==='wiring'&&l.project?.components?.length>=9)||
+    l.project?.components?.some(c=>c.id==='g1'||c.id==='sw')||
+    review.titleTopologyStatus==='VIRTUAL_IRF540N_GDS_FUNCTIONAL_SCREEN_ALIGNED'||
+    l.project?.projectId==='tutorial-session-source-'+id)){
+  const p=l.project,parts=[
+   ['g1','arduino-bench-supply','G1'],['sw','push-no','S1'],
+   ['rg','resistor','RG'],['rp','resistor','RP'],
+   ['q1','irf540n-mosfet','Q1'],['h1','standard-light','H1'],
+   ['vg','unit-ut33d-plus','VG'],['vl','unit-ut33d-plus','VL'],
+   ['vg-red','test-probe-red','PRG'],['vg-black','test-probe-black','PBG'],
+   ['vl-red','test-probe-red','PRL'],['vl-black','test-probe-black','PBL']
+  ],routes=[
+   ['g1/P>sw/13','DC+','#8b5a2b'],['sw/14>rg/1','CONTROL','#808080'],
+   ['rg/2>q1/G','SIGNAL','#43a047'],['rp/1>q1/G','SIGNAL','#43a047'],
+   ['rp/2>g1/M','0V','#111827'],['q1/S>g1/M','0V','#111827'],
+   ['g1/P>h1/X1','DC+','#8b5a2b'],['h1/X2>q1/D','CONTROL','#808080'],
+   ['vg/V>vg-red/PLUG','MEASURE','#e53935'],
+   ['vg/COM>vg-black/PLUG','MEASURE','#111827'],
+   ['vl/V>vl-red/PLUG','MEASURE','#e53935'],
+   ['vl/COM>vl-black/PLUG','MEASURE','#111827']
+  ],values=[['g1','dcVoltage',12],['rg','resistance',1000],
+   ['rp','resistance',100000],['h1','resistance',120],
+   ['vg','meterPosition',3],['vl','meterPosition',3]],
+  originalSteps=[
+   'Sanal 12 V kaynak, IRF540N G/D/S, RG 1 kΩ, RP 100 kΩ ve H1 test lambasını tanı.',
+   'S1/13–14 üzerinden RG/1-2 ve Q1/G kontrol yolunu; Q1/S 0 V referansını incele.',
+   'H1/X1–X2 ve Q1/D–S yük yolunun gate hattından ayrı olduğunu doğrula.',
+   'VG kırmızı VΩmA ve siyah COM sanal problarının Q1/G ve Q1/S uçlarında olduğunu kontrol et.',
+   'VL kırmızı/siyah UT33D+ problarını H1/X1-X2 terminal uçlarında doğrula.',
+   'Sanal S1 OFF iken iki multimetre yaklaşık 0 V ve H1 OFF okumalı.',
+   'Sanal S1 ON yap: VG≈11,88 V, VL≈12 V ve H1 ON sonucunu özgün solver ölçümünden oku.',
+   'Sanal S1 OFF yap: gate pull-down VL≈0 V ve H1 OFF durumuna dönmeli.',
+   'Gate kopuk veya drain-source baypas simülasyonu olasılıklarını ayırt et; gerçek MOSFET sağlam ilan etme.'
+  ],oldQuiz={
+   question:'“MOSFET sağlamlık kontrolü” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız düşük gerilimli sanal MOSFET işlev taraması; bu sonuç fiziksel devrenin güvenli olduğunu veya gerçek IRF540N ürününün sağlam olduğunu kanıtlamaz.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matchRoute=(w,j)=>pair(w)===routes[j][0]&&w.role===routes[j][1]&&w.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  meta=review.mosfetHealthVirtual,
+  valid=!!(l.kind==='wiring'&&l.title==='MOSFET sağlamlık kontrolü'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===12&&p.wires?.length===12&&
+   p.junctions?.length===0&&l.steps?.length===12&&l.materials?.length===12&&
+   l.beginnerSteps?.length===9&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.colorRoles?.['#43a047']==='SIGNAL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&
+     c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   values.every(([name,key,value])=>p.components.find(c=>c.id===name)?.[key]===value)&&
+   p.components[0].sourceEnabled!==false&&p.components[1].state===false&&
+   p.components[4].mq07MosfetHealth===true&&
+   p.components[4].physicalAcceptance===false&&
+   p.components[8].probeTarget?.c==='q1'&&p.components[8].probeTarget?.p==='G'&&
+   p.components[9].probeTarget?.c==='q1'&&p.components[9].probeTarget?.p==='S'&&
+   p.components[10].probeTarget?.c==='h1'&&p.components[10].probeTarget?.p==='X1'&&
+   p.components[11].probeTarget?.c==='h1'&&p.components[11].probeTarget?.p==='X2'&&
+   p.wires.every(matchRoute)&&l.steps.every((step,j)=>matchRoute(step,j)&&
+     step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+     typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz?.answer===0&&
+   l.quiz?.why===oldQuiz.why&&l.quiz.options?.length===3&&
+   l.quiz.options.every((option,j)=>option===oldQuiz.options[j])&&
+   l.safety===safety&&l.learningGoal?.includes('IRF540N G, D, S')&&
+   l.summary?.includes('VG≈0 V, VL≈0 V')&&
+   l.explanation?.includes('kırmızı sanal prob Q1/G')&&
+   l.explanation?.includes('ideal 4 V gate eşiği')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='VIRTUAL_IRF540N_GDS_FUNCTIONAL_SCREEN_ALIGNED'&&
+   review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+   review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   review.independentPedagogicalAcceptance===false&&
+   review.manufacturerCalibrationVerified===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.manufacturerHealthAccepted)&&
+   unaccepted(review.manufacturerThresholdsAccepted)&&
+   meta?.supplyV===12&&meta.device==='irf540n-mosfet'&&
+   meta.pins?.join(',')==='G,D,S'&&meta.meterGate==='vg'&&meta.meterLoad==='vl'&&
+   meta.operationalThresholdV===4&&meta.realManufacturerDiagnosis===false&&
+   meta.bodyDiodeAndRdsMeasured===false);
+  if(!valid)throw Error('SC133 canonical IRF540N 12-wire functional source, probes or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'S1 OFF→ON→OFF sırayla çalıştır: VG G–S ≈0→11,88→0 V ve VL H1 ≈0→12→0 V olmalı. Bu ölçüm iki ayrı UT33D+ sanal prob çiftiyle yapılır.',
+   'RG/2 → Q1/G gate kablosunu aç; S1 ON komutu verilse bile VG ve VL ≈0 V, H1 OFF olur. Bu kablo hatası gerçek IRF540N bozukluğu kanıtı değildir.',
+   'RP/2 → G1/M pull-down dönüşünü kes; ideal simülatörde OFF görülse de yüzer gate/kaçak/kapasitans modellenmediği için fiziksel güvenli OFF kanıtı değildir. S1 OFF iken Q1/D–S baypası H1 ON yaparsa arıza sinyalidir.',
+   'VG veya VL sanal prob uçlarını ayır; OL ve temas uyarısı bekle, aynı gerçek uçtaki iki prob ise 0 V okur. Farklı Kaydet/yeniden aç/STOP ile sanal deneyi sıfırla; fiziksel sağlamlık PASS verme.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'S1 OFF→ON→OFF sırasında VG ve VL gerilimlerini ayrı ölç; hem gate hem yük yolu beklenen durumda olmalıdır.',
+    'RG gate hattı, RP dönüşü ve D–S bypass kopma/kısa devre deneylerini ayrı yap; gerçek üretici güvenliği ilan etme.',
+    'VG/VL sanal prob temassızlığında OL/uyarıyı doğrula; kaydet/yeniden aç ve STOP sonrası yalnız yeni sanal sonucu kabul et.'],
+   observations:['VG≈0/11,88/0 V; VL≈0/12/0 V; H1 OFF/ON/OFF yalnız sanal eğitim gözlemidir.',
+    'RG kopukluğu ile fiziksel MOSFET arızası aynı şey değildir; RP yüzer gate gerçeğini ideal model ölçmez.']};
+  l.quiz={question:'S1 ON iken VG ve VL yaklaşık 0 V kalıyorsa IRF540N hakkında hangi sonuç doğrudur?',
+   options:['Önce RG/2→Q1/G gate iletimini ve VG/VL sanal prob temasını denetle; kopuk kablo gerçek IRF540N bozukluğu veya sağlamlığı kanıtlamaz.',
+    'RP kopuğunda ideal gate her zaman gerçek fiziksel güvenlikle OFF kalır.',
+    'D–S bypass H1 ON yaparsa gerçek IRF540N üretici body-diode testi PASS olur.'],
+   answer:0,why:'RG gate yolu koparsa S1 ON komutu Q1/G’ye ulaşmaz; VG ve VL ≈0 V olur. RP pull-down yüzer gate fiziksel davranışı modellenmediği için sağlamlık teşhisi yapılamaz.'};
+  l.pedagogyReview={...review,version:'20261130-sc133-irf540n-virtual-functional1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerHealthAccepted:false,manufacturerThresholdsAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC133_VIRTUAL_IRF540N_FUNCTION_NOT_PHYSICAL_HEALTH_OR_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);
