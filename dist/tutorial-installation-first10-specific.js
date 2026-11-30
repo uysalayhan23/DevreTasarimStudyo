@@ -115,6 +115,32 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===5){
+  // SC117 is an isolated three-button PARALLEL bell network, not a two-point lighting switch.
+  const parts=[['tr','bell-transformer','TR1'],['b0','bell-push','B1'],
+   ['b1','bell-push','B2'],['b2','bell-push','B3'],['z','bell-electronic','Z1']];
+  const endpoints=['tr/S1>b0/13','b0/14>z/1','tr/S1>b1/13','b1/14>z/1',
+   'tr/S1>b2/13','b2/14>z/1','z/2>tr/S2'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j])||
+     l.steps?.length!==endpoints.length||l.steps.some((w,j)=>pair(w)!==endpoints[j])||
+     l.beginnerSteps?.length!==6||!l.explanation?.includes('B2 ve B3 butonları')||
+     !l.safety?.includes('yalıtılmış 12 V AC'))
+   throw Error('SC117 canonical parallel isolated bell source changed; review required');
+  l.learningGoal='Üç çağrı butonunun aynı sanal zile bağımsız komut verdiğini anla.';
+  l.quiz={question:'Üç paralel butondan herhangi birine basınca ne olur?',
+   options:['Ortak zil için bir çağrı yolu kapanır','Bütün butonlar seri bağlanır',
+    'Trafo çıkışı iki katına çıkar'],answer:0,
+   why:'B1/B2/B3 kendi 13–14 kontaklarını ayrı ayrı kapatır; herhangi biri sanal TR1/S1–S2 yalıtılmış 12 V AC sekonderinde Z1 yolunu tamamlar. Gerçek şebeke/ürün kabulü değildir.'};
+  l.pedagogyReview={...l.pedagogyReview,version:'20261130-sc117-parallel-bell-preserved1',
+   componentIds:parts.map(part=>part[1]),codeImplemented:true,
+   visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
