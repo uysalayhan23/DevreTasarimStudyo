@@ -565,6 +565,19 @@
       "note": "SC139 gerçek authored altı bileşen/yedi uçlu DC TRIAC devresi eski aynı-ID kavramsal quiz 3/3 ve SC140 ayrı çift yarım periyot AC TRIAC 5/7 ile karıştırılmadı. TEST-FIRST RED yeni 9 test 5 PASS/4 FAIL: 12 V G1/P iki kaynak rolü +24V/kırmızı, NC STOP güç yolu renk/legend uyuşmazlığı, Native SG/SP/RG/gate/power şöntlerinin yanlış VERIFIED kabulü, dört genel öğretim adımı/4-of-7 uygulama ve röle quiz, i17 kaynak/kabul final guard yokluğu. Dar onarım DC+ kahverengi (2), SIGNAL mor (2), STOP CONTROL gri, LOAD mor, MT1 0V siyah ve renk rolleri; yalnız solveSc16DcCycle elektriksel güç ve gate net ayrılığı ile shunt VERIFIED reddi; son i17 kanonik terminal/ref/değer/renk/materyal/safety/quiz ve sahte Windows/fiziksel/üretici/AC/native/pedagoji kabul reddi. Dört özgün öğretim adımı üzerine on iki deney, 7/7 uygulama ve DC latch/STOP/AC ayrımı sınavı. SG basış/bırakış ON latch, SP NC STOP OFF, SG OFF iken SP bırakış OFF, SG held release re-trigger; 30 mA eşik, kopuk hatlar, bypass, same-now, Native.clear, SaveAs/parse kanıtlandı. Fiziksel/Windows/bağımsız kabul NOT_RUN/REVIEW; 0/1686 COMPLETE ve tarihsel77 değişmedi."
     },
     {
+      "lessonId": "electronic-switching-src-17",
+      "sequence": 140,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "282270c491c5f8e7f454bffdc68b46a6143f215d",
+      "pending": [
+        "SC140 sanal izole 12 V RMS / 50 Hz çift yarım periyot BTA16-600B TRIAC, 90 derece 25 derece TRG1 ve 30 mA eğitim tutma modeli üretici SPICE/IGT/IH, gerçek 230 V şebeke, faz açısı, termal/SOA veya fiziksel emniyet kalibrasyonu değildir",
+        "Windows/Edge 3D terminal ve kablo, gerçek Farklı Kaydet/yeniden açma görsel gözlemi, bağımsız öğretim ve fiziksel BTA16 kabulü NOT_RUN / REVIEW; gerçek COMPLETE 0/1686 ve tarihsel77 değişmedi",
+        "Sanal 0–170 derece ve sanal RMS yalnız pedagojik hesap. SC137 SG held SP release yeniden tetikleme ve SC331 K1 A1/A2 START'sız motor rearm OPEN/BLOCKED/REVIEW; normal 3000ms STOP ve Siemens 3RH2911 NC21/22 korunur"
+      ],
+      "note": "SC140 gerçek authored sanal izole AC 12 V RMS/50 Hz TRIAC beş parça/yedi terminal kablosu, özgün kaynak pin/rol/renk, aynı-ID kavramsal outline ve ayrı AC donor korundu; SC139 DC latch ile karıştırılmadı. TEST-FIRST RED 10 test 7 PASS/3 FAIL: Native yedi farklı AC/gate/load şöntü hatalı verified/RMS, dört genel başlangıç adımı, eksik 7/7 uygulama ve röle quiz'i, i18 final canonical/acceptance guard yokluğu. Dar onarım yalnız solveSc17TriacDimmerCycle beş farklı AC/RET/yük/TRG1 OUT/gate netini ayırdı; i18 son katman beş cihaz/yedi pin/rol/renk ve parametre, materyal, dört özgün adım, quiz/safety ve sahte üretici/fiziksel/Windows/native/pedagojik kabulü fail-closed reddetti. Dört özgün adım üzerine on üç sanal deney, 7/7 pratik ve iki yarım periyot faz/RMS sınavı. 0/45/90/135/170 derece, pozitif/negatif yarım periyot, sıfır geçiş, TRG1 OFF, tüm açık hatlar ve bypass, junction eşdeğeri, STOP/clear, aynı-now, SaveAs/parse negatif testleri PASS. Fiziksel, Windows ve bağımsız kabul açık REVIEW."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

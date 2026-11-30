@@ -1512,6 +1512,116 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC139_VIRTUAL_DC_TRIAC_HOLD_STOP_NOT_AC_BTA16_THERMAL_WINDOWS_OR_PHYSICAL_ACCEPTANCE'};
  }
+ // SC140: isolated 12 V RMS/50 Hz, two-half-cycle AC TRIAC dimmer.
+ // Keep the same-ID old conceptual quiz and SC139 DC TRIAC distinctly scoped.
+ if(i===18&&(l.kind==='wiring'||l.project?.components?.length>=5||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.catalogProductId==='bta16-600b-triac'||
+    review.titleTopologyStatus==='REVIEW_ISOLATED_AC_TRIAC_DUAL_HALF')){
+  const p=l.project,parts=[['ac1','virtual-isolated-ac-12v','AC1'],
+   ['trg1','virtual-ac-triac-trigger-v1','TRG1'],['rg','resistor','RG'],
+   ['q1','bta16-600b-triac','Q1'],['h1','standard-light','H1']],
+  routes=[['ac1/AC>h1/X1','L1','#e53935'],
+   ['h1/X2>q1/MT2','LOAD','#8b5cf6'],['q1/MT1>ac1/RET','N','#1e88e5'],
+   ['ac1/AC>trg1/AC','L1','#e53935'],['ac1/RET>trg1/RET','N','#1e88e5'],
+   ['trg1/OUT>rg/1','SIGNAL','#8b5cf6'],['rg/2>q1/G','SIGNAL','#8b5cf6']],
+  reasons=['Sanal yükün izole AC girişi.','AC yükün güç yolu.',
+   'AC referansı, DC GND olarak gösterilmez.',
+   'İki yarım periyodun kaynak faz referansı.','Yalıtılmış kaynak referansı.',
+   'Her yarım periyoda ayrı sanal gate darbesi.','BTA16 G terminaline sanal kumanda.'],
+  originalSteps=['Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'],
+  oldQuiz={question:'“Triyaklı dimmer” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+  safety='Yalnız yazılımsal yalıtılmış düşük gerilimli sanal AC deneyidir; şebeke bağlantısı veya gerçek triyak sürücü kılavuzu değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  ac=review.acTriacVirtual,
+  valid=!!(l.title==='Triyaklı dimmer'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===7&&
+   p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===5&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#e53935']==='L1'&&
+   p.colorRoles?.['#1e88e5']==='N'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].rmsVoltage===12&&p.components[0].frequencyHz===50&&
+   p.components[0].sourceEnabled===true&&p.components[1].triggerAngleDeg===90&&
+   p.components[1].pulseWidthDeg===25&&p.components[1].triggerEnabled===true&&
+   p.components[2].resistance===1000&&p.components[3].mq07VirtualHoldingCurrentA===.03&&
+   p.components[4].resistance===120&&p.components[4].mq07Sc17AcLoad===true&&
+   p.wires.every((w,j)=>matches(w,j)&&w.tutorialWhy===reasons[j])&&
+   l.steps.every((step,j)=>matches(step,j)&&step.hint===p.wires[j].tutorialHint&&
+    step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('yalıtılmış sanal 12 V AC')&&
+   l.explanation?.includes('BTA16')&&l.explanation?.includes('360°')&&
+   l.learningGoal?.includes('RMS faz açısı')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='REVIEW_ISOLATED_AC_TRIAC_DUAL_HALF'&&
+   review.titleTopologyIssue===null&&review.catalogProductId==='bta16-600b-triac'&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.independentPedagogicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   unaccepted(review.manufacturerGeometryAccepted)&&
+   ac?.bidirectionalWaveform===true&&ac.zeroCrossing===true&&
+   ac.simulatedHoldingCurrentA===.03&&ac.calibratedManufacturerQuadrants===false&&
+   l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.canonicalGraphUnchanged===true&&
+   l.practiceGuide?.fullyRich===false&&l.practiceGuide?.steps?.length===8&&
+   l.practiceGuide?.physicalTestAccepted===false&&l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC140 canonical five-part seven-wire isolated AC TRIAC source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'AC1 izole sanal 12 V RMS/50 Hz, TRG1 90°/25°, RG 1 kΩ, Q1 BTA16 MT1/MT2/G ve H1 120 Ω tanı.',
+   'AC1/AC → H1/X1 L1 beslemesini ve H1/X2 → Q1/MT2 LOAD güç yolunu ayrı oku.',
+   'Q1/MT1 → AC1/RET N dönüşünü DC eksi/toprak ile karıştırma.',
+   'AC1/AC → TRG1/AC ve AC1/RET → TRG1/RET iki yarım periyodun faz referansıdır.',
+   'TRG1/OUT → RG/1 → RG/2 → Q1/G sanal çift yönlü gate SIGNAL yolunu tamamla.',
+   '90° pozitif yarım periyotta gate +5 V olur ve H1 ON; 120° gate 0 V iken sanal tutma akımıyla ON kalır.',
+   '180° sıfır geçişinde sanal triyak tutma akımı kesilir ve H1 OFF olur.',
+   '270° negatif yarım periyotta gate −5 V ve H1 yük gerilimi negatif; bu SC138 SCR tek yönünden farklıdır.',
+   '360° sıfır geçişinde H1 OFF; sonraki yarım periyotta yeni gate darbesi gerekir.',
+   'TRG1 45°, 90° ve 135° açılarında hesaplanan 360° yük RMS sırasını karşılaştır; 0°/170° sınırlarını dene.',
+   'Yedi terminal bağlantısını ayrı kopar, AC/RET/gate/yük şöntleri ekleyip sahte VERIFIED kabulünün reddini incele.',
+   'STOP/clear, aynı-now ve Farklı Kaydet/parse ile geçici dalga izlerini denetle; 30 mA, 5 V gate ve 1 V düşüm yalnız sanal modeldir.',
+   'Bu 12 V RMS izolasyon yazılımıdır: gerçek 230 V şebeke, ST BTA16 üretici quadrant, termal/SOA veya fiziksel güvenlik kabulü değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'TRG1 90°/25° ile 90° gate+5V H1 ON, 120° gate0 H1 ON, 180° sıfır geçiş OFF durumlarını karşılaştır.',
+    '270° negatif gate−5V ve negatif yük ON, 360° sıfır geçiş OFF; AC çift yarım dalga farkını göster.',
+    'TRG1 0°/45°/90°/135°/170° ve sanal 360° yük RMS eğilimini incele; fotometri ölçümü değildir.',
+    'AC1 faz/RET, TRG1 referansı/OUT, RG, Q1/G/MT1/MT2 ve H1 bağlantılarını kopar; şöntü negatif dene.',
+    'STOP/clear, aynı-now ve Farklı Kaydet/parse uygula; BTA16 üretici/şebeke/Windows bağımsız NOT_RUN.'],
+   observations:['90° pozitif gate +5 V ve 270° negatif gate −5 V, yükün sanal AC polaritesiyle ayrı ateşlenir.',
+    '180° ve 360° sıfır geçişlerinde H1 OFF; her yarım periyot yeni sanal gate darbesine ihtiyaç duyar.',
+    '45° hesaplanan 360° RMS değeri 90° değerinden, 90° ise 135° değerinden yüksektir.',
+    'Sanal 30 mA eşik ve RMS gerçek ST BTA16 quadrant/termik, şebeke veya bağımsız Windows kabulü değildir.']};
+  l.quiz={question:'İzole sanal AC BTA16 triyaklı dimmerde TRG1 faz açısı ve iki yarım periyot yük RMS değerini nasıl etkiler?',
+   options:['90° ve 270° gate darbeleri pozitif/negatif yarım periyotlarda ayrı iletim başlatır; sıfır geçişi tutmayı bitirir, tetik açısı geciktikçe hesaplanan 360° RMS azalır.',
+    'Triyak yalnız pozitif yarım periyotta iletir; negatif yarım periyotta SCR gibi daima OFF kalır.',
+    'Sanal RMS ve gate dalgası gerçek 230 V şebeke, üretici BTA16 quadrant, fotometri ve termal güvenlik kabulüdür.'],
+   answer:0,why:'TRG1 gate her yarım periyotta farklı polaritede tetikler; sıfır geçişinde sanal tutma düşer. 45°/90°/135° faz gecikmesi arttıkça 360° örneklenmiş RMS azalır.'};
+  l.pedagogyReview={...review,version:'20261130-sc140-isolated-ac-triac-dualhalf1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC140_VIRTUAL_AC_TRIAC_TWO_HALVES_RMS_NOT_BTA16_QUADRANT_MAINS_THERMAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

@@ -1512,7 +1512,12 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
       const a=key(w.from),b=key(w.to);if(a&&b)parents.set(find(a),find(b));
     }
     const linked=(a,pa,b,pb)=>find(a+'/'+pa)===find(b+'/'+pb);
-    const wired=!!(defsGood&&
+    // SC140: real AC phase, load return, RET, trigger output and gate are
+    // five distinct electrical nets. Required links alone accept added
+    // shunts across the lamp, gate resistor or TRIAC control terminals.
+    const acNets=['ac1/AC','h1/X2','ac1/RET','trg1/OUT','rg/2'];
+    const isolated=acNets.every((n,i)=>acNets.slice(i+1).every(m=>find(n)!==find(m)));
+    const wired=!!(defsGood&&isolated&&
       linked('ac1','AC','h1','X1')&&linked('h1','X2','q1','MT2')&&
       linked('q1','MT1','ac1','RET')&&
       linked('ac1','AC','trg1','AC')&&linked('ac1','RET','trg1','RET')&&
