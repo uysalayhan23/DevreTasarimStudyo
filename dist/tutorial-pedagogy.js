@@ -10603,13 +10603,16 @@ for(const id of [
   C('v1','meter-voltmeter',1140,430,'V1','Kolektör gerilimi referansı',
    {tutorialPurpose:'V1/1 Q1/C, V1/2 G1/M arasına bağlanır. BD139 açıldığında kolektörün düşmesi beklenir; çıkış dalga formu ölçülmedi.'})
  ];
+ // The project-wide default brown rail is labelled +24V; this lesson's
+ // actual 12 V supply belongs to the existing 5–15 V DC+ conductor role.
+ p.colorRoles['#8b5a2b']='DC+';
  p.wires.push(
-  W('g1','P','rv','1','G1/P → RV1/1','Potansiyometrenin 12 V üst ucudur.','#8b5a2b','+24V'),
+  W('g1','P','rv','1','G1/P → RV1/1','Potansiyometrenin 12 V üst ucudur.','#8b5a2b','DC+'),
   W('rv','3','g1','M','RV1/3 → G1/M','Potansiyometrenin 0 V alt ucudur.','#111827','0V'),
   W('rv','2','rb','1','RV1/2 → RB/1','Sürgü ayarı beyz sürme yolunu kontrol eder.','#43a047','SIGNAL'),
   W('rb','2','q1','B','RB/2 → Q1/B','BD139 fiziksel B girişi, 4,7 kΩ üzerinden sürülür.','#43a047','SIGNAL'),
   W('q1','E','g1','M','Q1/E → G1/M','BD139 E ucu sanal 0 V a döner.','#111827','0V'),
-  W('g1','P','h1','X1','G1/P → H1/X1','Lamba yükünün ayrı 12 V besleme yoludur.','#8b5a2b','+24V'),
+  W('g1','P','h1','X1','G1/P → H1/X1','Lamba yükünün ayrı 12 V besleme yoludur.','#8b5a2b','DC+'),
   W('h1','X2','q1','C','H1/X2 → Q1/C','Lamba akımı kolektörden emitere anahtarlanır.','#43a047','SIGNAL'),
   W('v1','1','q1','C','V1/1 → Q1/C','Kolektör gerilimini izlemek için artı ölçüm ucu.','#43a047','SIGNAL'),
   W('v1','2','g1','M','V1/2 → G1/M','Voltmetrenin ortak 0 V dönüşüdür.','#111827','0V')
@@ -10627,7 +10630,7 @@ for(const id of [
  l.steps=p.wires.map(w=>({from:clone(w.from),to:clone(w.to),
   hint:w.tutorialHint,why:w.tutorialWhy,color:w.color,role:w.role,size:w.size}));
  l.materials=materialRows(p);
- const boundary='Kaynak devresi gerçek BD139 B/C/E, RV1 1/2/3 ve H1 X1/X2 pinleriyle tanımlanmıştır. Pot sürgüsü ile lamba ON/OFF eşiği, transistör kazancı, V1 okuması, Windows görünümü ve fiziksel anma gücü henüz native toplu QA ile doğrulanmadı.';
+ const boundary='Kaynak devresi BD139 B/C/E, RV1 1/2/3 ve H1 X1/X2 pinleriyle tanımlanmıştır. Native.solve ideal sanal devrede pot ayarı ve V1 kolektör ölçümünü doğrular; gerçek BD139 beyz akımı/kazancı, kesin anahtarlama eşiği, doygunluğu, ısınması, Windows görünümü ve fiziksel anma gücü doğrulanmamıştır.';
  l.summary='RV1 10 kΩ sürgüsünden 4,7 kΩ RB üzerinden BD139 bazına giden 12 V sanal anahtarlama devresi; ayrı kolektör-yük halkası ve V1 kolektör referansı kabloludur.';
  l.explanation='Sanal düşük gerilim devresi: G1/P→RV1/1; RV1/3→G1/M; RV1/2→RB/1–2→Q1/B. Yük halkası G1/P→H1/X1–X2→Q1/C→Q1/E→G1/M dir. Q1 BD139 NPN; B beyz kontrol, C kolektör yük, E 0 V dönüş terminalidir. RV1 ayarı beyz kutuplamasını değiştirir; kolektör gerilimi Q1/C ile 0 V arasında V1 üzerinden izlenebilir. '+boundary;
  l.learningGoal='Potansiyometrenin gerçek 1/2/3 terminallerini, 4,7 kΩ beyz direncini, BD139 B/C/E bağlantısını ve ayrı yük halkasını ayırt etmek.';
@@ -10645,8 +10648,8 @@ for(const id of [
  l.pedagogyReview={...(l.pedagogyReview||{}),mq07Batch:'001_200',
   componentIds:p.components.map(c=>c.typeId),terminalGrounded:true,
   mq07BjtScope:'SC027_REAL_BD139_POT_AND_LOAD',
-  titleTopologyStatus:'SOURCE_TOPOLOGY_REPAIRED_NATIVE_PENDING',
-  titleTopologyIssue:'BD139_POT_SWITCH_NATIVE_PENDING',
+  titleTopologyStatus:'SOURCE_TOPOLOGY_REPAIRED_NATIVE_REVIEW',
+  titleTopologyIssue:'BD139_POT_IDEAL_MODEL_PHYSICAL_PENDING',
   nativeSwitchAcceptance:false,physicalAcceptance:false,windowsVisualAcceptance:false,
   independentPedagogicalAcceptance:false};
  L.mq07Batch200.reviewIds=L.mq07Batch200.reviewIds.filter(x=>x.id!==id);

@@ -1415,6 +1415,29 @@
   for(const c of project.components){const d=byId[c.typeId];if(d?.kind==='meter-v'){
     const connected=p=>project.wires.some(w=>w.from?.c===c.id&&w.from?.p===p||w.to?.c===c.id&&w.to?.p===p);
     if(!d.pins.slice(0,2).every(p=>connected(p.id))){delete c._voltageValue;continue}
+    // SC128's authored voltmeter sits between the BD139 collector and 0 V.
+    // When the load feed or collector cable opens with Q1 OFF, the meter's
+    // own artificial 10 MΩ branch is the ONLY reference of that floating
+    // collector. Its numerical 0 V is not an independently measured 0 V.
+    // Scope the provenance check to this six-part lesson; other voltmeters,
+    // including the unrelated older Arduino outline, retain their models.
+    const sc128Types=[['g1','arduino-bench-supply'],['rv','potentiometer'],
+      ['rb','resistor'],['q1','bd139-npn'],
+      ['h1','standard-light'],['v1','meter-voltmeter']];
+    if(project.tutorialLesson?.id==='electronic-switching-src-05'&&c.id==='v1'&&
+       project.components.length===sc128Types.length&&sc128Types.every(([id,type])=>
+        project.components.some(item=>item.id===id&&item.typeId===type))){
+      const start=pin(c,d.pins[0].id),seen=new Set([start]),queue=[start];
+      for(let i=0;i<queue.length;i++){
+        const node=queue[i];
+        for(const branch of branches){
+          if(branch.role==='voltmeter')continue;
+          const other=branch.a===node?branch.b:branch.b===node?branch.a:null;
+          if(other!==null&&!seen.has(other)){seen.add(other);queue.push(other)}
+        }
+      }
+      if(![...seen].some(node=>fixed.has(node))){delete c._voltageValue;continue}
+    }
     const a=secondary.get(pin(c,d.pins[0].id)),b=secondary.get(pin(c,d.pins[1].id));
     c._voltageValue=c._sc82NativePower?.model==='native-TDA7293-linear-RC-RMS'?
       c._sc82NativePower.outputRmsV:c._sc81NativePower?.model==='native-TDA2030-complex-feedback-RMS'?

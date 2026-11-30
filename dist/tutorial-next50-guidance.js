@@ -244,6 +244,87 @@ for(let i=0;i<50;i++){
   l.learningSupport={...l.learningSupport,nativeAcceptanceRequired:true,
    nativeReviewReason:'IDEAL_BD139_SWITCH_AND_REAL_PROBE_CONTACTS_ONLY_PHYSICAL_UNVERIFIED'};
  }
+ // SC128: guard only the real authored 12 V potentiometer/BD139 source.
+ // The older 5 V Arduino outline uses this lesson id too, but is a separate
+ // concept fixture and must not inherit the six-part source's acceptance.
+ if(i===6&&(review.noSubstitute===true||review.mq07Batch==='001_200'||
+    review.mq07BjtScope==='SC027_REAL_BD139_POT_AND_LOAD'||
+    review.titleTopologyStatus==='SOURCE_TOPOLOGY_REPAIRED_NATIVE_REVIEW'||
+    l.project?.components?.some(c=>c.id==='rv'||c.id==='v1'||
+      c.typeId==='potentiometer'||c.typeId==='bd139-npn'))){
+  const parts=[['g1','arduino-bench-supply','G1'],['rv','potentiometer','RV1'],
+   ['rb','resistor','RB'],['q1','bd139-npn','Q1'],
+   ['h1','standard-light','H1'],['v1','meter-voltmeter','V1']];
+  const routes=[['g1/P>rv/1','DC+','#8b5a2b'],
+   ['rv/3>g1/M','0V','#111827'],
+   ['rv/2>rb/1','SIGNAL','#43a047'],
+   ['rb/2>q1/B','SIGNAL','#43a047'],
+   ['q1/E>g1/M','0V','#111827'],
+   ['g1/P>h1/X1','DC+','#8b5a2b'],
+   ['h1/X2>q1/C','SIGNAL','#43a047'],
+   ['v1/1>q1/C','SIGNAL','#43a047'],
+   ['v1/2>g1/M','0V','#111827']];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,items=p?.components;
+  const teaching=[
+   'G1/P ve G1/M uçlarını ve RV1/1/2/3',
+   'RV1/2 sürgü → RB 4,7 kΩ → Q1/B',
+   'H1/X1 → H1/X2 → Q1/C → Q1/E',
+   'V1/1 Q1/C ve V1/2 G1/M',
+   'Native.solve ideal sanal devrede pot ayarı'];
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     items?.length!==parts.length||p?.wires?.length!==routes.length||
+     p?.junctions?.length!==0||l.steps?.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==teaching.length||
+     items.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     items[0].dcVoltage!==12||items[0].currentLimit!==0.5||
+     items[1].potMax!==10000||items[1].potentiometer!==50||
+     items[2].resistance!==4700||items[4].resistance!==120||
+     p.colorRoles?.['#8b5a2b']!=='DC+'||
+     p.colorRoles?.['#111827']!=='0V'||p.colorRoles?.['#43a047']!=='SIGNAL'||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1]||w.color!==routes[j][2])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1]||w.color!==routes[j][2])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     l.beginnerSteps.some((s,j)=>!s.includes(teaching[j]))||
+     !l.summary?.includes('RV1 10 kΩ sürgüsünden 4,7 kΩ RB')||
+     !l.explanation?.includes('G1/P→RV1/1; RV1/3→G1/M')||
+     !l.explanation?.includes('gerçek BD139 beyz akımı/kazancı')||
+     !l.learningGoal?.includes('BD139 B/C/E bağlantısını')||
+     l.quiz?.question!=='BD139 NPN ile pot kontrollü sanal lambada hangi yol doğru kurulmuştur?'||
+     l.quiz?.answer!==0||l.quiz?.options?.length!==3||
+     !l.quiz?.options?.[0]?.includes('RV1 sürgüsü RB üzerinden B ye')||
+     !l.quiz?.why?.includes('G1/P → H1 → Q1/C–E')||
+     l.safety!=='Yalnız sanal düşük gerilimli BD139 anahtarlama eğitimi; gerçek cihaz, güç, fiziksel breadboard ya da şebeke bağlantı talimatı değildir.'||
+     review.noSubstitute!==true||review.mq07Batch!=='001_200'||
+     review.titleTopologyStatus!=='SOURCE_TOPOLOGY_REPAIRED_NATIVE_REVIEW'||
+     review.titleTopologyIssue!=='BD139_POT_IDEAL_MODEL_PHYSICAL_PENDING'||
+     review.nativeSwitchAcceptance!==false||review.physicalAcceptance!==false||
+     review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false||
+     review.simulationAcceptance===true||review.visualAcceptance===true||
+     review.manufacturerCalibrationVerified===true)
+   throw Error('SC128 canonical BD139 potentiometer source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'RV1/1 ucu sanal +12 V, RV1/3 ucu 0 V ve RV1/2 ayar sürgüsüdür. RV1 %0 konumunda sürgü +12 V tarafındadır; %100 konumuna gittikçe 0 V tarafına yaklaşır.',
+   'RV1 %0 → %50 → %100 deneyi yap: ideal Native modelinde Q1/B sürmesi önce iki konumda ON, son konumda OFF olur. H1 yaklaşık 0,1 A ile yanar → yanar → söner; gerçek BD139 için bu bir eşik kalibrasyonu değildir.',
+   'V1/1 → Q1/C ve V1/2 → G1/M bağlıyken RV1 %0/%50 için kolektör yaklaşık 0 V, %100 için yaklaşık 12 V gösterir. Yük besleme veya kolektör yolu açıkken kaynaksız düğümde 0 V ölçülmüş sayılmaz.',
+   'RB/2 → Q1/B veya Q1/E → G1/M kablosunu ayırınca H1 sönmesini gözle; V1 ölçüm ucu ayrılırsa değer hesaplanmaz. Q1/C–E kısa devre kalırsa pot transistörü kapatsa da yükün enerjilenebileceğini unut.'];
+  l.quiz={question:'RV1 %0 → %100 ayarında BD139 Q1, H1 ve V1 kolektör ölçümü nasıl değişir?',
+   options:['RV1/2 sürgüsü +12 V tarafındayken Q1/H1 ON ve V1 yaklaşık 0 V; 0 V tarafındayken Q1/H1 OFF ve V1 yaklaşık 12 V olur.',
+    'RV1 %100 konumunda H1 mutlaka ON kalır, V1 her durumda 0 V ölçer.',
+    'V1/1 açıkta kaldığında 0 V geçerli ölçümdür; gerçek BD139 beyz kazancı da doğrulanmıştır.'],
+   answer:0,why:'Sanal G1 12 V, RV1/1–2–3 ve RB 4,7 kΩ üzerinden Q1/B sürülür. RV1 %0 konumunda ideal Q1 iletimde, Q1/C ≈0 V; RV1 %100 konumunda ideal Q1 kesimde, Q1/C ≈12 V görülür. Bu yalnız Native.solve ölçümüdür; yüzer kolektör, gerçek beyz akımı, doyum, ısınma ve fiziksel güvenlik onaylanmadı.'};
+  l.safety='Yalnız sanal 12 VDC / 0,5 A kaynak, 10 kΩ potansiyometre, 4,7 kΩ RB, 120 Ω yük ve ideal BD139 anahtarlama eğitimidir. Kolektörün besleme hattı kopuksa voltmetrenin yapay 0 V sonucu gerçek ölçüm değildir. Gerçek BD139 beyz akımı/kazancı, doygunluk, kesin eşik, güç/ısı dayanımı, üretici, fiziksel ve Windows/Edge kabulü doğrulanmamıştır.';
+  l.pedagogyReview={...review,version:'20261130-sc128-bd139-pot-preserved1',
+   titleTopologyStatus:'SOURCE_ALIGNED',titleTopologyIssue:null,
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,physicalAcceptance:false,
+   windowsVisualAcceptance:false,independentPedagogicalAcceptance:false,
+   manufacturerCalibrationVerified:false,nativeSwitchAcceptance:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'IDEAL_POT_BD139_SWITCH_ONLY_REAL_GAIN_THERMAL_AND_HARDWARE_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){
