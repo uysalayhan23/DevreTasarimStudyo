@@ -240,6 +240,43 @@ for(let i=0;i<rows.length;i++){
    physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===9){
+  // SC121 is a PASSIVE telephone a/b pair, not a 12VAC bell or powered call simulator.
+  const parts=[['f1','phone-floor-box','KTK'],['a1','phone-apartment-box','DTK'],
+   ['t1','telephone','T1']];
+  const endpoints=['f1/a>a1/a','f1/b>a1/b','a1/a>t1/a','a1/b>t1/b'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,rev=l.pedagogyReview;
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p?.junctions?.length!==0||l.steps?.length!==endpoints.length||
+     l.beginnerSteps?.length!==5||l.materials?.length!==parts.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j]||w.role!=='SIGNAL')||
+     l.steps.some((w,j)=>pair(w)!==endpoints[j]||w.role!=='SIGNAL')||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     !l.beginnerSteps[0]?.includes('KTK/a → DTK/a → T1/a')||
+     !l.beginnerSteps[1]?.includes('KTK/b → DTK/b → T1/b')||
+     !l.beginnerSteps[4]?.includes('REVIEW bırak')||
+     !l.explanation?.includes('besleme santrali, hat gerilimi')||
+     !l.explanation?.includes('telefon görüşmesi çalışıyor')||
+     !l.safety?.includes('12 VAC zil trafosu')||
+     l.quiz?.question!=='“Telefon terminal kutusu bağlantısı” konusunda hangi temel teknik ilke doğrudur?'||
+     rev?.noSubstitute!==true||rev?.titleTopologyStatus!=='SOURCE_ALIGNED'||
+     rev?.independentPedagogicalAcceptance!==false||rev?.windowsVisualAcceptance!==false||
+     rev?.physicalAcceptance===true)
+   throw Error('SC121 canonical passive telephone a/b source changed; review required');
+  l.quiz={question:'KTK → DTK → T1 arasında telefonun a ve b damarları nasıl bağlanır?',
+   options:['KTK/a → DTK/a → T1/a ve KTK/b → DTK/b → T1/b',
+    'KTK/a → DTK/b ve KTK/b → DTK/a çapraz bağlanır',
+    'Telefon a ve b damarları birleştirilerek santral oluşturulur'],
+   answer:0,why:'KTK/a → DTK/a → T1/a, KTK/b → DTK/b → T1/b olarak iki damar ayrı izlenir. Bu kaynakta santral, hat gerilimi, zil/konuşma ve fiziksel haberleşme kabul modeli bulunmaz.'};
+  l.safety='Bu sanal telefon terminal kutusu dersinde yalnız a/b damar eşlemesi gösterilir. Telefon santrali, hat gerilimi, zil veya konuşma sinyali ve ölçüm modeli yoktur; çalışır telefon görüşmesi, belirli voltaj veya fiziksel hat güvenliği doğrulanmaz. Gerçek telekom hattı bağlantısı yetkin kişilerce kontrol edilmelidir.';
+  l.pedagogyReview={...rev,version:'20261130-sc121-telephone-pair-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:true};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
