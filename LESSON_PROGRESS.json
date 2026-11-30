@@ -222,7 +222,7 @@
       "sequence": 112,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
+      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/Q1/S1/H1 sanal şemasının dört bağlantısı, beş özgün öğretim adımı, aç/kapa/koruma deneyleri ve kayıt-yeniden açma görsel kabulü",
         "Bağımsız pedagojik kabul ve gerçek tesisatın koruma seçimi, PE sürekliliği, tesisat testleri ve yetkin kişi doğrulaması; native sanal devre fiziksel tesisat güvenliği kanıtı değildir"
@@ -234,7 +234,7 @@
       "sequence": 113,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
+      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1, S1, H1/H2, altı kablo ve beş özgün anlatım adımının görsel/etkileşimsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek 230 VAC tesisatın koruma/PE/akım ölçümü ve yetkin kişi kabulü; yalnız native sanal kontak simülasyonu fiziksel tesisat testi değildir"
@@ -246,12 +246,24 @@
       "sequence": 114,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-installation-first10-specific.js",
-      "sourceBlobSha": "42710a06b43647cb45096ba5a8b5c7a38114adda",
+      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
       "pending": [
         "Gerçek Windows/Edge üzerinde G1/S1/S2/H1, iki gezgin hattı, beş kablo ve özgün beş adımın etkileşim/görsel kabulü; kayıt-yeniden açma testi",
         "Bağımsız pedagojik ve gerçek AC tesisat koruması, PE sürekliliği, vaviyen ürün uçları ve fiziksel tesisat kabulü; native simülasyon gerçek elektrik güvenlik testi değildir"
       ],
       "note": "SC114 iki vaviyenin 11 ortak ve 12/14 gezgin terminallerini içeren dört özgün cihaz/beş bağlantı ve beş öğrenme adımı son genel öğretici katmanda korunur. Konuya ait gezgin soru/yanıtı geri getirildi, sahte cihaz/ref/terminal veya yönlendirilmiş adım reddedildi. Native dört vaviyen kombinasyonu PASS; Windows/Edge ve fiziksel kabul NOT_RUN, COMPLETE değil. SC331 K1 A1/A2 riski açık kalır."
+    },
+    {
+      "lessonId": "installation-systems-src-04",
+      "sequence": 115,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-installation-first10-specific.js",
+      "sourceBlobSha": "8b3395291b95acf013092705b8750ffa1baf6bd7",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde S1/S2 ara/S3 vaviyenleri, G1/H1, yedi bağlantı, yedi özgün anlatım adımı ve sekiz anahtar kombinasyonunun görsel kabulü; kayıt-yeniden açma testi",
+        "Bağımsız pedagojik ve gerçek AC üç noktadan tesisat koruma/PE/ürün terminal eşleşmesi ve fiziksel kabul; native simülasyon gerçek elektrik güvenlik testi değildir"
+      ],
+      "note": "SC115 iki uç vaviyen + ara vaviyenli beş cihaz/yedi bağlantı/yedi öğrenme adımı son öğretici katmanda korunur; ara vaviyen türü eksik kalan componentIds metadata'sına eklendi. Düz/çapraz geçiş quizi kaynakla eşlendi; sahte cihaz/ref/terminal ve rehber adımı reddedilir. Native sekiz kombinasyon PASS; gerçek Windows/Edge ve fiziksel kabul NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 açık riski sürüyor."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

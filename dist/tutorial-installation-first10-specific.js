@@ -67,6 +67,31 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:false};
   continue;
  }
+ if(i===3){
+  // SC115 is a seven-wire, three-position virtual circuit with two end and one crossover switch.
+  const parts=[['g1','supply-1p','G1'],['s1','wall-vavien','S1'],
+   ['sx','wall-intermediate','S2'],['s2','wall-vavien','S3'],
+   ['h','ceiling-light','H1']];
+  const endpoints=['g1/L>s1/11','s1/12>sx/1','s1/14>sx/3','sx/2>s2/12',
+   'sx/4>s2/14','s2/11>h/X1','h/X2>g1/N'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j])||
+     l.steps?.length!==endpoints.length||l.steps.some((w,j)=>pair(w)!==endpoints[j])||
+     l.beginnerSteps?.length!==7||!l.explanation?.includes('S2 ara vaviyenin 1 ucuna'))
+   throw Error('SC115 canonical three-position crossover source changed; review required');
+  l.quiz={question:'Ara vaviyen hangi bağlantıyı değiştirir?',
+   options:['İki gezgin yolun düz ya da çapraz geçişini','Nötr frekansını',
+    'Lamba anma gerilimini'],answer:0,
+   why:'Ortadaki S2 ara vaviyen, S1 ve S3 arasındaki iki gezgin hattını düz veya çapraz geçirir. Herhangi bir anahtarın konumu sanal lambanın durumunu değiştirebilir; gerçek tesisat kabulü değildir.'};
+  l.pedagogyReview={...l.pedagogyReview,version:'20261130-sc115-three-position-preserved1',
+   componentIds:parts.map(part=>part[1]),codeImplemented:true,
+   visualAcceptance:false,simulationAcceptance:false,
+   preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
