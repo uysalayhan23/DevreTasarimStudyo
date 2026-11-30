@@ -165,6 +165,42 @@ for(let i=0;i<rows.length;i++){
    preserveSourceCircuit:true,sourceOutlineConceptual:true};
   continue;
  }
+ if(i===7){
+  // SC119 is a live four-wire teaching circuit with TWO INDEPENDENT junction splices.
+  // Never replace its source instruction with an unrelated MCB/overcurrent story.
+  const parts=[['g1','supply-1p','G1'],['j1','building-junction','B1-L'],
+   ['j2','building-junction','B1-N'],['h1','ceiling-light','H1']];
+  const endpoints=['g1/L>j1/1','j1/2>h1/X1','g1/N>j2/3','j2/4>h1/X2'];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project,rev=l.pedagogyReview;
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==endpoints.length||
+     p?.junctions?.length!==0||l.steps?.length!==endpoints.length||
+     l.beginnerSteps?.length!==5||l.materials?.length!==parts.length||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     p.wires.some((w,j)=>pair(w)!==endpoints[j]||w.role!==(j<2?'L1':'N'))||
+     l.steps.some((w,j)=>pair(w)!==endpoints[j]||w.role!==(j<2?'L1':'N'))||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     !l.beginnerSteps[0]?.includes('G1/L → B1-L/1')||
+     !l.beginnerSteps[1]?.includes('G1/N → B1-N/3')||
+     !l.beginnerSteps[3]?.includes('PE bağlantısı gösterilmediğini')||
+     !l.explanation?.includes('armatür PE koruma bağlantısı')||
+     !l.safety?.includes('230 VAC')||
+     l.quiz?.question!=='“Buat içi bağlantı” konusunda hangi temel teknik ilke doğrudur?'||
+     rev?.noSubstitute!==true||rev?.titleTopologyStatus!=='SOURCE_ALIGNED'||
+     rev?.independentPedagogicalAcceptance!==false||rev?.windowsVisualAcceptance!==false||
+     rev?.physicalAcceptance===true)
+   throw Error('SC119 canonical independent building-junction wiring changed; review required');
+  l.quiz={question:'Buat içindeki B1-L ve B1-N eklerini neden ayrı tutmalıyız?',
+   options:['Faz ve nötr ayrı eklerden lambanın farklı uçlarına ulaşmalıdır',
+    'PE iletkenini nötr yerine bağlamak için','Faz ve nötrü aynı ek terminalinde birleştirmek için'],
+   answer:0,
+   why:'B1-L/1–2 fazı H1/X1’e, B1-N/3–4 nötrü H1/X2’ye taşır. İki ekin birleştirilmesi kısa devre oluşturur; bu sanal şemada anahtar ve PE yoktur, fiziksel tesisat kabulü değildir.'};
+  l.pedagogyReview={...rev,version:'20261130-sc119-junction-preserved1',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   physicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:false};
+  continue;
+ }
  const [story,question,options]=rows[i];
  l.learningGoal=question;
  l.explanation=story+' Bu konuya ait genel şema gerçek sahada doğrulanmış bir kablolu uygulama değildir. Enerjili tesisat çalışmaları yalnız yetkin kişilerin işidir.';
