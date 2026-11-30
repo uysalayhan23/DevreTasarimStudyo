@@ -342,12 +342,24 @@
       "sequence": 122,
       "status": "REVIEW",
       "sourcePath": "dist/tutorial-next50-guidance.js",
-      "sourceBlobSha": "31e111ba7e63f3f7ef99527476068f0cc1f39946",
+      "sourceBlobSha": "0b4fcae57ac2baeca1c93fbe937c4c12f7bd5332",
       "pending": [
         "Gerçek Windows/Edge üzerinde ANT1–AD1–TV1 anten şemasının üç bileşen, iki SIGNAL kablo ve beş özgün öğretim adımı; terminal/kablo çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
         "Bağımsız pedagojik ve fiziksel RF/koaksiyel kabulü: ölçülmüş yayın sinyali, merkez iletken ve kalkan sürekliliği, gerekli ürün/LNB beslemesi ve gerçek TV alımı; bu Native.solve modelinde RF kaynağı, ayrı kalkan hattı ve alım ölçümü bulunmuyor"
       ],
       "note": "SC122 kanonik ANT1/OUT→AD1/IN→AD1/OUT→TV1/IN iki SIGNAL güzergâhı, üç sembol ve beş özgün öğretim adımı korunur. Genel faz/nötr/PE sorusu konuyla ilgili RF sinyal yolu quizine dönüştürüldü; RF kaynağı, koaksiyel kalkan ve gerçek alım doğrulanmadığı güvenlik/öğrenme sınırında açıklandı. Bileşen türü/ref, tüm gerçek terminal uçları, rehber adımı, özgün anlatım ve sahte kabul negatif testlerde fail-closed reddedilir. Native pasif anten şeması orijinal, açık ve yanlış uç bağlantılarında RF/enerji kanıtı üretmez. Windows/Edge, bağımsız pedagoji ve fiziksel RF kabulü NOT_RUN; COMPLETE değil. SC331 K1 A1/A2 bağlantısı geri geldiğinde START olmadan motor çalışması riski açık."
+    },
+    {
+      "lessonId": "installation-systems-src-12",
+      "sequence": 123,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "0b4fcae57ac2baeca1c93fbe937c4c12f7bd5332",
+      "pending": [
+        "Gerçek Windows/Edge üzerinde PS1, A1, A2, H1 dört bileşen, dört KNX SIGNAL ve iki aydınlatma L1/N kablosu, altı rehber bağlantı ve yedi özgün başlangıç adımının terminal çizimi, quiz ve kaydet-yeniden açma görsel kabulü",
+        "Bağımsız KNX üretici/ürün ve fiziksel 230 VAC kabulü: gerçek BUS güç kaynağı beslemesi ve gerilimi, telegram/protokolü, aktüatörün yük anahtarlaması, PE ve gerçek aydınlatma ölçümü; kaynakta güneşlik motoru, limit anahtarı ve yön kilidi yoktur"
+      ],
+      "note": "SC123 kaynak şeması PS1 BUS+/−→A1 BUS+/−, A1/1–2→A2 BUS+/− dört SIGNAL hattı ve A2/1→H1/X1 L1, A2/2→H1/X2 N hatlarını, dört cihaz/altı kablo/altı rehber bağlantı ile yedi öğretim adımını korur. Genel faz/nötr/PE quizinin yerine KNX bus ve H1 yük ayrımı soruldu; öğrenme hedefi ve ilk adımda başlıkta geçen güneşliğin gerçekte modellenmediği açıklandı. Yanlış cihaz, ref, terminal, rol, ek/eksik kablo, öğretim adımı ve sahte kabul fail-closed reddedilir. Native gerçek KNX telegramı, şebeke kaynağı, aydınlatma veya güneşlik işlevi üretmez; şema diagram-only. Windows/Edge, bağımsız ve fiziksel kabul NOT_RUN, COMPLETE değil. SC331 K1 A1/A2 START'sız yeniden çalışma riski açık."
     },
     {
       "lessonId": "plc-hardware-programming-src-21",

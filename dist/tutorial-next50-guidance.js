@@ -61,6 +61,56 @@ for(let i=0;i<50;i++){
   l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:true,
    nativeAcceptanceRequired:true,nativeReviewReason:'RF_SOURCE_AND_SHIELD_MODEL_UNVERIFIED'};
  }
+ // SC123: preserve the authored KNX/lighting wiring without promising an
+ // unmodeled shutter motor, KNX telegrams or a powered mains circuit.
+ if(i===1&&review.noSubstitute===true){
+  const parts=[['ps','knx-power','PS1'],['lg','knx-logic','A1'],
+   ['ac','knx-actuator','A2'],['h1','ceiling-light','H1']];
+  const routes=[['ps/BUS+>lg/BUS+','SIGNAL'],['ps/BUS−>lg/BUS−','SIGNAL'],
+   ['lg/1>ac/BUS+','SIGNAL'],['lg/2>ac/BUS−','SIGNAL'],
+   ['ac/1>h1/X1','L1'],['ac/2>h1/X2','N']];
+  const pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p;
+  const p=l.project;
+  if(l.kind!=='wiring'||p?.referenceOnly===true||
+     p?.components?.length!==parts.length||p?.wires?.length!==routes.length||
+     p?.junctions?.length!==0||l.steps?.length!==routes.length||
+     l.materials?.length!==parts.length||l.beginnerSteps?.length!==7||
+     p.components.some((c,j)=>c.id!==parts[j][0]||c.typeId!==parts[j][1]||c.ref!==parts[j][2])||
+     l.materials.some((m,j)=>m.componentId!==parts[j][0]||m.typeId!==parts[j][1])||
+     p.wires.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     l.steps.some((w,j)=>pair(w)!==routes[j][0]||w.role!==routes[j][1])||
+     !l.beginnerSteps[0]?.includes('KNX kontrolü ile aydınlatma/güneşlik yükünü ayırmak')||
+     !l.beginnerSteps[1]?.includes('PS1/BUS+ → A1/BUS+')||
+     !l.beginnerSteps[2]?.includes('PS1/BUS− → A1/BUS−')||
+     !l.beginnerSteps[3]?.includes('A1/1 → A2/BUS+')||
+     !l.beginnerSteps[4]?.includes('A1/2 → A2/BUS−')||
+     !l.beginnerSteps[5]?.includes('haberleşme telegramı doğrulanmıyorsa')||
+     !l.beginnerSteps[6]?.includes('gerçek solver çıktısı olmadan')||
+     !l.explanation?.includes('Kontrol haberleşme yolu ve yük besleme bağlantıları aynı elektriksel hat değildir')||
+     !l.explanation?.includes('A2/1 → H1/X1; A2/2 → H1/X2')||
+     !l.learningGoal?.includes('KNX kontrolü ile aydınlatma/güneşlik yükünü ayırmak')||
+     l.quiz?.question!=='“Akıllı ev aydınlatma ve güneşlik kontrolü” konusunda hangi temel teknik ilke doğrudur?'||
+     l.safety!=='230 VAC tesisat bağlantıları yalnız yetkili ve güvenli çalışma koşullarında yapılmalıdır.'||
+     review.titleTopologyStatus!=='SOURCE_ALIGNED'||review.titleTopologyIssue!==null||
+     review.physicalAcceptance!==false||review.windowsVisualAcceptance!==false||
+     review.independentPedagogicalAcceptance!==false)
+   throw Error('SC123 canonical KNX and lighting route changed; review required');
+  l.beginnerSteps[0]='Özgün KNX şemasında PS1–A1–A2 haberleşme yollarını ve yalnız H1 aydınlatma yükünü ayır. Başlıkta güneşlik yazsa da bu şemada güneşlik motoru veya yön kontrolü modellenmez.';
+  l.learningGoal='KNX BUS hattı ile H1 aydınlatma yükünün bağlantı rollerini ayırmak; güneşlik motorunun, gerçek KNX telegramının ve şebeke beslemesinin bu kaynakta modellenmediğini bilmek.';
+  l.quiz={question:'KNX PS1–A1–A2 bus hattı ile H1 aydınlatma yükü bağlantısı nasıl ayrılır?',
+   options:['PS1/BUS+ ve BUS− A1 üzerinden A2 bus hattına gider; A2/1–2 yalnız H1/X1–X2 yük uçlarına bağlanır.',
+    'KNX BUS+ hattı doğrudan H1/X1 şebeke fazıdır.',
+    'Şemadaki A2 güneşlik motorunun ileri/geri yönünü ve sınır anahtarlarını doğrular.'],
+   answer:0,why:'PS1 BUS+ / BUS− sinyal hatları A1 üzerinden A2 girişlerine yönelir; A2/1 → H1/X1 ve A2/2 → H1/X2 yük uçlarıdır. KNX telegramı, gerçek şebeke akımı veya güneşlik hareketi bu çizimle kanıtlanmaz.'};
+  l.safety='230 VAC tesisat bağlantıları yalnız yetkili ve güvenli çalışma koşullarında yapılmalıdır. Bu KNX eğitim çiziminde şebeke L/N beslemesi tamamlanmamıştır, KNX telegram/protokolü ve BUS gerilimi ölçülmez veya doğrulanmaz. Başlıkta güneşlik kontrolü geçse de güneşlik motoru, limit anahtarı ve yön kilidi modellenmez; H1 aydınlatmasının gerçek enerjilenmesi ya da fiziksel güvenliği kabul edilmiş değildir.';
+  l.pedagogyReview={...review,version:'20261130-sc123-knx-preserved1',
+   titleTopologyStatus:'PARTIALLY_MODELED',titleTopologyIssue:'KNX_BLIND_MOTOR_MAINS_AND_TELEGRAM_UNVERIFIED',
+   codeImplemented:true,visualAcceptance:false,simulationAcceptance:false,
+   physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,preserveSourceCircuit:true,sourceOutlineConceptual:true};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:true,
+   nativeAcceptanceRequired:true,nativeReviewReason:'KNX_BLIND_MOTOR_MAINS_AND_TELEGRAM_UNVERIFIED'};
+ }
  // SC131: native DC sweep produced oscillatory/unstable states. Expose the
  // actual open evidence on the lesson, without changing canonical topology.
  if(id==='electronic-switching-src-08'&&unverifiedHysteresis){
