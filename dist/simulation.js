@@ -1436,11 +1436,16 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
       if(a&&b)parent.set(find(a),find(b));
     }
     const linked=(a,ap,b,bp)=>find(a+'/'+ap)===find(b+'/'+bp);
-    const powerWired=!!(correct&&linked('q1','MT1','g1','M')&&
+    // SC139: each electrically distinct control, load and DC return net must
+    // remain separate. Required links alone would accept NO/NC/gate bypasses.
+    const isolated=nodes=>nodes.every((n,i)=>nodes.slice(i+1).every(m=>find(n)!==find(m)));
+    const powerNets=['g1/P','sp/22','h1/X2','g1/M'];
+    const gateNets=['g1/P','sg/14','rg/2','sp/22','h1/X2','g1/M'];
+    const powerWired=!!(correct&&isolated(powerNets)&&linked('q1','MT1','g1','M')&&
       linked('g1','P','sp','21')&&linked('sp','22','h1','X1')&&
       linked('h1','X2','q1','MT2')&&!linked('g1','P','g1','M')&&
       !linked('q1','MT1','q1','MT2'));
-    const gateWired=!!(correct&&linked('g1','P','sg','13')&&
+    const gateWired=!!(correct&&isolated(gateNets)&&linked('g1','P','sg','13')&&
       linked('sg','14','rg','1')&&linked('rg','2','q1','G'));
     const voltage=source?.dcVoltage,resistance=load?.resistance,gateOhms=resistor?.resistance,
       holding=triac?.mq07VirtualHoldingCurrentA;

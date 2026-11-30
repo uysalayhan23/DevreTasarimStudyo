@@ -552,6 +552,19 @@
       "note": "SC138 gerçek authored beş katalog cihaz/yedi doğru terminal-rol-renk kablosu ve 7 kaynak adımı korundu; aynı-ID eski kavramsal quiz 3/3 ve ayrı 5/7 AC donor korunur. Test-first ilk 10 testte 6 PASS/4 RED: Native şöntlerle yanlış verified/RMS, yedi özgün telde aynı genel neden, dört genel öğretim adımı/4-7 uygulama ve röle quiz'i, absent i16 son koruma. Dar onarım yedi kablonun terminale özgü gerekçeleri, özgün dört adım üzerine 12 AC faz/RMS/sıfır-geçiş/gate deney adımı, 7/7 pratik, SCR quiz; SC138 i16 son katman beş cihaz/yedi pin/rol/renk, değerler, materyal, adım, safety ve sahte üretici/fiziksel/Windows/native/pedagoji kabulünü fail-closed reddeder. solveSc15AcCycle yalnız SC15 sanal beş ayrı AC/RET/anot/trigger/gate netini korur; ilave bypass RMS sahtelemesini reddeder, eşdeğer junction hattını kabul eder. Native pozitif yarım periyot 90° gate ON→120° tutma ON→180° sıfır geçişinde OFF, negatif yarım OFF ve 450° yeniden ON, 45°>90°>135° hesaplanan RMS; STOP/clear, same-now, SaveAs/parse kanıtlıdır. Bu gerçek TYN612RG veya şebeke emniyeti PASS değildir; SC331 ve 0 COMPLETE kilidi korunur."
     },
     {
+      "lessonId": "electronic-switching-src-16",
+      "sequence": 139,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "444f8f5e61f9edee01dccbf9d66c8058d2463ec2",
+      "pending": [
+        "SC139 sanal 12 V DC ST BTA16-600B TRIAC altı cihaz/yedi terminal kablosu ve 30 mA eğitim tutma eşiği gerçek üretici kalibrasyonu, fiziksel AC çift yönlü çalışma veya termal/SOA emniyet kanıtı değildir",
+        "Gerçek Windows/Edge 3D terminal ve kablo, Farklı Kaydet/yeniden açma görsel gözlemi, bağımsız pedagojik kabul ve gerçek donanım doğrulaması NOT_RUN / REVIEW",
+        "SG hâlâ basılıyken SP NC21/22 STOP bırakıldığında sanal TRIAC yeniden tetiklenebilir; STOP ve kısa devre koruması fiziksel E-STOP değildir. SC331 K1 A1/A2 START'sız motor rearm OPEN/BLOCKED/REVIEW, normal 3000 ms STOP ve Siemens 3RH2911 NC21/22 korunur"
+      ],
+      "note": "SC139 gerçek authored altı bileşen/yedi uçlu DC TRIAC devresi eski aynı-ID kavramsal quiz 3/3 ve SC140 ayrı çift yarım periyot AC TRIAC 5/7 ile karıştırılmadı. TEST-FIRST RED yeni 9 test 5 PASS/4 FAIL: 12 V G1/P iki kaynak rolü +24V/kırmızı, NC STOP güç yolu renk/legend uyuşmazlığı, Native SG/SP/RG/gate/power şöntlerinin yanlış VERIFIED kabulü, dört genel öğretim adımı/4-of-7 uygulama ve röle quiz, i17 kaynak/kabul final guard yokluğu. Dar onarım DC+ kahverengi (2), SIGNAL mor (2), STOP CONTROL gri, LOAD mor, MT1 0V siyah ve renk rolleri; yalnız solveSc16DcCycle elektriksel güç ve gate net ayrılığı ile shunt VERIFIED reddi; son i17 kanonik terminal/ref/değer/renk/materyal/safety/quiz ve sahte Windows/fiziksel/üretici/AC/native/pedagoji kabul reddi. Dört özgün öğretim adımı üzerine on iki deney, 7/7 uygulama ve DC latch/STOP/AC ayrımı sınavı. SG basış/bırakış ON latch, SP NC STOP OFF, SG OFF iken SP bırakış OFF, SG held release re-trigger; 30 mA eşik, kopuk hatlar, bypass, same-now, Native.clear, SaveAs/parse kanıtlandı. Fiziksel/Windows/bağımsız kabul NOT_RUN/REVIEW; 0/1686 COMPLETE ve tarihsel77 değişmedi."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

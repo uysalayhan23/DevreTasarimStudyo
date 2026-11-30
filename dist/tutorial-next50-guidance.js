@@ -1397,6 +1397,121 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC138_VIRTUAL_ISOLATED_AC_SCR_PHASE_NOT_MAINS_TYN612RG_THERMAL_OR_WINDOWS_ACCEPTANCE'};
  }
+ // SC139 authored 12 V DC TRIAC: only a virtual DC gate/hold/NC STOP lesson.
+ // Never promote this source to an AC bidirectional BTA16 or physical acceptance.
+ // Keep the same-ID old 3/3 conceptual quiz and SC140 AC TRIAC separate.
+ if(i===17&&(l.kind==='wiring'||l.project?.components?.length>=6||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.catalogProductId==='bta16-600b-triac'||
+    review.titleTopologyStatus==='REVIEW_LOW_VOLTAGE_DC_TRIAC_HOLDING')){
+  const p=l.project,parts=[['g1','arduino-bench-supply','G1'],
+   ['sg','push-no','SG'],['rg','resistor','RG'],['sp','push-nc','SP'],
+   ['q1','bta16-600b-triac','Q1'],['h1','standard-light','H1']],
+  routes=[['g1/P>sg/13','DC+','#8b5a2b'],
+   ['sg/14>rg/1','SIGNAL','#8b5cf6'],['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['g1/P>sp/21','DC+','#8b5a2b'],['sp/22>h1/X1','CONTROL','#808080'],
+   ['h1/X2>q1/MT2','LOAD','#8b5cf6'],['q1/MT1>g1/M','0V','#111827']],
+  reasons=['Gate tetiklemesinin sanal pozitif kaynağı.',
+   'Tetikleme butonu üzerinden 1 kΩ sınırlama.',
+   'BTA16 G tetikleme terminali.',
+   'MT2 yük akımını kesen STOP kolunun beslemesi.',
+   'Normalde kapalı STOP ve lamba seri güç yoludur.',
+   'BTA16 gerçek isimli MT2 güç ucu.',
+   'MT1 ve gate için ortak DC eksi referansı.'],
+  originalSteps=['Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'],
+  oldQuiz={question:'“Triyakın DC’de çalışması” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+  safety='Yalnız düşük gerilimli sanal DC triyak deneyi. Gerçek şebeke, triyak sürme bağlantısı veya donanım kullanım kılavuzu değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  dc=review.virtualDcBehavior,
+  valid=!!(l.title==='Triyakın DC’de çalışması'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
+   p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
+   l.beginnerSteps?.length===4&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&p.colorRoles?.['#8b5cf6']==='SIGNAL'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].dcVoltage===12&&p.components[0].sourceEnabled!==false&&
+   p.components[1].state===false&&p.components[2].resistance===1000&&
+   p.components[3].state===false&&p.components[4].mq07DcTriacLesson===true&&
+   p.components[4].mq07VirtualHoldingCurrentA===.03&&p.components[5].resistance===120&&
+   p.wires.every((w,j)=>matches(w,j)&&w.tutorialWhy===reasons[j])&&
+   l.steps.every((step,j)=>matches(step,j)&&step.hint===p.wires[j].tutorialHint&&
+    step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('12 V sanal DC')&&
+   l.explanation?.includes('BTA16')&&l.explanation?.includes('SP STOP')&&
+   l.learningGoal?.includes('AC çift yönlü')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='REVIEW_LOW_VOLTAGE_DC_TRIAC_HOLDING'&&
+   review.titleTopologyIssue===null&&review.catalogProductId==='bta16-600b-triac'&&
+   review.originalVirtualTypeId==='mq07-triac-virtual'&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.independentPedagogicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   unaccepted(review.manufacturerGeometryAccepted)&&
+   dc?.gateMt1Nodal===true&&dc.holdingCurrentA===.03&&
+   dc.stopOpensMainCurrent===true&&dc.manufacturerCalibrated===false&&
+   dc.acBidirectionalVerified===false&&l.practiceGuide?.virtualOnly===true&&
+   l.practiceGuide?.canonicalGraphUnchanged===true&&l.practiceGuide?.fullyRich===false&&
+   l.practiceGuide?.steps?.length===8&&l.practiceGuide?.physicalTestAccepted===false&&
+   l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC139 canonical six-part seven-wire DC TRIAC source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   '12 V sanal G1, SG NO13/14, RG 1 kΩ, SP NC21/22, Q1 BTA16 MT1/MT2/G ve H1 120 Ω öğelerini ayır.',
+   'G1/P → SG/13 ve SG/14 → RG/1 → RG/2 → Q1/G gate SIGNAL yolunu izle.',
+   'G1/P → SP/21 ve SP/22 → H1/X1 → H1/X2 → Q1/MT2 güç yolunu ayrı incele.',
+   'Q1/MT1 → G1/M dönüşünü ve MT1 gate referansı ile MT2 yük terminali farkını göster.',
+   'İlk durumda SG bırakılmış, SP NC kapalı ve H1 OFF; SG kısa basınca H1 ON olur.',
+   'SG bırakıldığında ideal 12 V / 120 Ω = 0,1 A yük akımı 30 mA sanal tutma eşiğini geçtiği için H1 ON kalır.',
+   'SP NC21/22 STOP basıldığında güç yolu açılır, akım sıfırlanır, latch düşer ve H1 OFF olur.',
+   'SG OFF iken SP STOP bırakılırsa yeni START gelmeden H1 yeniden yanmaz.',
+   'SG basılı tutulurken SP STOP bırakılırsa Q1 gate yeniden tetiklenebilir; SP fiziksel E-STOP değildir.',
+   'Yedi terminal kablosunu, gate direncini ve güç dönüşünü koparıp kontrol et; şöntler VERIFIED sayılamaz.',
+   'Sanal STOP/clear ile aynı now ve Farklı Kaydet/parse sonrası geçici latch durumunu yeniden denetle.',
+   'Bu sanal DC BTA16 örneği AC çift yönlü faz, üretici ısıl/tutma kalibrasyonu, Windows/Edge veya fiziksel kabul değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'SG OFF → bas → bırak: H1 OFF → ON → ON, sanal 0,1 A / 30 mA tutma sınırını oku.',
+    'SP NC21/22 STOP açınca yük OFF; SG OFF iken bırakınca yeni gate olmadan OFF.',
+    'SG basılı tutularak SP bırakılırsa yeniden tetikleme olabileceğini ayrı izle.',
+    'Gate, RG, MT1, MT2, H1 ve dönüş kopuklarını ve SG/SP bypass kablolarını negatif dene.',
+    'STOP/clear, aynı-now ve Farklı Kaydet/parse uygula; fiziksel BTA16/AC/Windows NOT_RUN.'],
+   observations:['SG darbesi 0,1 A sanal akımda triyak DC latch oluşturur; SG bırakılması STOP değildir.',
+    'SP NC21/22 güç kesme ile latch düşer; SG bırakılmışsa SP release tek başına START değildir.',
+    'SG held + SP release yeniden tetikleme riskidir, fiziksel güvenlik kilidi değildir.',
+    'Sanal 30 mA eşik gerçek BTA16 üretici/termik/AC çift yönlü kalibrasyon değildir.']};
+  l.quiz={question:'Sanal 12 V DC BTA16 triyak devresinde SG gate bırakılması ile SP NC21/22 STOP arasındaki fark nedir?',
+   options:['SG bırakılınca 30 mA üstünde sanal DC tutma sürebilir; SP yük akımını keser. SP bırakılırken SG basılıysa yeniden gate tetiklenebilir; bu AC çift yönlü/gerçek güvenlik kanıtı değildir.',
+    'SG bırakılınca MT2 ana akımı her zaman hemen düşer; NC STOP yalnız röle bobinine bağlıdır.',
+    'Sanal 12 V DC latch gerçek BTA16 AC çift yönlülüğünü, ısıl değerini ve fiziksel emniyetini kanıtlar.'],
+   answer:0,why:'SG gate komutudur; SP NC21/22 ana akımı keser, sanal tutma latch durumunu temizler. DC modelden AC çift yönlü veya gerçek BTA16 güvenliği çıkarılamaz.'};
+  l.pedagogyReview={...review,version:'20261130-sc139-dc-triac-nc-stop1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC139_VIRTUAL_DC_TRIAC_HOLD_STOP_NOT_AC_BTA16_THERMAL_WINDOWS_OR_PHYSICAL_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

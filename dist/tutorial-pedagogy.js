@@ -6778,14 +6778,16 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('h1','standard-light',1320,235,'H1','120 Ω düşük gerilimli sanal yük',{resistance:120})
  ];
  p.wires.push(
-  W('g1','P','sg','13','G1/P → SG/13','Gate tetiklemesinin sanal pozitif kaynağı.','#e53935','+24V'),
+  W('g1','P','sg','13','G1/P → SG/13','Gate tetiklemesinin sanal pozitif kaynağı.','#8b5a2b','DC+'),
   W('sg','14','rg','1','SG/14 → RG/1','Tetikleme butonu üzerinden 1 kΩ sınırlama.','#8b5cf6','SIGNAL'),
   W('rg','2','q1','G','RG/2 → Q1/G','BTA16 G tetikleme terminali.','#8b5cf6','SIGNAL'),
-  W('g1','P','sp','21','G1/P → SP/21','MT2 yük akımını kesen STOP kolunun beslemesi.','#e53935','+24V'),
-  W('sp','22','h1','X1','SP/22 → H1/X1','Normalde kapalı STOP ve lamba seri güç yoludur.','#8b5cf6','CONTROL'),
+  W('g1','P','sp','21','G1/P → SP/21','MT2 yük akımını kesen STOP kolunun beslemesi.','#8b5a2b','DC+'),
+  W('sp','22','h1','X1','SP/22 → H1/X1','Normalde kapalı STOP ve lamba seri güç yoludur.','#808080','CONTROL'),
   W('h1','X2','q1','MT2','H1/X2 → Q1/MT2','BTA16 gerçek isimli MT2 güç ucu.','#8b5cf6','LOAD'),
   W('q1','MT1','g1','M','Q1/MT1 → G1/M','MT1 ve gate için ortak DC eksi referansı.','#111827','0V')
  );
+ p.colorRoles['#8b5a2b']='DC+';
+ p.colorRoles['#8b5cf6']='SIGNAL';
  setLesson(l,p,{kind:'wiring',
   summary:'ST BTA16 MT1/MT2/G ile 12 V sanal DC tetikleme: SG gate darbesiyle aç, gate bırakınca akımı koru, SP STOP ile güç akımını kes.',
   explanation:'AMAÇ: BTA16 triyakın DC ortamında doğal sıfır geçişi olmadığını ve ana akım devam ederken gate bırakmanın iletimi durdurmayacağını gözlemlemek. MALZEMELER: 12 V sanal DC G1, SG normalde açık gate tetikleme, 1 kΩ RG, SP normalde kapalı STOP, ST BTA16-600B MT1/MT2/G ürün kaydı, sanal H1 120 Ω yük. KUMANDA: G1/P → SG/13–14 → RG/1–2 → Q1/G. GÜÇ: G1/P → SP/21–22 → H1/X1–X2 → Q1/MT2 → Q1/MT1 → G1/M. Başlangıçta SG bırakılmış ve H1 OFF olur. SG kısa süre tetiklendiğinde gate-MT1 farkı sayısal ağ üzerinden hesaplanır, akım sanal tutma eşiğinin üzerine çıkarsa triyak latch olur; SG bırakıldığında H1 yanmaya devam eder. SP STOP açılınca yük akımı kesilir ve latch düşer; SP tekrar kapatılsa bile yeni SG darbesi gelmeden H1 yanmaz. SG hâlâ basılı tutuluyorsa STOP bırakılır bırakılmaz yeniden tetiklenebilir. Yalnız DC sanal eğitim modelidir: çift yönlü AC faz, fiziksel BTA16 tutma/gate akımı, sıcaklık ve gerçek donanım güvenliği doğrulanmış değildir.'
