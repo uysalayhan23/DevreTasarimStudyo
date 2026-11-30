@@ -1175,6 +1175,114 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC136_SCR_VIRTUAL_LATCH_NOT_MANUFACTURER_THERMAL_OR_WINDOWS_ACCEPTANCE'};
  }
+ // SC137 is a separate six-part DC SCR STOP source: SG NO gate plus SP NC
+ // 21/22 anode interrupt. The old three-part same-ID concept stays untouched.
+ if(i===15&&((l.kind==='wiring'&&l.project?.components?.length>=6)||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    l.project?.components?.some(c=>c.id==='sp'&&c.typeId==='push-nc')||
+    review.catalogProductId==='tyn612rg-scr'||
+    review.titleTopologyStatus==='DC_SCR_LATCH_ANODE_STOP_RETRIGGER_REQUIRED')){
+  const p=l.project,parts=[['g1','arduino-bench-supply','G1'],
+   ['sg','push-no','SG'],['rg','resistor','RG'],['sp','push-nc','SP'],
+   ['q1','tyn612rg-scr','Q1'],['h1','standard-light','H1']],
+  routes=[['g1/P>sg/13','DC+','#8b5a2b'],
+   ['sg/14>rg/1','SIGNAL','#8b5cf6'],
+   ['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['g1/P>sp/21','DC+','#8b5a2b'],
+   ['sp/22>h1/X1','CONTROL','#808080'],
+   ['h1/X2>q1/A','CONTROL','#808080'],
+   ['q1/K>g1/M','0V','#111827']],
+  originalSteps=[
+   'Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'
+  ],oldQuiz={
+   question:'“Tristörün durdurulması” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız düşük gerilimli sanal SCR tetikleme/tutma deneyi. Gerçek üretici akım, sıcaklık ve fiziksel devre kabulü değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  cfg=review.scrStopVirtual,
+  valid=!!(l.title==='Tristörün durdurulması'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
+   p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
+   p.colorRoles?.['#808080']==='CONTROL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].dcVoltage===12&&p.components[0].sourceEnabled!==false&&
+   p.components[1].state===false&&p.components[2].resistance===1000&&
+   p.components[3].state===false&&p.components[4].mq07ScrHoldLesson===true&&
+   unaccepted(p.components[4].physicalAcceptance)&&p.components[5].resistance===120&&
+   p.wires.every(matches)&&l.steps.every((step,j)=>matches(step,j)&&
+    step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('SCR DC durdurma')&&
+   l.explanation?.includes('TYN612RG')&&l.explanation?.includes('SP/21–22')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='DC_SCR_LATCH_ANODE_STOP_RETRIGGER_REQUIRED'&&
+   review.titleTopologyIssue===null&&review.previousReason==='NO_WIRED_CIRCUIT'&&
+   review.catalogProductId==='tyn612rg-scr'&&
+   review.manufacturerPinMap==='front view 1=K,2=A,3=G'&&
+   review.manufacturerGeometryAccepted===false&&review.dynamicLatchingAccepted===false&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.windowsVisualAcceptance===false&&review.independentPedagogicalAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   cfg?.nativeHoldingCurrentThreshold===true&&cfg.anodeInterruption===true&&
+   cfg.retriggerAfterStop===true&&l.practiceGuide?.physicalTestAccepted===false&&
+   l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC137 canonical 6-part 7-wire SCR NC STOP source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'G1 sanal 12 V, SG NO 13/14, RG 1 kΩ, SP NC 21/22, Q1 SCR G/A/K ve H1 120 Ω öğelerini bul.',
+   'G1/P → SG/13 → SG/14 → RG/1 → RG/2 → Q1/G gate SIGNAL yolunu kontrol et.',
+   'G1/P → SP/21 → SP/22 → H1/X1 güç beslemesini; H1/X2 → Q1/A anot hattını izle.',
+   'Q1/K → G1/M 0 V katot dönüşü olmadan SCR yük akımı tamamlanmaz.',
+   'SG OFF ve SP NC kapalı başlangıçta H1 OFF olmalı; SG kısa basınca Q1/G tetikleme ve H1 ON gözle.',
+   'SG bırak; sanal tutma eşiği karşılanıyorsa gate düşse de H1 ON kalır: gate bırakmak STOP değildir.',
+   'SP STOP basarak NC 21/22 anot akımını aç; Q1/A tutması ve H1 kapanır.',
+   'SG bırakılmışken SP STOP bırak: H1 yeniden kendiliğinden yanmaz; yeni SG basışı gereklidir.',
+   'SG hâlâ basılıyken SP STOP bırakılırsa yeniden tetikleme olabilir; fiziksel emniyet garantisi yoktur.',
+   'RG/Q1/G, SP/21/22, H1/Q1/A ve Q1/K hatlarını kopar; aynı-now ve farklı kaydet/yeniden açmayı dene.',
+   'SG 13/14, SP 21/22 veya Q1/A–K bypass sanal arıza enjeksiyonlarının STOP güvenliğini bozduğunu gözle.',
+   'Sanal 12/120=0,1 A ve 30 mA model eşiği gerçek TYN612RG tutma, ısıl veya fiziksel emniyet onayı değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'SG kısa bas/bırak, SP NC 21/22 STOP bas/bırak; SG OFF ise STOP sonrası yeniden START gerekir.',
+    'STOP sırasında SG basılı tutulursa SP bırakma yeni gate tetiklemesi olabilir; bu durum OPEN/REVIEW.',
+    'Gate, anot, katot ve H1 yük bağlantılarını ayrı ayrı kopar; SG/SP bypass ile kabulü bozan arızaları incele.',
+    'Native STOP/clear, aynı-now, Farklı Kaydet/parse kontrol et; Windows ve gerçek TYN612RG kabulü değildir.'],
+   observations:['SG kısa darbe ile ON ve SG bırakıldıktan sonra sanal tutma nedeniyle H1 ON.',
+    'SP NC anot STOP basılınca H1 OFF; SG OFF ile SP release sonrası START olmadan OFF.',
+    'SP release sırasında SG ON kalırsa yeniden tetikleme görülebilir.',
+    '0,1 A ideal yük ve 30 mA sanal latch eşiği üretici veya fiziksel güvenlik kalibrasyonu değildir.']};
+  l.quiz={question:'SCR tristörün durdurulması devresinde SG bırakılması ile SP NC 21/22 STOP arasındaki fark nedir?',
+   options:['SG gate komutunu kaldırır fakat sanal SCR tutulabilir; SP anot akımını keserek tutmayı düşürür. SP bırakılırken SG basılıysa yeniden tetiklenebilir.',
+    'SG bırakılması her zaman anot akımını hemen durdurur; SP NC yalnız gösterge görevi görür.',
+    'SP STOP gerçek TYN612RG fiziksel emniyetini ve Windows/Edge kabulünü kesin olarak kanıtlar.'],
+   answer:0,why:'SG gate tetikler; SP NC 21/22 anot akımını keserek sanal tutma durumunu temizler. SG basılı kalırsa SP bırakmada yeniden tetikleme riski vardır.'};
+  l.pedagogyReview={...review,version:'20261130-sc137-scr-nc-stop1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   dynamicLatchingAccepted:false,manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC137_SCR_NC_ANODE_STOP_VIRTUAL_RETRIGGER_NOT_PHYSICAL_SAFETY_OR_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

@@ -6734,14 +6734,16 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('h1','standard-light',1100,315,'H1','120 Ω sanal yük',{resistance:120})
  ];
  p.wires.push(
-  W('g1','P','sg','13','G1/P → SG/13','Sanal gate komut başlangıcı.'),
-  W('sg','14','rg','1','SG/14 → RG/1','Gate butonu RG girişini besler.'),
-  W('rg','2','q1','G','RG/2 → Q1/G','Tetikleme yolu gate terminalinde biter.'),
-  W('g1','P','sp','21','G1/P → SP/21','Güç kolunda ayrı bir durdurma kontrolü.'),
-  W('sp','22','h1','X1','SP/22 → H1/X1','STOP açıkken güç kaynağı yükten ayrılır.'),
-  W('h1','X2','q1','A','H1/X2 → Q1/A','Yük akımı anot terminaline yönlenir.'),
-  W('q1','K','g1','M','Q1/K → G1/M','Sanal katot dönüş referansı.')
+  W('g1','P','sg','13','G1/P → SG/13','Sanal gate komut başlangıcı.','#8b5a2b','DC+'),
+  W('sg','14','rg','1','SG/14 → RG/1','Gate butonu RG girişini besler.','#8b5cf6','SIGNAL'),
+  W('rg','2','q1','G','RG/2 → Q1/G','Tetikleme yolu gate terminalinde biter.','#8b5cf6','SIGNAL'),
+  W('g1','P','sp','21','G1/P → SP/21','Güç kolunda ayrı bir durdurma kontrolü.','#8b5a2b','DC+'),
+  W('sp','22','h1','X1','SP/22 → H1/X1','STOP açıkken güç kaynağı yükten ayrılır.','#808080','CONTROL'),
+  W('h1','X2','q1','A','H1/X2 → Q1/A','Yük akımı anot terminaline yönlenir.','#808080','CONTROL'),
+  W('q1','K','g1','M','Q1/K → G1/M','Sanal katot dönüş referansı.','#111827','0V')
  );
+ p.colorRoles['#8b5a2b']='DC+';
+ p.colorRoles['#8b5cf6']='SIGNAL';
  setLesson(l,p,{kind:'wiring',
   summary:'SCR DC durdurma deneyi: kısa gate tetiklemesinden sonra SG bırakıldığında iletim sürer; SP STOP anot akımını kesince SCR kapanır ve kendiliğinden yeniden başlamaz.',
   explanation:'AMAÇ: DC tristörün gate bırakıldığında neden açık kalabildiğini, ancak anot akımı kesildiğinde neden durduğunu gözlemlemek. MALZEMELER: G1 düşük gerilimli sanal kaynak; SG normalde açık kısa gate tetikleme butonu; RG 1 kΩ; SP normalde kapalı STOP butonu; Q1 TYN612RG SCR ve H1 dirençli gösterge yükü. KUMANDA: G1/P → SG/13–14 → RG/1–2 → Q1/G; Q1/K → G1/M. GÜÇ: G1/P → SP/21–22 → H1/X1–X2 → Q1/A → Q1/K → G1/M. SANAL ÇALIŞMA: Başlangıçta SG OFF, SP kapalı ve H1 OFF. SG kısa süre basıldığında Q1 gate-katot gerilimi sayısal çözülür; anot akımı sanal tutma eşiğini karşılayınca SCR latch olur ve H1 yanar. SG bırakıldığında gate sinyali kesilir, fakat anot akımı devam ettiği için H1 yanmaya devam eder. SP basıldığında güç akımı kesilir ve SCR latch bırakır; SP bırakılıp güç yolu yeniden kapansa bile SG tekrar tetiklenmeden H1 yanmaz. SG STOP sırasında hâlâ basılı tutulursa SP bırakıldığı anda yeni gate komutuyla yeniden tetiklenmesi mümkündür; önce SG bırakılmalıdır. Gate hattının tek başına ayrılması latched SCR yi durdurmaz. Elektriksel model yalnız eğitim amaçlıdır: gerçek tetikleme akımı, tutma akımı eğrisi, sıcaklık, transient ve üretici kalibrasyonu doğrulanmış değildir.'});

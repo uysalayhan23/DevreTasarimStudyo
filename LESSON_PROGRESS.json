@@ -526,6 +526,19 @@
       "note": "SC136 kaynakta sanal 12 V G1, NO S1/13-14, RG 1 kΩ, TYN612RG Q1 G/A/K ve H1 120 Ω gerçek 5/6; aynı-ID 3/3 supply-1p/wall-switch/ceiling-light kavramsal outline ve ayrı SCR donor korunur. Altı yanlış CONTROL/+24V kablosu iki DC+ besleme, iki SIGNAL gate, CONTROL anot yük dönüşü ve 0V katot dönüşü olarak ayrıldı. Native mevcut sanal gate kısa basışında H1 OFF→ON→tutularak ON; akım kolu kes/yeniden bağla OFF ve yeni gate tetiklemesiyle ON; STOP/clear ve SaveAs/parse korunur. Son SC136 guard gerçek 5/6 terminal/rol/renk/ref/parametre, dört özgün adım, materyal/quiz, sahte üretici/fiziksel/Windows/native kabulünü fail-closed reddeder. Özgün dört adım üstüne on deney, 6/6 pratik ve SCR tetikleme-tutma sınavı eklendi. 0 COMPLETE ve tarihsel 77 korunur; fiziksel/Windows bağımsız kabul REVIEW/NOT_RUN."
     },
     {
+      "lessonId": "electronic-switching-src-14",
+      "sequence": 137,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "eea4c5a52b1785f8cecce6f7bad19241c5667b91",
+      "pending": [
+        "SC137 12 V gerçek authored G1/SG NO13-14/RG 1k/SP NC21-22/TYN612RG Q1/H1 120Ω altı cihaz/yedi terminal kablosu; Windows/Edge/3D, Farklı Kaydet/yeniden açma ve bağımsız pedagojik kabul NOT_RUN",
+        "SCR sanal yaklaşık 30mA tutma eşiği, 12/120=0,1A ve ideal gate gerilimi gerçek TYN612RG üretici tetikleme/holding, geometri, tolerans, termal/SOA veya fiziksel STOP/emniyet kabulü değildir; G1 sourceEnabled false Native fiziksel kesici değildir",
+        "SG kısa pulse sonrası latch sürebilir; SP NC21/22 anot STOP akımı düşürür fakat SP bırakılırken SG hâlâ basılıysa H1 START'sız yeniden tetiklenebilir. SP kontak bypass/kaynama ve Q1 A-K bypass fiziksel emniyet riski REVIEW. SC331 K1 A1/A2 START'sız yeniden çalışma OPEN/BLOCKED/REVIEW, normal 3000ms STOP ve Siemens 3RH2911 NC21/22 korunur"
+      ],
+      "note": "SC137 gerçek authored altı cihaz/yedi kablo eski aynı-ID üç cihaz/üç kablo kavramsal outline'dan ayrı tutuldu. Yedi CONTROL/+24V kablosu iki 12V DC+, iki SIGNAL gate, iki CONTROL STOP yük yolu ve 0V katot dönüşü olarak düzeltildi. İlk 9 negatif test 6 PASS/3 FAIL ile RED, dar onarımla 9/9 PASS; SG gate ve SP NC anot STOP, gate sonrası latch, SG OFF iken STOP bırakma yeni tetik gereği, SG held-release yeniden tetikleme, gate/anot/katot kopukluğu ve bypass Native ile doğrulandı. Özgün dört pedagojik adım korundu; on iki sanal deney, 7/7 uygulama ve SCR STOP quiz eklendi. Fail-closed son katman cihaz/ref/değer, pin/rol/renk, yedi kaynak adımı, materyal, quiz ve sahte fiziksel/Windows/üretici/native/bağımsız kabulü reddeder. Genel Native değiştirilmedi; fiziksel ve Windows kabulü NOT_RUN/REVIEW, 0/1686 COMPLETE ve tarihsel77 korundu."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
