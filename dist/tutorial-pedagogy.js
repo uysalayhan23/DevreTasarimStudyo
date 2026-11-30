@@ -6821,13 +6821,13 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('h1','standard-light',1350,245,'H1','120 Ω sanal AC yük',{"resistance":120}) 
  ];
  p.wires.push(
-  W('ac1','AC','h1','X1','ac1/AC → h1/X1','Sanal düşük gerilimli faz ve terminal bağlantısı.','#e53935','L1'),
-  W('h1','X2','q1','A','h1/X2 → q1/A','Sanal düşük gerilimli faz ve terminal bağlantısı.','#8b5cf6','LOAD'),
-  W('q1','K','ac1','RET','q1/K → ac1/RET','Sanal düşük gerilimli faz ve terminal bağlantısı.','#1e88e5','N'),
-  W('ac1','AC','trg1','AC','ac1/AC → trg1/AC','Sanal düşük gerilimli faz ve terminal bağlantısı.','#e53935','L1'),
-  W('ac1','RET','trg1','RET','ac1/RET → trg1/RET','Sanal düşük gerilimli faz ve terminal bağlantısı.','#1e88e5','N'),
-  W('trg1','OUT','rg','1','trg1/OUT → rg/1','Sanal düşük gerilimli faz ve terminal bağlantısı.','#8b5cf6','SIGNAL'),
-  W('rg','2','q1','G','rg/2 → q1/G','Sanal düşük gerilimli faz ve terminal bağlantısı.','#8b5cf6','SIGNAL')
+  W('ac1','AC','h1','X1','ac1/AC → h1/X1','AC1/AC sanal 12 V RMS fazını H1/X1 yük girişine taşır; gerçek şebeke bağlantısı değildir.','#e53935','L1'),
+  W('h1','X2','q1','A','h1/X2 → q1/A','H1/X2 yük dönüşü Q1/A anotuna gider; SCR iletiminde pozitif yarım periyot yük akımı oluşur.','#8b5cf6','LOAD'),
+  W('q1','K','ac1','RET','q1/K → ac1/RET','Q1/K katodu AC1/RET dönüşüne bağlanır; sıfır geçişinde sanal tutma akımı düşebilir.','#1e88e5','N'),
+  W('ac1','AC','trg1','AC','ac1/AC → trg1/AC','AC1/AC faz referansı TRG1/AC tetikleyicisini kaynakla eşzamanlar.','#e53935','L1'),
+  W('ac1','RET','trg1','RET','ac1/RET → trg1/RET','AC1/RET dönüş referansı TRG1/RET faz algılamasını tamamlar.','#1e88e5','N'),
+  W('trg1','OUT','rg','1','trg1/OUT → rg/1','TRG1/OUT sanal 5 V gate darbesini RG/1 girişine iletir; yük güç akımı değildir.','#8b5cf6','SIGNAL'),
+  W('rg','2','q1','G','rg/2 → q1/G','RG/2 akım sınırlama yolunu Q1/G gate girişine bağlar; anot-katot güç hattından ayrıdır.','#8b5cf6','SIGNAL')
  );
  setLesson(l,p,{kind:'wiring',summary:'Yalıtılmış 12 V RMS/50 Hz sanal AC kaynağı ve gate tetikleyiciyle SCR pozitif yarım periyot ve sıfır geçişini incele.',
   explanation:'AC1 yalnızca 12 V RMS yalıtılmış yazılımsal sinüs kaynağıdır. TRG1, AC1/AC ve RET uçlarından faz referansı alır; çıkışı RG direnci üzerinden TYN612RG SCR gate ucunu sürer. AC1/AC → H1/X1–X2 → Q1/A–K → AC1/RET güç yoludur. Ateşleme açısı 0°–170° arasında değişir; gate darbesinden sonra sanal tutma akımı yeterliyse SCR yalnız pozitif yarım periyotta iletir ve sıfır geçişinde kapanır. Negatif yarım periyotta anot akımı yoktur. Panelde zaman dalgası, gate darbesi ve hesaplanan yük RMS gerilimi izlenebilir. Gerçek TYN612RG üretici SPICE, termal davranış veya fiziksel uygulama kabulü değildir.'});

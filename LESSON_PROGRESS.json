@@ -539,6 +539,19 @@
       "note": "SC137 gerçek authored altı cihaz/yedi kablo eski aynı-ID üç cihaz/üç kablo kavramsal outline'dan ayrı tutuldu. Yedi CONTROL/+24V kablosu iki 12V DC+, iki SIGNAL gate, iki CONTROL STOP yük yolu ve 0V katot dönüşü olarak düzeltildi. İlk 9 negatif test 6 PASS/3 FAIL ile RED, dar onarımla 9/9 PASS; SG gate ve SP NC anot STOP, gate sonrası latch, SG OFF iken STOP bırakma yeni tetik gereği, SG held-release yeniden tetikleme, gate/anot/katot kopukluğu ve bypass Native ile doğrulandı. Özgün dört pedagojik adım korundu; on iki sanal deney, 7/7 uygulama ve SCR STOP quiz eklendi. Fail-closed son katman cihaz/ref/değer, pin/rol/renk, yedi kaynak adımı, materyal, quiz ve sahte fiziksel/Windows/üretici/native/bağımsız kabulü reddeder. Genel Native değiştirilmedi; fiziksel ve Windows kabulü NOT_RUN/REVIEW, 0/1686 COMPLETE ve tarihsel77 korundu."
     },
     {
+      "lessonId": "electronic-switching-src-15",
+      "sequence": 138,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "a3d8613f5d03da2ec3c90234b0b86880b9e3d42f",
+      "pending": [
+        "SC138 authored izole sanal 12 V RMS/50 Hz AC1, TRG1 90°/25°, RG1kΩ, TYN612RG Q1 G/A/K ve H1 120Ω 5 cihaz/7 terminal kablosu; gerçek Windows/Edge/3D, Farklı Kaydet/yeniden açma ve bağımsız pedagojik görsel kabul NOT_RUN",
+        "Sanal TYN612RG 5V gate, 1V ideal SCR düşümü, 30mA eğitim tutma eşiği, 45°/90°/135° hesaplanan yük RMS gerçek şebeke ölçümü, üretici SPICE/IGT/IH, pin fiziksel geometri, termal/SOA veya elektrik güvenliği onayı değildir",
+        "SC138 Native ilave şöntler geçmişte yanlış verified/RMS üretebiliyordu; SC15'e özgü 5 ayrı netin kısa devre edilmemesi onarıldı. Bağımsız Windows/Edge ve fiziksel kabul hâlâ REVIEW. SC137 SG basılıyken SP release yeniden tetikleme; SC331 K1 A1/A2 START'sız rearm OPEN/BLOCKED/REVIEW, 3000ms STOP ve Siemens 3RH2911 NC21/22 korunacak"
+      ],
+      "note": "SC138 gerçek authored beş katalog cihaz/yedi doğru terminal-rol-renk kablosu ve 7 kaynak adımı korundu; aynı-ID eski kavramsal quiz 3/3 ve ayrı 5/7 AC donor korunur. Test-first ilk 10 testte 6 PASS/4 RED: Native şöntlerle yanlış verified/RMS, yedi özgün telde aynı genel neden, dört genel öğretim adımı/4-7 uygulama ve röle quiz'i, absent i16 son koruma. Dar onarım yedi kablonun terminale özgü gerekçeleri, özgün dört adım üzerine 12 AC faz/RMS/sıfır-geçiş/gate deney adımı, 7/7 pratik, SCR quiz; SC138 i16 son katman beş cihaz/yedi pin/rol/renk, değerler, materyal, adım, safety ve sahte üretici/fiziksel/Windows/native/pedagoji kabulünü fail-closed reddeder. solveSc15AcCycle yalnız SC15 sanal beş ayrı AC/RET/anot/trigger/gate netini korur; ilave bypass RMS sahtelemesini reddeder, eşdeğer junction hattını kabul eder. Native pozitif yarım periyot 90° gate ON→120° tutma ON→180° sıfır geçişinde OFF, negatif yarım OFF ve 450° yeniden ON, 45°>90°>135° hesaplanan RMS; STOP/clear, same-now, SaveAs/parse kanıtlıdır. Bu gerçek TYN612RG veya şebeke emniyeti PASS değildir; SC331 ve 0 COMPLETE kilidi korunur."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

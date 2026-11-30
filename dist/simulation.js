@@ -1353,10 +1353,17 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
     for(const w of project.wires||[]){if(w.mechanical||w.role==='MECHANICAL')continue;
       const a=endpoint(w.from),b=endpoint(w.to);if(a&&b)pairs.set(find(a),find(b));}
     const linked=(a,p,b,q)=>find(a+'/'+p)===find(b+'/'+q);
+    // SC15 virtual five-net contract: phase, return, switched load, trigger
+    // output and SCR gate must remain distinct. Mere presence of the seven
+    // required links cannot certify an added resistor/load/gate bypass.
+    // Junction-routed equivalent wires remain valid because this tests nets.
+    const distinctNets=['ac1/AC','ac1/RET','h1/X2','trg1/OUT','q1/G'];
+    const separated=distinctNets.every((net,i)=>
+      distinctNets.slice(i+1).every(other=>find(net)!==find(other)));
     const wiring=good&&linked('ac1','AC','h1','X1')&&linked('h1','X2','q1','A')&&
       linked('q1','K','ac1','RET')&&linked('ac1','AC','trg1','AC')&&
       linked('ac1','RET','trg1','RET')&&linked('trg1','OUT','rg','1')&&linked('rg','2','q1','G')&&
-      !linked('ac1','AC','ac1','RET')&&!linked('q1','A','q1','K');
+      separated&&!linked('ac1','AC','ac1','RET')&&!linked('q1','A','q1','K');
     const rms=source?.rmsVoltage??byId[source?.typeId]?.defaultRmsVoltage;
     const hz=source?.frequencyHz??byId[source?.typeId]?.defaultFrequencyHz;
     const alpha=trigger?.triggerAngleDeg??byId[trigger?.typeId]?.defaultTriggerAngleDeg;

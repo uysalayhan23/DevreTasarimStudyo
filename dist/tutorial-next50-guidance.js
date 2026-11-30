@@ -1283,6 +1283,120 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC137_SCR_NC_ANODE_STOP_VIRTUAL_RETRIGGER_NOT_PHYSICAL_SAFETY_OR_WINDOWS_ACCEPTANCE'};
  }
+ // SC138 real authored isolated AC SCR: preserve the same-ID old 3/3 quiz.
+ // Its existing five real parts and seven terminal roles/colors are correct.
+ if(i===16&&((l.kind==='wiring'&&l.project?.components?.length>=5)||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    l.project?.components?.some(c=>c.id==='trg1')||
+    review.catalogProductId==='tyn612rg-scr'||
+    review.titleTopologyStatus==='REVIEW_ISOLATED_AC_SCR_WAVE')){
+  const p=l.project,parts=[['ac1','virtual-isolated-ac-12v','AC1'],
+   ['trg1','virtual-ac-scr-trigger-v1','TRG1'],['rg','resistor','RG'],
+   ['q1','tyn612rg-scr','Q1'],['h1','standard-light','H1']],
+  routes=[['ac1/AC>h1/X1','L1','#e53935'],
+   ['h1/X2>q1/A','LOAD','#8b5cf6'],['q1/K>ac1/RET','N','#1e88e5'],
+   ['ac1/AC>trg1/AC','L1','#e53935'],['ac1/RET>trg1/RET','N','#1e88e5'],
+   ['trg1/OUT>rg/1','SIGNAL','#8b5cf6'],['rg/2>q1/G','SIGNAL','#8b5cf6']],
+  reasons=[
+   'AC1/AC sanal 12 V RMS fazını H1/X1 yük girişine taşır; gerçek şebeke bağlantısı değildir.',
+   'H1/X2 yük dönüşü Q1/A anotuna gider; SCR iletiminde pozitif yarım periyot yük akımı oluşur.',
+   'Q1/K katodu AC1/RET dönüşüne bağlanır; sıfır geçişinde sanal tutma akımı düşebilir.',
+   'AC1/AC faz referansı TRG1/AC tetikleyicisini kaynakla eşzamanlar.',
+   'AC1/RET dönüş referansı TRG1/RET faz algılamasını tamamlar.',
+   'TRG1/OUT sanal 5 V gate darbesini RG/1 girişine iletir; yük güç akımı değildir.',
+   'RG/2 akım sınırlama yolunu Q1/G gate girişine bağlar; anot-katot güç hattından ayrıdır.'
+  ],originalSteps=[
+   'Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'
+  ],oldQuiz={
+   question:'“Tristörün AC’de çalışması” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'
+  },safety='Yalnız yazılımsal 12 V AC deneyidir. Şebeke ve fiziksel devre bağlantı talimatı değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  ac=review.acSc15Virtual,
+  valid=!!(l.title==='Tristörün AC’de çalışması'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===7&&
+   p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===5&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#e53935']==='L1'&&
+   p.colorRoles?.['#1e88e5']==='N'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].rmsVoltage===12&&p.components[0].frequencyHz===50&&
+   p.components[0].sourceEnabled===true&&p.components[1].triggerAngleDeg===90&&
+   p.components[1].pulseWidthDeg===25&&p.components[1].triggerEnabled===true&&
+   p.components[2].resistance===1000&&p.components[4].resistance===120&&
+   p.wires.every((w,j)=>matches(w,j)&&w.tutorialWhy===reasons[j])&&
+   l.steps.every((step,j)=>matches(step,j)&&step.hint===p.wires[j].tutorialHint&&
+    step.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
+   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   l.safety===safety&&l.summary?.includes('Yalıtılmış 12 V RMS/50 Hz')&&
+   l.explanation?.includes('TYN612RG')&&l.explanation?.includes('0°–170°')&&
+   l.learningGoal?.includes('sıfır geçişinde')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyStatus==='REVIEW_ISOLATED_AC_SCR_WAVE'&&
+   review.titleTopologyIssue===null&&
+   review.physicalAcceptance===false&&review.manufacturerCalibrationVerified===false&&
+   review.independentPedagogicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   unaccepted(review.manufacturerGeometryAccepted)&&
+   ac?.waveform===true&&ac.zeroCrossing===true&&ac.isolatedLowVoltage===true&&
+   ac.manufacturerCalibrated===false&&l.practiceGuide?.virtualOnly===true&&
+   l.practiceGuide?.canonicalGraphUnchanged===true&&l.practiceGuide?.fullyRich===false&&
+   l.practiceGuide?.steps?.length===8&&l.practiceGuide?.physicalTestAccepted===false&&
+   l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC138 canonical 5-part 7-wire isolated AC SCR source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'AC1 izole sanal 12 V RMS/50 Hz, TRG1 90°/25°, RG 1 kΩ, Q1 SCR G/A/K ve H1 120 Ω tanı.',
+   'AC1/AC → H1/X1 faz L1 yolunu ve H1/X2 → Q1/A yük-anot hattını izle.',
+   'Q1/K → AC1/RET güç dönüşü ile AC1/RET → TRG1/RET faz referansını ayır.',
+   'AC1/AC → TRG1/AC referansı ve TRG1/OUT → RG/1 → RG/2 → Q1/G gate SIGNAL yolunu kur.',
+   'TRG1 90° iken pozitif yarım periyot başında H1 OFF, 90° gate darbesinde ON, 120° gate 0 V iken SCR tutmasını gözle.',
+   '180° sıfır geçişinde SCR tutma akımı düşer; H1 OFF ve yeni pozitif yarım periyotta yeni gate gerekir.',
+   'Negatif yarım periyotta SCR anot ters yönünde yükü iletmez; bu basitleştirilmiş tek yönlü modeldir.',
+   'TRG1 tetik açısını 45°, 90° ve 135° yap; hesaplanan sanal yük RMS sıralamasını karşılaştır.',
+   '0° ve 170° uçlarını incele; sanal 30 mA eşik yüzünden 170° için hesaplanan yük RMS 0 olabilir.',
+   'Gate/kaynak dönüşü, RG, Q1/A, Q1/K veya H1 bağlantısını kopar; şönt kabloyla sahte RMS kabul edilmez.',
+   'Sanal STOP/clear, aynı-now ve Farklı Kaydet/parse çalıştır; eski kavramsal outline gerçek kablolu devre değildir.',
+   'AC1 yazılımsal izoledir: 5 V gate, 1 V düşüm ve RMS değerleri gerçek TYN612RG, şebeke veya termal güvenlik ölçümü değildir.'
+  ];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'TRG1 45°/90°/135° ve pozitif/negatif yarım periyotta hesaplanan RMS ile anlık H1 durumunu karşılaştır.',
+    '180° sıfır geçişinde SCR tutması biter; gate ve güç şöntlerine yanlış VERIFIED verilmemelidir.',
+    'Yedi bağlantıyı ayrı kopar; faz, dönüş, anot ve gate yollarını yeniden bağlayıp doğrula.',
+    'STOP/clear, aynı-now, Farklı Kaydet/parse yalnız sanal kabul; şebeke, üretici ve Windows/Edge NOT_RUN.'],
+   observations:['90° gate darbesinde yük anlık ON; 120° gate 0 V olsa da pozitif yarım dalga tutması sürebilir.',
+    '180° sıfır geçişinde ve negatif yarım dalgada SCR kesimdedir.',
+    '45° sanal hesaplanan RMS, 90° değerinden; 90° ise 135° değerinden yüksektir.',
+    'Sanal 12 V RMS izole kaynak ve 30 mA ideal eşik gerçek TYN612RG fiziksel güvenlik veya şebeke uygulaması değildir.']};
+  l.quiz={question:'İzole sanal AC devrede TYN612RG SCR için TRG1 tetik açısı ve sıfır geçişi yük RMS gerilimini nasıl etkiler?',
+   options:['Pozitif yarım periyotta daha geç gate tetiklemesi iletim süresini ve hesaplanan RMS değerini azaltır; sıfır geçişinde SCR tutması biter, negatif yarım periyotta iletmez.',
+    'SCR negatif yarım dalgada da kendiliğinden aynı yönde iletir; 45° ve 135° RMS sonuçları zorunlu eşittir.',
+    'Sanal 12 V RMS/50 Hz deneyindeki dalga şekli gerçek 230 V şebeke, üretici TYN612RG ve termal güvenlik kabulüdür.'],
+   answer:0,why:'TRG1 gate darbesi AC pozitif yarım periyotta SCR yi tetikler; sanal tutma akımı sıfır geçişinde düşer. 45°/90°/135° gecikmesi arttıkça hesaplanan RMS azalır; negatif yarım dalgada SCR kapanır.'};
+  l.pedagogyReview={...review,version:'20261130-sc138-isolated-ac-scr1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC138_VIRTUAL_ISOLATED_AC_SCR_PHASE_NOT_MAINS_TYN612RG_THERMAL_OR_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);
