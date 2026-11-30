@@ -57,8 +57,8 @@ test('main curriculum loader rejects mismatched cache and retries failed script'
 
 test('index entrypoint and teacher loader both invalidate the repaired bell lesson cache',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
- assert.match(html,/tutorial-bootstrap\.js\?rev=20261130-sc141-lesson1/);
+ assert.match(html,/tutorial-bootstrap\.js\?rev=20261130-sc142-lesson1/);
  assert.match(read('tutorial-bootstrap.js'),/tutorial-lessons\.js\?v=20261025-illuminated-bell1/);
- assert.match(read('tutorial-bootstrap.js'),/tutorial-mode\.js\?v=20261130-sc141-lesson1/);
+ assert.match(read('tutorial-bootstrap.js'),/tutorial-mode\.js\?v=20261130-sc142-lesson1/);
  assert.match(read('tutorial-mode.js'),/tutorial-source-first20-specific\.js\?v=20261129-sc084-sc101-source-verified1/);
 });

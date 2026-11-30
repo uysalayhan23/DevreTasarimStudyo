@@ -6948,8 +6948,9 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   C('rg','resistor',1090,385,'RG','180 Ω sanal gate yolu',{resistance:180}),
   C('rref','resistor',1310,565,'RREF','10 kΩ sanal gate–MT1 referansı',{resistance:10000})
  ];
+ p.colorRoles={...p.colorRoles,'#8b5a2b':'DC+','#8b5cf6':'SIGNAL'};
  p.wires.push(
-  W('g1','P','t1','V+','G1/P → T1/V+','Sanal flaşör DC pozitif beslemesi.','#e53935','+24V'),
+  W('g1','P','t1','V+','G1/P → T1/V+','5 V G1 sanal DC pozitif flaşör beslemesi; izole AC yük tarafına geçmez.','#8b5a2b','DC+'),
   W('t1','GND','g1','M','T1/GND → G1/M','DC kontrol referansı.','#111827','0V'),
   W('t1','OUT','rin','1','T1/OUT → RIN/1','Zamanlayıcı LED çıkışı.','#8b5cf6','SIGNAL'),
   W('rin','2','u1','1','RIN/2 → U1/1','MOC3021 LED anot pin 1.','#8b5cf6','SIGNAL'),
@@ -6957,7 +6958,7 @@ for(const [suffix,notch] of [['20',false],['21',true]]){
   W('ac1','AC','h1','X1','AC1/AC → H1/X1','Bağımsız yalıtılmış AC yük beslemesi.','#e53935','L1'),
   W('h1','X2','q1','MT2','H1/X2 → Q1/MT2','ST BTA16 MT2 güç terminali.','#8b5cf6','LOAD'),
   W('q1','MT1','ac1','RET','Q1/MT1 → AC1/RET','Yalıtılmış AC dönüşü; DC GND ile birleşmez.','#1e88e5','N'),
-  W('q1','MT2','rdrive','1','Q1/MT2 → RDR/1','Opto-triyak AC tarafındaki tetikleme enerjisi.','#8b5cf6','SIGNAL'),
+  W('q1','MT2','rdrive','1','Q1/MT2 → RDR/1','MT2 yük netinden RDR girişine alınan AC optik tetikleme enerji kolu; ayrı DC alanına bağlanmaz.','#8b5cf6','SIGNAL'),
   W('rdrive','2','u1','6','RDR/2 → U1/6','MOC3021 AC T2 pin 6.','#8b5cf6','SIGNAL'),
   W('u1','4','rg','1','U1/4 → RG/1','MOC3021 AC T1 pin 4.','#8b5cf6','SIGNAL'),
   W('rg','2','q1','G','RG/2 → Q1/G','BTA16 gate MT1 referanslı sanal tetikleme.','#8b5cf6','SIGNAL'),

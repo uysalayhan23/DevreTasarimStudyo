@@ -16,11 +16,81 @@
   // never from generic signal +/- names or AC L/N/PE wire roles.
   const DC_POSITIVE='#e53935',DC_NEGATIVE='#111827',SC141_DC_POSITIVE='#8b5a2b';
   const fixedSupplyRole=color=>color===DC_POSITIVE?'+24V':color===SC141_DC_POSITIVE?'DC+':'0V';
-  // Only the authored SC141 5 V optocoupler has two independent DC+ rails.
-  // General bench supplies and the SC139/other lesson policies are unchanged.
+  // Only the authored SC141 dual-supply optocoupler has two DC+ rails.
+  // SC142 has one separate 5V LED/timer supply and an isolated virtual AC one.
+  // General bench supplies and earlier lessons are unchanged.
   const sc141Supply=(project,c,d)=>project?.tutorialLesson?.id==='electronic-switching-src-18'&&
     ['g1','g2'].includes(c?.id)&&c?.typeId==='arduino-bench-supply'&&
     c?.dcVoltage===5&&d?.arduinoRole==='bench-supply';
+  const sc142Project=p=>p?.tutorialLesson?.id==='electronic-switching-src-19'&&
+    p?.components?.length>=10;
+  const sc142Supply=(project,c,d)=>sc142Project(project)&&c?.id==='g1'&&
+    c?.typeId==='arduino-bench-supply'&&c?.dcVoltage===5&&
+    d?.arduinoRole==='bench-supply';
+  const sc142Route=(a,b)=>{
+    const lhs=a?.c+'/'+a?.p,rhs=b?.c+'/'+b?.p;
+    const known=[
+      ['g1/P','t1/V+','DC+','#8b5a2b'],
+      ['t1/GND','g1/M','0V','#111827'],
+      ['t1/OUT','rin/1','SIGNAL','#8b5cf6'],
+      ['rin/2','u1/1','SIGNAL','#8b5cf6'],
+      ['u1/2','g1/M','0V','#111827'],
+      ['ac1/AC','h1/X1','L1','#e53935'],
+      ['h1/X2','q1/MT2','LOAD','#8b5cf6'],
+      ['q1/MT1','ac1/RET','N','#1e88e5'],
+      ['q1/MT2','rdrive/1','SIGNAL','#8b5cf6'],
+      ['rdrive/2','u1/6','SIGNAL','#8b5cf6'],
+      ['u1/4','rg/1','SIGNAL','#8b5cf6'],
+      ['rg/2','q1/G','SIGNAL','#8b5cf6'],
+      ['q1/G','rref/1','SIGNAL','#8b5cf6'],
+      ['rref/2','q1/MT1','N','#1e88e5']
+    ];
+    return known.find(x=>(x[0]===lhs&&x[1]===rhs)||(x[0]===rhs&&x[1]===lhs));
+  };
+  function sc142SeparateNets(project,from,to,ignoreWireId){
+    if(!sc142Project(project))return true;
+    const root=new Map(),find=k=>{
+      if(!root.has(k))root.set(k,k);
+      let x=k;while(root.get(x)!==x)x=root.get(x);
+      while(root.get(k)!==k){const n=root.get(k);root.set(k,x);k=n}return x;
+    };
+    const join=(a,b)=>{if(!a||!b)return;const x=find(key(a)),y=find(key(b));if(x!==y)root.set(x,y);};
+    for(const w of project.wires||[])if(w?.id!==ignoreWireId&&
+      !w.mechanical&&w.role!=='MECHANICAL'&&!w.probeLead)join(w.from,w.to);
+    join(from,to);
+    const anchors=['g1/P','g1/M','t1/OUT','rin/2',
+      'ac1/AC','ac1/RET','h1/X2','rdrive/2','u1/4','rg/2'];
+    return new Set(anchors.map(x=>{const [c,p]=x.split('/');return find(key({c,p}));})).size===anchors.length;
+  }
+  function sc142LoadDriverNet(project,n){
+    if(!sc142Project(project)||n.roles.size!==2||
+      !n.roles.has('LOAD')||!n.roles.has('SIGNAL')||n.domains.size>1||
+      n.wires.length<2||n.wires.length>4)return false;
+    const pins=['h1/X2','q1/MT2','rdrive/1'];
+    if(n.members.length!==pins.length||
+      n.members.some(({c,p})=>!pins.includes(c.id+'/'+p.id)))return false;
+    const junctionDegrees=new Map();
+    for(const w of n.wires)for(const ref of [w.from,w.to]){
+      if(ref?.j!=null){if(!(project.junctions||[]).some(j=>j.id===ref.j))return false;
+        junctionDegrees.set(ref.j,(junctionDegrees.get(ref.j)||0)+1)}
+      else if(!pins.includes(ref?.c+'/'+ref?.p))return false;
+    }
+    if([...junctionDegrees.values()].some(degree=>degree!==2))return false;
+    const linked=(role,left,right)=>{
+      const parents=new Map(),find=x=>{
+        if(!parents.has(x))parents.set(x,x);
+        let p=x;while(parents.get(p)!==p)p=parents.get(p);
+        return p;
+      };
+      for(const w of n.wires.filter(w=>w.role===role)){
+        const a=find(key(w.from)),b=find(key(w.to));if(a!==b)parents.set(a,b);
+      }
+      const [lc,lp]=left.split('/'),[rc,rp]=right.split('/');
+      return find(key({c:lc,p:lp}))===find(key({c:rc,p:rp}));
+    };
+    return linked('LOAD','h1/X2','q1/MT2')&&
+      linked('SIGNAL','q1/MT2','rdrive/1');
+  }
   function powerTerminalPolarity(d,p){
     if(!d||!p||d.diagramOnly||d.visualOnly||p.mechanical)return null;
     const id=String(p.id||'').toUpperCase().replace(/\\s+/g,'').replace(/[−–]/g,'-');
@@ -44,7 +114,8 @@
     if(polarity.size>1)return 'CONFLICT';
     if(polarity.has('positive')){
       const sources=members.filter(({c,p})=>powerTerminalPolarity(byId[c.typeId],p)==='positive');
-      if(sources.length&&sources.every(({c})=>sc141Supply(project,c,byId[c.typeId])))
+      if(sources.length&&sources.every(({c})=>
+        sc141Supply(project,c,byId[c.typeId])||sc142Supply(project,c,byId[c.typeId])))
         return SC141_DC_POSITIVE;
       return DC_POSITIVE;
     }
@@ -86,6 +157,9 @@
     if(d.id==='abb-acs800-r5')return [line('X22:7','+24V','acsdi:'+c.id),line('X22:10','0V','acsdi:'+c.id),...['U2','V2','W2'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(d.id==='sinamics-v20-1p')return [line('13','+24V','control:'+c.id),line('14','0V','control:'+c.id),...['U','V','W'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(sc141Supply(project,c,d))return [line('P','DC+','sc141-dc:'+c.id),line('M','0V','sc141-dc:'+c.id)];
+    if(sc142Supply(project,c,d))return [line('P','DC+','sc142-dc'),line('M','0V','sc142-dc')];
+    if(sc142Project(project)&&c.id==='ac1'&&d.id==='virtual-isolated-ac-12v')
+      return [line('AC','L1','sc142-ac'),line('RET','N','sc142-ac')];
     if(['supply','supply3'].includes(d.kind))return d.pins.map(p=>line(p.id,p.id==='L'?'L1':p.id,'mains'));
     if(String(d.kind||'').startsWith('supply-dc'))return [line('P',d.excitationSource?'DC+':'+24V','dc:'+c.id),line('M','0V','dc:'+c.id)];
     if(d.kind==='power24')return [line('P','+24V','out:'+c.id),line('M','0V','out:'+c.id)];
@@ -140,6 +214,8 @@
     );
     if(!endpointValid(from)||!endpointValid(to))return {ok:false,reason:'Kablo ucu geçerli bir malzeme terminaline veya ek noktasına bağlı değil.'};
     if(key(from)===key(to))return {ok:false,reason:'Kablonun iki ucu aynı terminale bağlanamaz.'};
+    if(!sc142SeparateNets(project,from,to,ignoreWireId))
+      return {ok:false,reason:'SC142 sanal DC flaşör, opto-triyak gate ve izole AC güç netleri kısa devreyle birleştirilemez.'};
     const socketCheck=Leads.check(project,byId,from,to,ignoreWireId);if(!socketCheck.ok)return socketCheck;
     const lead=Leads.info(project,byId,{from,to});if(lead)return {ok:true,...lead,probeLead:true};
     const graph=analyze(project,byId,{ignoreWireId});if(graph.invalidCatalog)return {ok:false,reason:'Katalog terminal listesi bozuk.'};const a=graph.at(from),b=graph.at(to);
@@ -180,8 +256,25 @@
     project.colorLocks[color]=role;project.colorRoles[color]=role;project.lineColors[role]=color;return {ok:true,color,role};
   }
   function plan(project,byId,from,to,preferred,size,ignoreWireId){
+    // An existing SC142 MT2 branch may be split through a real junction.
+    // Its exact, previously valid segment keeps its authored per-wire role,
+    // even though the full electrical MT2 net carries LOAD and SIGNAL labels.
+    if(sc142Project(project)&&ignoreWireId&&(project.junctions||[]).length){
+      const wire=project.wires.find(w=>w.id===ignoreWireId),same=wire&&
+        ((key(wire.from)===key(from)&&key(wire.to)===key(to))||
+         (key(wire.from)===key(to)&&key(wire.to)===key(from)));
+      const graph=same&&analyze(project,byId);
+      if(same&&!graph.invalidCatalog&&
+        sc142LoadDriverNet(project,graph.at(from))&&
+        sc142SeparateNets(project,from,to,ignoreWireId))
+        return {ok:true,role:wire.role,color:wire.color,freeColor:false,
+          size:sizeLabel(project.colorSizes?.[wire.color]||size)};
+    }
     const result=check(project,byId,from,to,ignoreWireId);if(!result.ok)return result;
     if(result.probeLead)return {...result,size:'6 mm²'};
+    const sc142=sc142Project(project)&&sc142Route(from,to);
+    if(sc142)return {...result,freeColor:false,role:sc142[2],color:sc142[3],
+      size:sizeLabel(project.colorSizes?.[sc142[3]]||size)};
     const members=[...result.a.members,...result.b.members];
     const fixed=netPowerColor(project,byId,members);
     if(fixed==='CONFLICT')return {ok:false,reason:'DC+ ile DC−/GND besleme uçları doğrudan birleştirilemez.'};
@@ -198,6 +291,21 @@
     const ordered=[...graph.nets.values()].sort((a,b)=>b.anchors.length-a.anchors.length);
     for(const n of ordered){
       const fixed=netPowerColor(project,byId,n.members);
+      if(sc142LoadDriverNet(project,n)){
+        // Q1/MT2 drives both the load return and a current-limited optical
+        // trigger spur. These two truthful per-wire labels share one AC net.
+        const color='#8b5cf6',size=project.colorSizes[color]||
+          sizeLabel(n.wires.find(w=>w.size)?.size||1.5);
+        project.colorSizes[color]=size;
+        for(const w of n.wires){w.color=color;w.size=size;w._lineConflict=false;
+          delete w.freeColor;}
+        for(const {c,p} of n.members){
+          const own=n.wires.find(w=>w.from?.c===c.id&&w.from.p===p.id||
+            w.to?.c===c.id&&w.to.p===p.id);
+          c._terminalLines[p.id]={role:own?.role||'LOAD',color,size};
+        }
+        continue;
+      }
       if(n.roles.size>1||n.domains.size>1||fixed==='CONFLICT'){warnings.push(n);for(const w of n.wires)w._lineConflict=true;continue}
       if(!n.wires.length)continue;
       if(fixed&&!isolatedFreeColor(n,byId)){

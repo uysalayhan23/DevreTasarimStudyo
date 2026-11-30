@@ -1735,6 +1735,143 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC141_VIRTUAL_TLP521_TWO_ISOLATED_5V_DOMAINS_NOT_MANUFACTURER_CTR_BREAKDOWN_WINDOWS_OR_PHYSICAL_ACCEPTANCE'};
  }
+ // SC142: only the ten-part/fourteen-wire authored MOC3021 + BTA16 lesson.
+ // Its older same-ID five-part source outline must remain independent.
+ if(i===20&&(l.project?.components?.length>=10||
+    l.project?.projectId==='tutorial-session-source-'+id||
+    review.titleTopologyStatus==='REVIEW_ISOLATED_OPTO_TRIAC_AC_FLASHER')){
+  const p=l.project,parts=[['g1','arduino-bench-supply','G1'],
+   ['t1','virtual-opto-flasher-timer-v1','T1'],['rin','resistor','RIN'],
+   ['u1','moc3021-opto-triac','U1'],['ac1','virtual-isolated-ac-12v','AC1'],
+   ['h1','standard-light','H1'],['q1','bta16-600b-triac','Q1'],
+   ['rdrive','resistor','RDR'],['rg','resistor','RG'],['rref','resistor','RREF']],
+  routes=[['g1/P>t1/V+','DC+','#8b5a2b'],
+   ['t1/GND>g1/M','0V','#111827'],['t1/OUT>rin/1','SIGNAL','#8b5cf6'],
+   ['rin/2>u1/1','SIGNAL','#8b5cf6'],['u1/2>g1/M','0V','#111827'],
+   ['ac1/AC>h1/X1','L1','#e53935'],['h1/X2>q1/MT2','LOAD','#8b5cf6'],
+   ['q1/MT1>ac1/RET','N','#1e88e5'],
+   ['q1/MT2>rdrive/1','SIGNAL','#8b5cf6'],
+   ['rdrive/2>u1/6','SIGNAL','#8b5cf6'],['u1/4>rg/1','SIGNAL','#8b5cf6'],
+   ['rg/2>q1/G','SIGNAL','#8b5cf6'],
+   ['q1/G>rref/1','SIGNAL','#8b5cf6'],['rref/2>q1/MT1','N','#1e88e5']],
+  reasons=[
+   '5 V G1 sanal DC pozitif flaşör beslemesi; izole AC yük tarafına geçmez.',
+   'DC kontrol referansı.','Zamanlayıcı LED çıkışı.','MOC3021 LED anot pin 1.',
+   'MOC3021 LED katot pin 2.','Bağımsız yalıtılmış AC yük beslemesi.',
+   'ST BTA16 MT2 güç terminali.','Yalıtılmış AC dönüşü; DC GND ile birleşmez.',
+   'MT2 yük netinden RDR girişine alınan AC optik tetikleme enerji kolu; ayrı DC alanına bağlanmaz.',
+   'MOC3021 AC T2 pin 6.','MOC3021 AC T1 pin 4.',
+   'BTA16 gate MT1 referanslı sanal tetikleme.','Gate referans/kaçak yolu.',
+   'AC tarafı gate referansı.'],
+  originalSteps=[
+   'Önce ekrandaki elemanların adlarını okuyun; bilmediğiniz bir elemanı başka bir cihazla karıştırmayın.',
+   'Besleme, kumanda, yük/algılama ve dönüş yolunu ayrı ayrı bulun.',
+   'Bağlantıları terminal isimlerine bakarak sırayla kurun; her bağlantının nedenini okuyun.',
+   'Sonunda “enerji nereden gelir, hangi eleman karar verir, sonuç hangi elemanda görülür?” sorularını kendi cümlenizle cevaplayın.'],
+  oldQuiz={question:'“Opto-triyak ile flaşör” konusunda hangi temel teknik ilke doğrudur?',
+   options:['Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir.',
+    'Röle bobini doğrudan yük çıkışıdır.','NO ve NC aynı başlangıç durumundadır.'],
+   why:'İlgili temel ilke: Anahtarlama bileşeninin kumanda ve yük uçları ayrı işlevlerle incelenir. Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'},
+  safety='Yalnız iki ayrı yazılım içi düşük gerilimli sanal devredir. AC şebeke veya gerçek fiziksel opto-triyak sürme yönergesi değildir.',
+  pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+  matches=(w,j)=>pair(w)===routes[j][0]&&w?.role===routes[j][1]&&w?.color===routes[j][2],
+  unaccepted=x=>x===undefined||x===false,
+  opto=review.virtualOptoTriac,
+  valid=!!(l.title==='Opto-triyak ile flaşör'&&l.kind==='wiring'&&
+   l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+   p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+   p.referenceOnly!==true&&p.components?.length===10&&p.wires?.length===14&&
+   p.junctions?.length===0&&l.steps?.length===14&&l.materials?.length===10&&
+   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5cf6']==='SIGNAL'&&
+   p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+   p.components[0].dcVoltage===5&&p.components[1].frequencyHz===2&&
+   p.components[1].dutyPercent===50&&p.components[1].timerEnabled!==false&&
+   p.components[2].resistance===330&&p.components[3].virtualLedDropV===1.2&&
+   p.components[3].virtualLedThresholdA===.006&&
+   p.components[4].rmsVoltage===12&&p.components[4].frequencyHz===50&&
+   p.components[4].sourceEnabled===true&&p.components[5].resistance===120&&
+   p.components[5].mq07Sc19Load===true&&
+   p.components[6].mq07VirtualHoldingCurrentA===.03&&
+   p.components[7].resistance===330&&p.components[8].resistance===180&&
+   p.components[9].resistance===10000&&
+   p.wires.every((w,j)=>matches(w,j)&&w.tutorialWhy===reasons[j])&&
+   l.steps.every((s,j)=>matches(s,j)&&s.hint===p.wires[j].tutorialHint&&
+    s.why===p.wires[j].tutorialWhy)&&
+   l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+    m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
+   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
+   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&
+   l.quiz.why===oldQuiz.why&&l.quiz.options?.length===3&&
+   l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&l.safety===safety&&
+   l.summary?.includes('yalıtılmış 12 V AC')&&
+   l.explanation?.includes('G1/M ile AC1/RET')&&
+   l.learningGoal?.includes('MOC3021')&&
+   review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+   review.titleTopologyIssue===null&&
+   review.titleTopologyStatus==='REVIEW_ISOLATED_OPTO_TRIAC_AC_FLASHER'&&
+   review.catalogProductIds?.length===2&&
+   review.catalogProductIds[0]==='moc3021-opto-triac'&&
+   review.catalogProductIds[1]==='bta16-600b-triac'&&
+   review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+   review.manufacturerCalibrationVerified===false&&
+   review.independentPedagogicalAcceptance===false&&
+   unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+   unaccepted(review.nativeDynamicAcceptance)&&unaccepted(review.physicalSafetyAccepted)&&
+   unaccepted(review.manufacturerGeometryAccepted)&&
+   opto?.softwareIsolationOnly===true&&
+   opto.manufacturerIsolationTested===false&&
+   opto.opticalThresholdCalibrated===false&&
+   opto.zeroCrossModel===true&&opto.acBidirectionalVirtual===true&&
+   l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.canonicalGraphUnchanged===true&&
+   l.practiceGuide?.fullyRich===false&&l.practiceGuide?.steps?.length===8&&
+   l.practiceGuide?.physicalTestAccepted===false&&
+   l.practiceGuide?.pedagogicalAcceptance===false);
+  if(!valid)throw Error('SC142 canonical ten-part fourteen-wire isolated MOC3021/BTA16 source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'G1 sanal 5 V DC ile T1 2 Hz yüzde 50 flaşör beslenir; giriş DC alanı AC1 dönüşüne bağlanmaz.',
+   'T1/V+ ve T1/GND beslemesini bağla; T1/OUT yalnız RIN 330 Ω LED girişine gider.',
+   'MOC3021 LED pin 1=A anot, pin 2=K katottur; RIN/2 → U1/1 ve U1/2 → G1/M dönüşü izle.',
+   'T1 ON iken (5−1,2)/330 hesabıyla sanal LED akımı yaklaşık 11,5 mA; 6 mA sanal optik eşik aşılır.',
+   'T1 %50 duty ve 2 Hz: 0/125 ms LED ON, 250/375 ms OFF, 500 ms yeniden ON; kısa/uzun basışla karıştırma.',
+   'AC1 ayrı yalıtılmış 12 V RMS 50 Hz sanal kaynaktır; H1 120 Ω yük ile BTA16 Q1 MT2/MT1 güç yolunu kur.',
+   'AC1/AC → H1/X1 ve H1/X2 → Q1/MT2 LOAD, Q1/MT1 → AC1/RET dönüşünü tamamla.',
+   'Q1/MT2 → RDR 330 Ω → MOC3021 pin 6=T2 sanal AC tetik enerjisi koludur; DC LED hattına bakırla bağlanmaz.',
+   'MOC3021 pin 4=T1 → RG 180 Ω → BTA16 Q1/G optik tetik yönüdür.',
+   'BTA16 Q1/G → RREF 10 kΩ → Q1/MT1 gate referansı; bu gerçek üretici gate tasarımı değildir.',
+   '50 Hz pozitif AC yarım periyotta 90° civarı H1 pozitif; negatif 270° civarı H1 negatif gerilim taşır.',
+   '180° ve 360° sıfır geçişlerinde BTA16 sanal latch söner; LED OFF ise sonraki yarım periyotta yeni tetik yok.',
+   'Duty 0/50/100 ve 0/125/250/375/500 ms sanal fazları karşılaştır; 20 ms pencereli RMS, gerçek voltmetre ölçümü değildir.',
+   'On dört bağlantıyı ayrı kopar; RIN/RDR/RG/RREF bypass, gate/MT şöntü, DC G1/M ile AC1/RET kısa devresini reddet.',
+   'STOP/clear, same-now ve Farklı Kaydet/parse ile sanal dalga izlerini temizle, yeni kaydı yeniden aç.',
+   'Fiziksel MOC3021 izolasyon, ST BTA16 IGT/termal/SOA, 230 V şebeke, Windows/Edge ve bağımsız pedagojik kabul NOT_RUN/REVIEW.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    'T1 2 Hz %50: 0/125 ms LED ON, 250/375 ms OFF, 500 ms tekrar ON; LED akımını 11,5 mA ve 6 mA eşikle karşılaştır.',
+    'AC1 50 Hz 90° pozitif, 270° negatif yükü ve 180°/360° sıfır geçişlerinde latch resetini izle.',
+    'RDR 330 Ω / RG 180 Ω / RREF 10 kΩ sanal gate kolunu RIN LED yolundan ayır.',
+    'On dört uç bağlantısını ayrı kopar, DC–AC şönt ve RIN/RDR/RG/RREF bypass ile fail-closed testi uygula.',
+    'STOP/clear, same-now ve Farklı Kaydet/parse uygula; MOC3021/BTA16 gerçek güvenlik, Windows ve üretici NOT_RUN.'],
+   observations:['G1 DC LED giriş (1=A,2=K) ve AC1 ayrı opto-triyak çıkış (4=T1,6=T2) kabloyla bağlanmaz.',
+    'T1 %50 2 Hz ile yaklaşık 11,5 mA LED ON penceresinde iki AC yarım periyotta BTA16 tetiklenebilir.',
+    '180°/360° sıfır geçişlerinde sanal latch reset; RMS önceki 20 ms hesap penceresini gösterebilir.',
+    'Sanal AC izolasyon ve 30 mA eşik fiziksel MOC3021/ST BTA16/230 V güvenlik kabulü değildir.']};
+  l.quiz={question:'MOC3021 opto-triyak ile 2 Hz flaşör, BTA16 ve izole sanal AC yükün iki yarım periyottaki davranışı nasıldır?',
+   options:['T1 LED 1=A/2=K girişinde %50 duty ile 11,5 mA sanal akım oluşabilir; optik AC 4=T1/6=T2 alanı ayrıdır. BTA16 her iki yarım periyotta tetiklenir, sıfır geçişinde tutma söner.',
+    'LED katot G1/M ile AC1/RET doğrudan birleştirilmelidir; ancak böyle optik yalıtım elde edilir.',
+    'Bu 12 V RMS sanal deney, gerçek MOC3021 izolasyonu, ST BTA16 termal güvenliği ve 230 V şebeke kullanımını PASS onaylar.'],
+   answer:0,why:'MOC3021 LED ile AC opto çıkışı ayrı elektriksel alanlardadır; 2 Hz/%50 LED sürüşü 50 Hz pozitif-negatif yarım periyotlara optik tetik verir, her sıfır geçişinde BTA16 sanal tutma akımı söner.'};
+  l.pedagogyReview={...review,version:'20261130-sc142-isolated-moc3021-bta16-flasher1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC142_VIRTUAL_MOC3021_AC_OPTO_TRIAC_HALF_CYCLE_NOT_PHYSICAL_ISOLATION_IGT_MAINS_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

@@ -1694,6 +1694,12 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
       linked('q1','MT2','rdrive','1')&&linked('rdrive','2','u1','6')&&
       linked('u1','4','rg','1')&&linked('rg','2','q1','G')&&
       linked('q1','G','rref','1')&&linked('rref','2','q1','MT1'));
+    // SC142: these are ten distinct wire-only electrical nets. Merely finding
+    // all fourteen paths must not certify a bridged timer, gate or AC load.
+    // Check BEFORE passive resistors join their two separate electrical sides.
+    const sc19Nets=['g1/P','g1/M','t1/OUT','rin/2',
+      'ac1/AC','ac1/RET','h1/X2','rdrive/2','u1/4','rg/2'];
+    const distinctSc19Nets=new Set(sc19Nets.map(find)).size===sc19Nets.length;
     // Passive resistance joins each side's electrical network. It cannot
     // manufacture isolation: even an indirect DC→AC bridge invalidates the scene.
     for(const c of [rin,rdrive,rg,rref])if(c)merge(c.id+'/1',c.id+'/2');
@@ -1709,7 +1715,7 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
       holding=q?.mq07VirtualHoldingCurrentA;
     const finite=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;
     const now=Number.isFinite(options.now)?options.now:Date.now();
-    const valid=!!(wireOK&&isolated&&result.stable&&!result.shortCircuit&&
+    const valid=!!(wireOK&&distinctSc19Nets&&isolated&&result.stable&&!result.shortCircuit&&
       !result.blocked&&!result.oscillating&&Number.isFinite(now)&&now>=0&&
       finite(vin,3,6)&&finite(rt,100,100000)&&finite(ledDrop,.5,2.5)&&
       finite(ledThreshold,.001,.025)&&finite(hz,.2,10)&&finite(duty,0,100)&&
