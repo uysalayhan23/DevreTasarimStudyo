@@ -34,6 +34,22 @@
   const sc144Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-02'&&
     p?.components?.length===13;
   const thermalProject=p=>sc143Project(p)||sc144Project(p);
+  const sc145Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
+    p?.components?.length===6;
+  function sc145SeparateNets(project,from,to,ignoreWireId){
+    if(!sc145Project(project))return true;
+    const parents=new Map(),find=k=>{
+      if(!parents.has(k))parents.set(k,k);
+      let x=k;while(parents.get(x)!==x)x=parents.get(x);
+      while(parents.get(k)!==k){const n=parents.get(k);parents.set(k,x);k=n}return x;
+    };
+    const join=(a,b)=>{const x=find(key(a)),y=find(key(b));if(x!==y)parents.set(x,y);};
+    for(const w of project.wires||[])if(w.id!==ignoreWireId&&
+      w.role!=='MEASURE'&&w.role!=='MECHANICAL'&&!w.mechanical)join(w.from,w.to);
+    join(from,to);
+    const anchors=['tc/+','tc/−','g1/L','g1/N'];
+    return new Set(anchors.map(s=>{const [c,p]=s.split('/');return find(key({c,p}));})).size===anchors.length;
+  }
   const thermalSupply=(project,c,d)=>thermalProject(project)&&c?.id==='g1'&&
     c?.typeId==='arduino-bench-supply'&&c?.dcVoltage===24&&
     d?.arduinoRole==='bench-supply';
@@ -244,6 +260,8 @@
       return {ok:false,reason:'SC142 sanal DC flaşör, opto-triyak gate ve izole AC güç netleri kısa devreyle birleştirilemez.'};
     if(!thermalSeparateNets(project,from,to,ignoreWireId))
       return {ok:false,reason:'Sanal NTC/PTC algılama, LM358 karşılaştırıcı ve MOSFET güç/gate netleri kısa devreyle birleştirilemez.'};
+    if(!sc145SeparateNets(project,from,to,ignoreWireId))
+      return {ok:false,reason:'SC145 termokupl mV sensör uçları ile 230 V besleme ve birbirinden ayrı girişler kısa devreyle birleştirilemez.'};
     const socketCheck=Leads.check(project,byId,from,to,ignoreWireId);if(!socketCheck.ok)return socketCheck;
     const lead=Leads.info(project,byId,{from,to});if(lead)return {ok:true,...lead,probeLead:true};
     const graph=analyze(project,byId,{ignoreWireId});if(graph.invalidCatalog)return {ok:false,reason:'Katalog terminal listesi bozuk.'};const a=graph.at(from),b=graph.at(to);

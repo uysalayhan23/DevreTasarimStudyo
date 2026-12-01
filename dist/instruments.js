@@ -43,6 +43,13 @@
     return {value,source:s.id,resistance:T.resistance(value)};
    }
    if(!pt&&sd.id==='thermocouple'){
+    // SC145's 230 VAC display input must never certify a shorted mV pair
+    // or a thermocouple input bridged to the mains as a valid temperature.
+    if(project?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
+       c.id==='ctl'&&s.id==='tc'&&(
+        same(net,s,'+',s,'−')||
+        ['9','10'].some(p=>net.at(c,p).some(a=>a.type==='ac'))))
+      return {error:'Termokupl girişi kısa devre / şebekeye bağlı'};
     for(let j=0;j+1<sd.pins.length;j+=2){const plus=sd.pins[j].id,minus=sd.pins[j+1].id;
       if(same(net,s,plus,c,a)&&same(net,s,minus,c,b))return (s.thermocoupleType||'K')===cfg(c,'input','K')?{value:num(s.temperature,...T.range(sd,s),25),source:s.id}:{error:'Sensör tipi uyuşmuyor'};
       if(same(net,s,plus,c,b)&&same(net,s,minus,c,a))return {error:'Termokupl polaritesi ters'};
@@ -102,7 +109,13 @@
   const din=same(net,c,'6',c,'7'),dinFn=cfg(c,'din','none'),manual=cfg(c,'mode','auto')==='manual'||din&&dinFn==='manual',second=cfg(c,'secondSet','off')==='on'||din&&dinFn==='second';
   const lo=Number(cfg(c,'setLow',0)),hi=Number(cfg(c,'setHigh',600)),sp=num(cfg(c,second?'set2':'set',400),lo,Math.max(lo,hi),400),heat=cfg(c,'direction','heat')==='heat',pb=num(cfg(c,'pb',4),0,100,4),hy=num(cfg(c,'hy',2),1,50,2);
   let pid=c._pid||{at:now,start:now,integral:0,lastPV:pv,power:0,filtered:pv};
-  if(!error&&Number.isFinite(pv)){const elapsed=Math.max(0,now-pid.at)/1000;if(elapsed>=.1||!c._pid){const filter=num(cfg(c,'filter',10),1,200,10);pid.filtered=Number.isFinite(pid.filtered)?pid.filtered+(pv-pid.filtered)/filter:pv;pv=pid.filtered;const e=(sp-pv)*(heat?1:-1),band=(range[1]-range[0])*pb/100,ti=num(cfg(c,'ti',4),0,100,4)*60,td=num(cfg(c,'td',1),0,10,1)*60;
+  const sc145Display=project?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
+    c.id==='ctl'&&cfg(c,'displayOnly','off')==='on';
+  if(!error&&Number.isFinite(pv)&&sc145Display){
+   // The authored display-only lesson has no PID-controlled process to wait
+   // for; a same-now changed virtual junction must update PV immediately.
+   pid.filtered=pv;pid.lastPV=pv;pid.at=now;pid.power=0;
+  }else if(!error&&Number.isFinite(pv)){const elapsed=Math.max(0,now-pid.at)/1000;if(elapsed>=.1||!c._pid){const filter=num(cfg(c,'filter',10),1,200,10);pid.filtered=Number.isFinite(pid.filtered)?pid.filtered+(pv-pid.filtered)/filter:pv;pv=pid.filtered;const e=(sp-pv)*(heat?1:-1),band=(range[1]-range[0])*pb/100,ti=num(cfg(c,'ti',4),0,100,4)*60,td=num(cfg(c,'td',1),0,10,1)*60;
     if(pb){const p=e/band*100,bias=num(cfg(c,'bias',0),0,100,0),delta=ti?p*elapsed/ti:0,derivative=elapsed?-(pv-pid.lastPV)*(heat?1:-1)/band*100*td/elapsed:0,trial=p+pid.integral+delta+derivative+bias;if(trial>=0&&trial<=100||trial>100&&delta<0||trial<0&&delta>0)pid.integral+=delta;pid.power=num(p+pid.integral+derivative+bias,0,100,0)}else pid.power=(heat?(pv<sp-(prev.power>0?0:hy)):(pv>sp+(prev.power>0?0:hy)))?100:0;
     pid.at=now;pid.lastPV=pv;
    }else pv=pid.filtered;

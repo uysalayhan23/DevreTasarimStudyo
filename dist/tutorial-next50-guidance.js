@@ -2136,6 +2136,131 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC144_VIRTUAL_PTC_LM358_MOSFET_FLOATING_INPUT_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
  }
+ // SC145: the K thermocouple is an authored six-terminal mV measurement,
+ // not a relay controller or a calibrated 230 VAC wiring instruction.
+ // Its same-ID conceptual outline and outline-029 donor stay separate.
+ if(i===23&&(l.project?.components?.length>=6||
+   l.project?.projectId==='tutorial-session-source-sensor-analog-apps-src-03'||
+   review.titleTopologyStatus==='TC_K_CJC_MV_METER_SOURCE_ALIGNED')){
+  const p=l.project,parts=[['tc','thermocouple','TC1'],
+    ['ctl','temperature-controller','TIC1'],['g1','supply-1p','G1'],
+    ['v1','unit-ut33d-plus','V1'],['v1-red','test-probe-red','PRV1'],
+    ['v1-black','test-probe-black','PBV1']],
+   routes=['tc/+>ctl/9','tc/−>ctl/10','g1/L>ctl/11','g1/N>ctl/12',
+    'v1/V>v1-red/PLUG','v1/COM>v1-black/PLUG'],
+   roles=['SIGNAL','SIGNAL','L1','N','MEASURE','MEASURE'],
+   colors=['#43a047','#43a047','#e53935','#1e88e5','#e53935','#111827'],
+   originals=[
+    'Sanal TC+/TC− uçlarını ve ET4420 K sensör girişini tanımla.',
+    'ET4420 yalnız gösterge modundadır; kontrol rölesi/yük kullanımı kapsam dışıdır.',
+    'UT33D+ sanal DCV 200 mV ayarını, kırmızı VΩmA ve siyah COM kablolarını bul.',
+    'Prob uçlarını sanal TC+ ve TC− hedeflerinde doğrula; mV ile °C birimlerini ayır.',
+    'Sanal sıcaklığı 25 °C seç: referans 25 °C iken V1≈0 mV.',
+    '100 °C seç: V1≈3,1 mV ve ET4420 PV≈100 °C.',
+    '200 °C seç: V1≈7,1 mV ve ET4420 PV≈200 °C.',
+    'Sanal probları tersle, sonra TC sensör bağlantısını aç/tersle; işaret ve hata durumunu karşılaştır.'
+   ],
+   originalQuiz={question:'Sanal K termokupl 100 °C ve soğuk birleşim 25 °C iken ne beklenir?',
+    options:['UT33D+ yaklaşık +3,1 mV ölçer, ET4420 yaklaşık 100 °C gösterir.',
+     'Termokupl direnci her zaman 10 kΩ olur.','Termokupl 100 VDC üretir.'],
+    why:'Termokupl mV üretir; kontrolörün °C sıcaklık gösterimi mV ile aynı birim değildir.'},
+   safety='Yalnız sanal yazılım termokupl ve kontrolör deneyi; gerçek elektrik, şebeke, üretici, ısıl veya donanım güvenlik kabulü yapılmaz.',
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   accepted=x=>x===undefined||x===false,
+   experiment=review.mq07ThermocoupleExperiment,
+   valid=!!(l.title==='Termokupl uygulaması'&&l.kind==='wiring'&&
+    l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+    p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===6&&
+    p.junctions?.length===0&&l.steps?.length===6&&l.materials?.length===6&&
+    l.beginnerSteps?.length===8&&
+    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+    p.components[0].thermocoupleType==='K'&&p.components[0].temperature===100&&
+    p.components[0].coldJunction===25&&
+    p.components[1].instrumentSettings?.input==='K'&&
+    p.components[1].instrumentSettings?.supply==='UV'&&
+    p.components[1].instrumentSettings?.displayOnly==='on'&&
+    p.components[1].instrumentSettings?.set===150&&
+    p.components[1].instrumentSettings?.filter===1&&
+    p.components[3].meterPosition===1&&
+    p.components[4].mq07ThermocoupleMeterProbe===true&&
+    p.components[5].mq07ThermocoupleMeterProbe===true&&
+    p.components[4].probeTarget?.c==='tc'&&p.components[4].probeTarget?.p==='+'&&
+    p.components[5].probeTarget?.c==='tc'&&p.components[5].probeTarget?.p==='−'&&
+    p.wires.every((w,j)=>pair(w)===routes[j]&&w.role===roles[j]&&
+     w.color===colors[j]&&typeof w.tutorialWhy==='string'&&w.tutorialWhy.length>12)&&
+    l.steps.every((s,j)=>pair(s)===routes[j]&&s.role===roles[j]&&
+     s.color===colors[j]&&s.hint===p.wires[j].tutorialHint&&
+     s.why===p.wires[j].tutorialWhy)&&
+    l.materials.every((m,j)=>m.componentId===parts[j][0]&&
+     m.typeId===parts[j][1]&&m.label===p.components[j].label&&
+     typeof m.why==='string'&&m.why.length>12)&&
+    l.beginnerSteps.every((s,j)=>s===originals[j])&&
+    l.quiz?.question===originalQuiz.question&&l.quiz?.answer===0&&
+    l.quiz.options?.length===3&&
+    l.quiz.options.every((s,j)=>s===originalQuiz.options[j])&&
+    l.quiz.why===originalQuiz.why&&l.safety===safety&&
+    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+    review.titleTopologyIssue===null&&
+    review.titleTopologyStatus==='TC_K_CJC_MV_METER_SOURCE_ALIGNED'&&
+    review.componentIds?.length===3&&review.componentIds.every((v,j)=>
+     v===['thermocouple','temperature-controller','supply-1p'][j])&&
+    experiment?.type==='K'&&experiment.coldJunctionC===25&&
+    experiment.meterRangeV===.2&&experiment.onlyTargetProbeOptIn===true&&
+    experiment.sourceV8Verified===true&&experiment.fullNodeSuiteExecuted===false&&
+    experiment.manufacturerCalibrated===false&&
+    review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+    review.independentPedagogicalAcceptance===false&&
+    review.manufacturerCalibrationVerified===false&&
+    ['simulationAcceptance','visualAcceptance','nativeDynamicAcceptance',
+     'manufacturerGeometryAccepted','physicalSafetyAccepted'].every(k=>accepted(review[k]))&&
+    l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.fullyRich===false&&
+    l.practiceGuide.physicalTestAccepted===false&&
+    l.practiceGuide.pedagogicalAcceptance===false&&
+    l.practiceGuide.steps?.length===8);
+  if(!valid)throw Error('SC145 canonical K termokupl six-part six-wire source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'TC1 K tipi termokupl iki ayrı milivolt ucu üretir: TC+/9 ile TC−/10; 230 V besleme bu sinyal terminallerine bağlanmaz.',
+   'TIC1 ENDA ET4420 için G1/L → 11 ve G1/N → 12 görsel sanal beslemeyi; 9/10 ise pasif TC sensörünü gösterir.',
+   'Soğuk birleşim 25 °C iken sıcak uç 25 °C: yaklaşık 0,000 mV. Bu geçerli sıfır ile temassız prob OL farklıdır.',
+   'Sıcak uç 100 °C, coldJunction 25 °C: yaklaşık +3,096 mV; ET4420 PV 100 °C. mV ile °C aynı birim değildir.',
+   'Sıcak uç 200 °C, soğuk birleşim 25 °C: yaklaşık +7,138 mV; ET4420 PV 200 °C.',
+   'Soğuk birleşim sıcaklığı değişirse iki birleşim farkını yeniden karşılaştır; gerçek CJC veya NIST kalibrasyon sertifikası üretme.',
+   'UNI-T UT33D+ V1/V → kırmızı PLUG, V1/COM → siyah PLUG iki ayrı MEASURE kablosudur.',
+   'Kırmızı prob TC+ ve siyah TC− ucunda +mV; hedefleri tersleyince −mV, iki gerçek uç aynı noktadaysa 0 mV görünür.',
+   'Kırmızı veya siyah prob hedeften ayrılırsa OL; açık TC 9/10 bağlantısı kontrolörde sıcaklık yerine sensör hatasıdır.',
+   'G1 L veya N beslemesi ayrılırsa ET4420 besleme hatası verir; pasif termokuplun sanal mV potansiyeli bundan ayrı kalır.',
+   'TC+/TC− kısa devre veya TC–230 V köprüsü mV ölçüm deneyi değildir; editör bunları reddeder.',
+   'ET4420 yalnız displayOnly: röle, SSR, yük sürme veya sıcaklık emniyet kontrolü bu sanal deneyde yoktur.',
+   'Altı terminal kablosunu sırayla koparıp ölçüm ve ekran hata ayrımını gözle; sonra aynı now ve STOP/clear dene.',
+   'Hazır kaynağı değiştirme; Farklı Kaydet ile kişisel kopyada terminal, prob ve 25→100→200→25 °C çevrimini tekrarla.',
+   '230 V gerçek şebeke, üretici ET4420/TC kalibrasyonu, fiziksel CJC ve izolasyon, Windows/Edge ve bağımsız kabul NOT_RUN/REVIEW.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((s,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(s).replace('>',' → ')+
+    ' ('+s.role+'). '+s.why),
+    'K tipi sıcak 25/100/200°C, soğuk 25°C: UNI-T yaklaşık 0/3,096/7,138 mV, ET4420 °C PV.',
+    'TC 9/10 ve AC 11/12 farklı alan; tüm yanlış şöntleri ve ters probu ayrı dene.',
+    'Temassız prob OL; gerçek sıcak=soğuk veya iki geçerli aynı düğümde 0 mV.',
+    'Altı kabloyu tek tek kopar; sensör/şebeke/gösterge/ölçüm sonuçlarını ayır.',
+    'STOP/clear, same-now ve Farklı Kaydet/parse; fiziksel ve Windows kabulü NOT_RUN.'],
+   observations:['TC+/9 ve TC−/10 milivolt, 11/12 AC görüntüsel güç alanıdır.',
+    '25→100→200°C ET4420 PV 25→100→200°C; voltmetre 0→3,096→7,138 mV.',
+    'Kopuk prob OL, açık TC/kontrolör beslemesi hata; fiziksel güvenlik garantisi yok.']};
+  l.quiz={question:'K tipi termokupl 100 °C ve soğuk birleşim 25 °C iken UNI-T/ET4420 ve kopuk prob nasıl ayrılır?',
+   options:['Sanal TC+− yaklaşık +3,096 mV; ET4420 PV yaklaşık 100 °C, kopuk prob OL; displayOnly röle/SSR sürmez.',
+    'ET4420 yaklaşık 3,096 °C gösterir, termokupl 100 V üretir ve kopuk prob gerçek 0 mV ölçer.',
+    'TC 9/10 girişini 230 V 11/12 ile birleştirmek gerçek üretici ve CJC emniyet PASS anlamına gelir.'],
+   answer:0,why:'K termokupl sıcak/soğuk birleşim farkı mV üretir; ET4420 yalnız °C PV gösterir, ayrık prob OL verir ve displayOnly yük kontrolü değildir.'};
+  l.pedagogyReview={...review,version:'20261201-sc145-thermocouple-mv1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalAcceptance:false,physicalSafetyAccepted:false,
+   windowsVisualAcceptance:false,independentPedagogicalAcceptance:false,
+   manufacturerCalibrationVerified:false,manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC145_VIRTUAL_K_TC_CJC_DISPLAY_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

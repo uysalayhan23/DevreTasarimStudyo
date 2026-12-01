@@ -630,6 +630,19 @@
       "note": "SC144 gerçek authored 13 cihaz/19 terminal teli: G1 24V, PTC B1 R25 1kΩ / üstel 0.025/°C, R1 2kΩ, R2/R3/RG/RP 10kΩ, U1 LM358P sensör IN−/2 ve 12V referans IN+/3, IRF540N Q1, H1 240Ω, UNI-T ve iki serbest prob. TEST-FIRST 10 test 3 PASS/7 RED, yeni şönt karşı örneğiyle 11/11 PASS: dört +24V kahverengi kaynak hattının kırmızıya dönüşmesi, H1/X2→Q1/D sabit +24V yerine LOAD mor, 21 tehlikeli net şöntü, boş probe sahte 0V, 4/19 pratik ve sahte kaynak/terminal/kabul mutasyonları giderildi. SC144-only editor domain/termal guard, ayrık serbest prob OL, 8 özgün adım +16 sanal deney, tam 19/19 pratik, PTC 35→65→35°C OFF→ON~0.1A→OFF ve 12V karşılaştırma quiz'i; donor-032/SC143 ve önceki dersler korunur. Fiziksel/Windows ve bağımsız COMPLETE henüz yoktur."
     },
     {
+      "lessonId": "sensor-analog-apps-src-03",
+      "sequence": 145,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "46fdff482154283a83ef73205f44915ce38f3b2b",
+      "pending": [
+        "K tipi TC1 25/100/200 C, coldJunction25 sanal 0/3.096/7.138 mV ve ENDA ET4420 salt PV gostergesidir; uretici CJC, kablo toleransi, 230VAC izolasyon ve fiziksel guvenlik NOT_RUN/REVIEW",
+        "Windows/Edge 3D terminal/prob, 6 kablo Farkli Kaydet canli uygulama ve bagimsiz pedagoji NOT_RUN/REVIEW; Node Native ve ZIP Windows kabul kaniti degildir",
+        "SC331 K1 A1/A2 START'siz rearm OPEN/BLOCKED/REVIEW, 3000ms STOP, Siemens 3RH2911 NC21/22 ve SC137 SG-held SP-release retrigger korunur"
+      ],
+      "note": "SC145 authored 6 parca/6 terminal kablosu K tipi termokupl TC1, TIC1 ET4420 UV/displayOnly, G1 230VAC sanal kaynak, UNI-T V1 ve iki probe. Test-first 11 testte 3 PASS/8 RED; yanlis +2/-2 katalog beklentisi duzeltilerek gercek 7 RED izole edildi: detached probe sahte 0mV, same-now stale PV, 5/6 termokupl ve sebekeyi kisa baglayan editor, TC short ve AC sensor bridge native false PV, 4/6 pedagojik terminal uygulama, forged source/acceptance. Dar SC145 editor 4 ayrik TC+/TC-/L/N net, multimeter OL, Instruments display-only same-now ve short/input AC guard, exact i23 authored 6/6 acceptance, 8 ozgun adim ve 15 sanal deney/6/6 pratik; alternate outline-029 ve SC144 kaynak korunur. Fiziksel kabul yok."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
