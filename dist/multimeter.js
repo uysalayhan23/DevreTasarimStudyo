@@ -192,6 +192,7 @@
     (project?.tutorialLesson?.id==='electronic-switching-src-07'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-09'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='sensor-analog-apps-src-01'&&c.id==='v1')||
+    (project?.tutorialLesson?.id==='sensor-analog-apps-src-02'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-10'&&(c.id==='vg'||c.id==='vl'))||
     (project?.tutorialLesson?.id==='electronic-switching-src-11'&&c.id==='vg');
   if(freeProbeMeter&&d.id==='unit-ut33d-plus'&&['DCV','ACV'].includes(mode)){

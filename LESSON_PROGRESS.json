@@ -617,6 +617,19 @@
       "note": "SC143 gercek authored 13 cihaz/19 terminal kablosu: G1 24V, B1 NTC 10k/Beta3950, LM358P U1, R1/R2/R3 ve RG/RP 10k, IRF540N Q1, H1 240ohm, V1 ve iki serbest prob. TEST-FIRST 9 testte 3 PASS/6 RED; kablo editoru 4 besleme hattini kirmiziya sessiz ceviriyordu ve 21 shunt kontrolunun 7'sini kabul ediyordu; H1/X2>Q1/D sabit +24V etiketi yanlisti; prob temassiz 0V, pedagojik 4/19, eski 9 parca/quiz ve 23+ sahte kabul gecisleri. En dar duzeltme: SC143 editor kahverengi +24V, LOAD mor drain, 7 ayrik tel-net kisa devre korumasi, SC143 free-probe OL guard, i21 exact source/acceptance final guard, 8 ozgun adim + 15 deney, 19/19 pratik, NTC/LM358/MOSFET quiz. Gercek NTC kaynak 15->35->15C H1 OFF->ON~0.1A->OFF; floating node fiziksel guvenlik garantisi degil. Same-ID outline, donor-031/085, SC129–142/SC331 riski korunur."
     },
     {
+      "lessonId": "sensor-analog-apps-src-02",
+      "sequence": 144,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "db2ac07267356ab79881a509d93b9feaaec5c7b6",
+      "pending": [
+        "SC144 PTC 1kΩ/0.025 per °C, LM358P 12V comparator ve IRF540N/240Ω H1 yalnız ideal 24V sanal modeldir; üretici PTC toleransı, LM358 çıkış swing, MOSFET termal ve Schmitt histerezis fiziksel kabulü NOT_RUN/REVIEW",
+        "Gerçek Windows/Edge 3D terminal/prob, 19 kablo editörü, Farklı Kaydet ve bağımsız pedagojik gözlem NOT_RUN/REVIEW; Node Native ve dağıtım ZIP doğrulaması gerçek Windows testi değildir",
+        "PTC/12V referans/gate pull-down kopuklarında yüzer giriş ve MOSFET bypass fiziksel fail-safe değildir; SC331 K1 A1/A2 START'sız motor rearm OPEN/BLOCKED/REVIEW, normal 3000 ms STOP ve Siemens 3RH2911 NC21/22 korunur"
+      ],
+      "note": "SC144 gerçek authored 13 cihaz/19 terminal teli: G1 24V, PTC B1 R25 1kΩ / üstel 0.025/°C, R1 2kΩ, R2/R3/RG/RP 10kΩ, U1 LM358P sensör IN−/2 ve 12V referans IN+/3, IRF540N Q1, H1 240Ω, UNI-T ve iki serbest prob. TEST-FIRST 10 test 3 PASS/7 RED, yeni şönt karşı örneğiyle 11/11 PASS: dört +24V kahverengi kaynak hattının kırmızıya dönüşmesi, H1/X2→Q1/D sabit +24V yerine LOAD mor, 21 tehlikeli net şöntü, boş probe sahte 0V, 4/19 pratik ve sahte kaynak/terminal/kabul mutasyonları giderildi. SC144-only editor domain/termal guard, ayrık serbest prob OL, 8 özgün adım +16 sanal deney, tam 19/19 pratik, PTC 35→65→35°C OFF→ON~0.1A→OFF ve 12V karşılaştırma quiz'i; donor-032/SC143 ve önceki dersler korunur. Fiziksel/Windows ve bağımsız COMPLETE henüz yoktur."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",

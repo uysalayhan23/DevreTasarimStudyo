@@ -7450,9 +7450,10 @@ for(const id of ['electronic-switching-src-13','electronic-switching-src-14']){
   W('rg','2','q1','G','RG/2 → Q1/G','Elektriksel gerilim MOSFET kontrol ucuna iletilir.','#43a047','SIGNAL'),
   W('rp','2','g1','M','RP/2 → 0 V','Gate kontrol kolunun dirençli dönüşü.','#111827','0V'),
   W('g1','P','h1','X1','+24 V → H1/X1','Ayrı 24 V güç kolunun beslemesidir.','#8b5a2b','+24V'),
-  W('h1','X2','q1','D','H1/X2 → Q1/D','H1 akımı MOSFET drain yolundan akar.','#8b5a2b','+24V'),
+  W('h1','X2','q1','D','H1/X2 → Q1/D','Anahtarlanan H1 yük dönüşü; Q1/D sabit +24 V kaynağı değildir.','#8b5cf6','LOAD'),
   W('q1','S','g1','M','Q1/S → 0 V','Sanal yük akımı 0 V referansına döner.','#111827','0V')
  );
+ p.colorRoles['#8b5cf6']='LOAD';
  l.steps=p.wires.map(w=>({from:clone(w.from),to:clone(w.to),hint:w.tutorialHint,why:w.tutorialWhy,color:w.color,role:w.role,size:w.size}));
  l.materials=materialRows(p);
  l.summary='PTC ısındığında artan sensör direnci 2 kΩ alt bölücünün gerilimini düşürür; LM358P 12 V referansıyla karşılaştırıp IRF540N sanal yükü yaklaşık 53 °C eşik üzerinde açar.';

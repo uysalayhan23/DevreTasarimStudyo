@@ -2002,6 +2002,140 @@ for(let i=0;i<50;i++){
   l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
    nativeAcceptanceRequired:true,nativeReviewReason:'SC143_VIRTUAL_NTC_LM358_MOSFET_FLOATING_INPUT_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
  }
+ // SC144: source-exact PTC inverse-input comparator. The same-ID conceptual
+ // outline and the 100k RF donor are separate lessons, not substitute graphs.
+ if(i===22&&(l.project?.components?.length>=10||
+   l.project?.projectId==='tutorial-session-source-sensor-analog-apps-src-02'||
+   review.titleTopologyStatus==='PTC_THERMAL_LOADED_SWITCH_SOURCE_ALIGNED')){
+  const p=l.project,parts=[
+   ['g1','arduino-bench-supply','G1'],['s1','sensor-ptc','B1'],
+   ['r1','resistor','R1'],['u1','lm358p-dip8','U1'],
+   ['r2','resistor','R2'],['r3','resistor','R3'],
+   ['v1','unit-ut33d-plus','V1'],['v1-red','test-probe-red','PRV1'],
+   ['v1-black','test-probe-black','PBV1'],['rg','resistor','RG'],
+   ['rp','resistor','RP'],['q1','irf540n-mosfet','Q1'],
+   ['h1','standard-light','H1']],
+   endpoints=['g1/P>s1/1','s1/2>r1/1','r1/2>g1/M','s1/2>u1/2',
+    'g1/P>r2/1','r2/2>r3/1','r3/2>g1/M','r2/2>u1/3',
+    'g1/P>u1/8','g1/M>u1/4','v1/V>v1-red/PLUG',
+    'v1/COM>v1-black/PLUG','u1/1>rg/1','rg/2>rp/1',
+    'rg/2>q1/G','rp/2>g1/M','g1/P>h1/X1',
+    'h1/X2>q1/D','q1/S>g1/M'],
+   roles=['+24V','SIGNAL','0V','SIGNAL','+24V','SIGNAL','0V',
+    'SIGNAL','+24V','0V','MEASURE','MEASURE','SIGNAL','SIGNAL',
+    'SIGNAL','0V','+24V','LOAD','0V'],
+   colors=['#8b5a2b','#43a047','#111827','#43a047','#8b5a2b',
+    '#43a047','#111827','#43a047','#8b5a2b','#111827',
+    '#e53935','#111827','#43a047','#43a047','#43a047',
+    '#111827','#8b5a2b','#8b5cf6','#111827'],
+   originals=[
+    '24 V besleme, B1 PTC ve 2 kΩ R1 alt bölücüsünü bul.',
+    'R2/R3 10 kΩ üzerinden 12 V referansı LM358P pin 3 IN+ üzerinde göster.',
+    'B1/2 → U1 pin 2 IN− ve U1 pin 8/4 besleme uçlarını doğrula.',
+    'U1 pin 1 çıkışı, RG/RP 10 kΩ ve IRF540N Q1/G kontrol yolunu incele.',
+    'G1/P → H1 → Q1/D-S → 0 V ana yük akım yolunu izle.',
+    'PTC sıcaklığını 35 °C yap, karşılaştırıcı düşük ve H1 OFF durumunu kontrol et.',
+    '65 °C yap, PTC direnci yükseldiğinde H1 ON yaklaşık 100 mA sonucunu gözlemle.',
+    '35 °C ye dön, H1 OFF olduğunu gözlemle. Gerçek cihaz testi yaptığını iddia etme.'
+   ],
+   oldQuiz={question:'Sanal PTC ısı kontrollü devrede 65 °C olduğunda H1 neden açılır?',
+    options:['PTC direnci artar, IN− düşer ve LM358P çıkışı Q1 gate ucunu sürer.',
+     'PTC direnci azalır ve doğrudan H1 üzerinden akım geçirir.',
+     'R2 ve R3 dirençleri fiziksel sıcaklık sensörüne dönüşür.'],
+    why:'PTC artan sıcaklıkla artan dirençtir; bu bağlantıda 12 V referansına göre IN− düşmesi MOSFET kontrolünü açar.'},
+   safety='Yalnız 24 V sanal PTC devresi; gerçek ürün, ısıl limit, eşik toleransı ve üretici donanım kabulü yapılmadı.',
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   goodWire=(w,j)=>pair(w)===endpoints[j]&&w.role===roles[j]&&
+    w.color===colors[j]&&typeof w.tutorialWhy==='string'&&w.tutorialWhy.length>10,
+   unaccepted=x=>x===undefined||x===false,
+   thermal=review.ptcThermalSwitch,
+   valid=!!(l.title==='PTC ile sıcaklıkta çalışan devre'&&l.kind==='wiring'&&
+    l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+    p.referenceOnly!==true&&p.components?.length===13&&p.wires?.length===19&&
+    p.junctions?.length===0&&l.steps?.length===19&&l.materials?.length===13&&
+    l.beginnerSteps?.length===8&&p.colorRoles?.['#8b5cf6']==='LOAD'&&
+    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+    p.components[0].dcVoltage===24&&
+    !Object.hasOwn(p.components[1],'r25')&&!Object.hasOwn(p.components[1],'betaPerC')&&
+    p.components[2].resistance===2000&&
+    [4,5,9,10].every(j=>p.components[j].resistance===10000)&&
+    p.components[6].meterPosition===4&&p.components[11].mq07PtcThermalSwitch===true&&
+    p.components[12].resistance===240&&p.wires.every(goodWire)&&
+    l.steps.every((s,j)=>pair(s)===endpoints[j]&&s.role===roles[j]&&
+     s.color===colors[j]&&s.hint===p.wires[j].tutorialHint&&s.why===p.wires[j].tutorialWhy)&&
+    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
+     m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>12)&&
+    l.beginnerSteps.every((s,j)=>s===originals[j])&&
+    l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&
+    l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+    l.quiz.why===oldQuiz.why&&l.safety===safety&&
+    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+    review.componentIds?.length===9&&review.componentIds.every((v,j)=>v===[
+     'arduino-bench-supply','sensor-ptc','resistor','lm358p-opamp-a',
+     'resistor','resistor','unit-ut33d-plus','test-probe-red','test-probe-black'][j])&&
+    review.titleTopologyIssue===null&&
+    review.titleTopologyStatus==='PTC_THERMAL_LOADED_SWITCH_SOURCE_ALIGNED'&&
+    thermal?.supplyV===24&&thermal.referenceV===12&&thermal.ptcR25Ohm===1000&&
+    thermal.betaPerC===.025&&thermal.r1Ohm===2000&&
+    thermal.nominalThresholdC===52.73&&thermal.gateDividerOhm?.[0]===10000&&
+    thermal.gateDividerOhm?.[1]===10000&&thermal.loadOhm===240&&
+    thermal.manufacturerCalibrated===false&&thermal.fullNodeSuiteExecuted===false&&
+    review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+    review.independentPedagogicalAcceptance===false&&
+    review.manufacturerCalibrationVerified===false&&
+    unaccepted(review.simulationAcceptance)&&unaccepted(review.visualAcceptance)&&
+    unaccepted(review.nativeDynamicAcceptance)&&
+    unaccepted(review.manufacturerGeometryAccepted)&&
+    unaccepted(review.physicalSafetyAccepted)&&
+    l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.fullyRich===false&&
+    l.practiceGuide?.physicalTestAccepted===false&&
+    l.practiceGuide?.pedagogicalAcceptance===false&&
+    l.practiceGuide?.steps?.length===8);
+  if(!valid)throw Error('SC144 canonical PTC LM358P IRF540N thirteen-part nineteen-wire source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'PTC B1 sanal R25 1 kΩ ve 0,025/°C üstel katsayı: 35 °C yaklaşık 1,284 kΩ, 65 °C yaklaşık 2,718 kΩ.',
+   'PTC sıcaklıkla direnci artar; G1 24 V / B1 üst kol ve 2 kΩ R1 alt kol ile U1/2 IN− gerilimi düşer.',
+   '35 °C sensör IN− yaklaşık 14,62 V, 65 °C IN− yaklaşık 10,17 V; yönü NTC U1/3 IN+ dersinden farklıdır.',
+   'R2 ve R3 10 kΩ referans bölücüsü LM358P U1 pin 3 IN+ üzerinde 12 V tutar.',
+   'LM358P U1 1=OUT, 2=IN− sensör, 3=IN+ referans, 4=0 V, 8=V+ pinlerini ayırt et.',
+   'Sanal eşik yaklaşık 52,73 °C: IN− 12 V altına inince U1/1 OUT yükselir; histerezis eklenmemiştir.',
+   'U1/1 OUT → RG 10 kΩ → IRF540N Q1/G ve RP 10 kΩ → G1/M gate dönüşünü göster.',
+   'MOSFET gate sıcak durumda yaklaşık 11 V; gerçek LM358P çıkış salınımı veya IRF540N termal garantisi değildir.',
+   'G1/P → H1 240 Ω → Q1/D-S → 0 V yük yolu ayrı, sanal ON yaklaşık 100 mA olur.',
+   '35→65→35 °C deneyinde H1 OFF→ON→OFF; soğutunca başlangıç durumuna döner.',
+   'UT33D+ DCV kırmızı ve siyah sanal problarıyla OUT düğümünü ölç: temassız prob OL, gerçek aynı düğüm 0 V.',
+   '19 terminal kablosunu tek tek kopar; ölçü aleti PLUG kablosu yük anahtarlamasını kesmek zorunda değildir.',
+   'PTC sensör, R1/R2/R3 ve gate pull-down kopuklarında belirsiz yüzer girişin güvenli OFF olduğunu varsayma.',
+   'PTC/ref/gate/drain şöntleri ve MOSFET D-S bypass kabul edilmiş öğretim topolojisi değildir.',
+   'STOP/clear ve aynı now deneyini ardından Farklı Kaydet/parse ile tekrar aç; kaynak şablonunu koru.',
+   'PTC toleransı, Schmitt histerezisi, LM358P çıkış kapasitesi, IRF540N termal, Windows/Edge, üretici ve bağımsız kabul NOT_RUN/REVIEW.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((step,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(step).replace('>',' → ')+
+    ' ('+step.role+'). '+step.why),
+    '35/65/35 °C PTC ve 12 V IN+ LM358 referansını karşılaştır; H1 OFF/ON/OFF gözle.',
+    'R1 2 kΩ, RG/RP 10 kΩ gate ve H1 240 Ω yük yolunu ayrı kur.',
+    'Temassız UNI-T probları OL, gerçek aynı düğüm 0 V; yanlış pin2/3 karşılaştırmayı ters çevirir.',
+    '19 ayrı kopuk ve 21 şönt deneyi yap; yüzer girişleri fiziksel fail-safe sayma.',
+    'STOP/clear, same-now, Farklı Kaydet/parse; gerçek üretici/Windows kabulü NOT_RUN.'],
+   observations:['PTC sıcaklıkla artar, IN− 14,62 V→10,17 V düşer ve 12 V IN+ referansının altına iner.',
+    'LM358 U1/1 OUT / RG/RP / Q1 gate yaklaşık 11 V; H1 sanal akımı 100 mA.',
+    'Açık prob OL, gerçek aynı düğüm 0 V; 52,73 °C eşiği fiziksel emniyet sertifikası değildir.']};
+  l.quiz={question:'PTC 35 °C’den 65 °C’ye ısıtılırken LM358P IN−/pin 2 ve IRF540N H1 sanal yükü nasıl değişir?',
+   options:['PTC direnci 1,284 kΩ→2,718 kΩ artar; IN− 14,62→10,17 V ile sabit 12 V IN+ altına düşer ve H1 OFF→ON (~100 mA) olur.',
+    'PTC sıcaklıkla düşer, IN+ pin 3 sensöre bağlıdır ve H1 her zaman OFF kalır.',
+    'Bu sanal deney fiziksel LM358P/IRF540N termal ve Schmitt histerezis güvenliğini PASS onaylar.'],
+   answer:0,why:'PTC/R1 2 kΩ bölücüsü ısınınca IN−/2 gerilimini düşürür; R2/R3 referansı IN+/3 12 V kalır. U1 OUT RG/RP gate bölücüsü ile Q1/H1 sanal yükünü çalıştırır.'};
+  l.pedagogyReview={...review,version:'20261201-sc144-ptc-lm358-mosfet1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalSafetyAccepted:false,physicalAcceptance:false,windowsVisualAcceptance:false,
+   independentPedagogicalAcceptance:false,manufacturerCalibrationVerified:false,
+   manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC144_VIRTUAL_PTC_LM358_MOSFET_FLOATING_INPUT_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);
