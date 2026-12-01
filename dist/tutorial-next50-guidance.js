@@ -2261,6 +2261,124 @@ for(let i=0;i<50;i++){
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC145_VIRTUAL_K_TC_CJC_DISPLAY_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
  }
+ // SC146: the authored three-lead PT100 is a resistance-temperature display,
+ // not a thermocouple mV source or a validated mains-connected safety device.
+ // Its same-ID conceptual outline and outline-025 donor remain independent.
+ if(i===24&&(l.project?.projectId==='tutorial-session-source-sensor-analog-apps-src-04'||
+    review.titleTopologyStatus==='PT100_THREE_WIRE_VIRTUAL_TERMINAL_ALIGNED'||
+    l.project?.components?.some(c=>c.id==='pt'&&c.typeId==='sensor-pt100')||
+    l.kind==='wiring'&&l.project?.tutorialLesson?.id===id)){
+  const p=l.project,parts=[
+    ['pt','sensor-pt100','B1','PT100 · 3 telli',
+     'Fiziksel büyüklüğü veya konumu algılayıp elektriksel bilgiye dönüştüren algılama elemanıdır.'],
+    ['ctl','temperature-controller','TIC1','ENDA ET4420',
+     'Bu eleman ders başlığındaki gerçek işlevi doğrudan göstermek için seçildi.'],
+    ['g1','supply-1p','G1','230 VAC besleme',
+     'Devrenin çalışması için gerekli elektrik enerjisini sağlar.']],
+   routes=['pt/A>ctl/10','pt/B1>ctl/8','pt/B2>ctl/9','g1/L>ctl/11','g1/N>ctl/12'],
+   roles=['SIGNAL','SIGNAL','SIGNAL','L1','N'],
+   colors=['#43a047','#43a047','#43a047','#e53935','#1e88e5'],
+   originals=[
+    'Sanal PT100 üzerinde A tek uç ve B1/B2 ortak taraf uçlarını ayırt et.',
+    'Üç ayrı sanal sensör sinyal yolunun ET4420 farklı girişlerine ulaştığını gör.',
+    'ET4420 sanal PT100 seçimini ve yalnız gösterge modunu doğrula.',
+    '0 °C sıcaklıkta ideal 100 Ω ve PV≈0 °C sonucunu denetle.',
+    '25 °C sıcaklıkta ideal 109,73 Ω ve PV≈25 °C sonucunu denetle.',
+    '100 °C sıcaklıkta ideal 138,51 Ω ve PV≈100 °C sonucunu denetle.',
+    'Sanal B1/B2 eşdeğer uçlarını yer değiştir: sonuç korunmalıdır.',
+    'Yalnız yazılımda herhangi bir RTD telini kopart veya yanlış girişle eşleştir: kontrolör hata göstermelidir; fiziksel kablo telafisi onaylı değildir.'
+   ],
+   originalQuiz={
+    question:'3 telli sanal PT100 ölçümünde hangi ifade doğrudur?',
+    options:['0 °C için yaklaşık 100 Ω olur; üç ayrı tel doğruysa ideal sıcaklık PV okunur.',
+     'PT100 ısı artınca sıfır direnç olur.',
+     'PT100 termokupl gibi aynı sensör mV gerilimini üretir.'],
+    why:'PT100 bir direnç sıcaklık sensörüdür. Yazılım ayrı üç kabloyu denetler ama gerçek kablo telafisi yapmaz.'},
+   safety='Yalnız sanal PT100 ölçüm ve sıcaklık görüntüleme deneyidir; gerçek enerjili şebeke/donanım bağlantısı ve üretici fiziksel kabulü yoktur.',
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   accepted=x=>x===undefined||x===false,
+   model=review.mq07Pt100ThreeWire,
+   valid=!!(l.title==='PT100 uygulaması'&&l.kind==='wiring'&&
+    l.workspaceMode==='control'&&p?.workspaceMode==='control'&&
+    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
+    p.referenceOnly!==true&&p.components?.length===3&&p.wires?.length===5&&
+    p.junctions?.length===0&&l.steps?.length===5&&l.materials?.length===3&&
+    l.beginnerSteps?.length===8&&
+    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&
+      c.ref===parts[j][2]&&c.label===parts[j][3])&&
+    p.components[0].temperature===25&&
+    p.components[1].mq07Pt100ThreeWireInput===true&&
+    p.components[1].instrumentSettings?.input==='PT100'&&
+    p.components[1].instrumentSettings?.supply==='UV'&&
+    p.components[1].instrumentSettings?.displayOnly==='on'&&
+    p.components[1].instrumentSettings?.set===150&&
+    p.components[1].instrumentSettings?.filter===1&&
+    p.wires.every((w,j)=>pair(w)===routes[j]&&w.role===roles[j]&&
+     w.color===colors[j]&&typeof w.tutorialWhy==='string'&&w.tutorialWhy.length>12)&&
+    l.steps.every((s,j)=>pair(s)===routes[j]&&s.role===roles[j]&&
+     s.color===colors[j]&&s.hint===p.wires[j].tutorialHint&&
+     s.why===p.wires[j].tutorialWhy)&&
+    l.materials.every((m,j)=>m.componentId===parts[j][0]&&
+     m.typeId===parts[j][1]&&m.label===p.components[j].label&&
+     m.why===parts[j][4])&&
+    l.beginnerSteps.every((s,j)=>s===originals[j])&&
+    l.quiz?.question===originalQuiz.question&&l.quiz?.answer===0&&
+    l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===originalQuiz.options[j])&&
+    l.quiz.why===originalQuiz.why&&l.safety===safety&&
+    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
+    review.titleTopologyIssue===null&&
+    review.titleTopologyStatus==='PT100_THREE_WIRE_VIRTUAL_TERMINAL_ALIGNED'&&
+    review.componentIds?.length===3&&review.componentIds.every((v,j)=>v===parts[j][1])&&
+    model?.nominalOhmAt0C===100&&model.leadCount===3&&
+    model.explicitWirePresenceChecked===true&&model.physicalLeadCompensationVerified===false&&
+    model.isolatedNativeSourceVerified===true&&model.fullNodeSuiteExecuted===false&&
+    review.physicalAcceptance===false&&review.windowsVisualAcceptance===false&&
+    review.independentPedagogicalAcceptance===false&&
+    review.manufacturerCalibrationVerified===false&&
+    ['simulationAcceptance','visualAcceptance','nativeDynamicAcceptance',
+     'manufacturerGeometryAccepted','physicalSafetyAccepted'].every(k=>accepted(review[k]))&&
+    l.practiceGuide?.virtualOnly===true&&l.practiceGuide?.fullyRich===false&&
+    l.practiceGuide.physicalTestAccepted===false&&
+    l.practiceGuide.pedagogicalAcceptance===false&&l.practiceGuide.steps?.length===8);
+  if(!valid)throw Error('SC146 canonical PT100 three-part five-wire source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,
+   'PT100 B1 sensöründe A tek uçtur, B1/B2 aynı RTD tarafını temsil eder; üç ayrı tel TIC1 10/8/9 girişine gider.',
+   'Sanal G1/L → TIC1/11 ve G1/N → TIC1/12 güç yolları, PT100 üç SIGNAL ucundan ayrıdır.',
+   '0 °C ideal RTD=100 Ω ve PV≈0 °C; sensör direncini termokupl mV gerilimiyle karıştırma.',
+   '25 °C ideal RTD≈109,734656 Ω ve PV≈25 °C; üç telli gerçek kurşun direnç telafisi modellenmez.',
+   '100 °C ideal RTD≈138,5055 Ω ve PV≈100 °C; gerçek kalibrasyon veya üretici toleransı onaylı değildir.',
+   'B1/B2 sensör uçlarını ET4420 8/9 arasında meşru biçimde değiştir; sonuç yine aynı olmalıdır.',
+   'PT100 A, B1, B2, L ve N kablolarını tek tek çıkar; kontrolör giriş veya besleme hatasını ayrı gösterir.',
+   'PT100 A/B1/B2 kablolarını birbirine ya da 230 V L/N ağına köprülemek üç ayrı ölçüm hattı deneyi değildir.',
+   'ET4420 yalnız displayOnly modunda PV gösterir; röle, SSR, yük veya sıcaklık emniyet döngüsü çalıştırmaz.',
+   'Aynı now içinde 0→25→100→25 °C değişimini, STOP/clear ve Farklı Kaydet ile kişisel kopyayı karşılaştır.',
+   'Sanal G1 görüntüsel 230 VAC beslemedir; gerçek şebeke bağlama, hat kompanzasyonu, Windows/Edge ve fiziksel/bağımsız kabul NOT_RUN/REVIEW.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,
+   steps:[...l.steps.map((s,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(s).replace('>',' → ')+
+     ' ('+s.role+'). '+s.why),
+    '0/25/100 °C sanal PT100 dirençleri 100/109,735/138,5055 Ω; ET4420 yalnız °C PV gösterir.',
+    'B1 ve B2 sensör tarafında eşdeğerdir; 8/9 girişinde değiştirilebilir ama tel köprüsü ayrı değildir.',
+    'Üç RTD sinyal ucu 230 VAC L/N beslemesinden kesin ayrıdır; köprüyü editörde deneme.',
+    'Beş kablonun her birini ayrı koparıp sensör/besleme hatası, same-now ve STOP/clear durumlarını incele.',
+    'Farklı Kaydet ve parse yalnız düzenlenebilir kopyada; fiziksel telafiyi/Windows testini PASS sayma.'],
+   observations:['A→10, B1→8, B2→9 üç SIGNAL; L→11 faz ve N→12 nötr güç terminalidir.',
+    'İdeal 0→25→100 °C 100→109,735→138,5055 Ω ve PV 0→25→100 °C.',
+    'Kopuk/şönt RTD girişi hata; displayOnly gerçek SSR/röle veya üretici güvenlik sertifikası değildir.']};
+  l.quiz={question:'Sanal 3 telli PT100 için 0/25/100 °C dirençleri ve TIC1 girişleri hangisidir?',
+   options:['100/109,735/138,5055 Ω; A→10, B1→8, B2→9, TIC1 yalnız PV gösterir.',
+    '0/3,096/7,138 mV; PT100 bir K termokupldur ve 9/10 tek başına yeterlidir.',
+    'PT100 A/B1/B2 uçlarını L/N 230 V terminallerine kısa bağlamak üretici emniyet kabulüdür.'],
+   answer:0,why:'PT100 direnç temellidir: 0/25/100 °C için ideal 100/109,735/138,5055 Ω. B1/B2 eşdeğer RTD tarafı olsa da üç tel ayrı kalır; ET4420 displayOnly, fiziksel hat telafisi veya üretici kabulü değildir.'};
+  l.pedagogyReview={...review,version:'20261201-sc146-pt100-three-wire1',
+   componentIds:parts.map(x=>x[1]),codeImplemented:true,
+   simulationAcceptance:false,visualAcceptance:false,nativeDynamicAcceptance:false,
+   physicalAcceptance:false,physicalSafetyAccepted:false,
+   windowsVisualAcceptance:false,independentPedagogicalAcceptance:false,
+   manufacturerCalibrationVerified:false,manufacturerGeometryAccepted:false};
+  l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
+   nativeAcceptanceRequired:true,
+   nativeReviewReason:'SC146_VIRTUAL_PT100_3WIRE_NO_LEAD_COMPENSATION_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
 }
 L._next50Guidance=true;
 })(typeof window==='undefined'?globalThis:window);

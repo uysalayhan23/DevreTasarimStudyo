@@ -36,6 +36,23 @@
   const thermalProject=p=>sc143Project(p)||sc144Project(p);
   const sc145Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
     p?.components?.length===6;
+  const sc146Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-04';
+  // Three equivalent RTD sensor-side contacts do not authorize a *wire*
+  // bridge between independent measurement leads, nor a 230 VAC bridge.
+  function sc146SeparateNets(project,from,to,ignoreWireId){
+    if(!sc146Project(project))return true;
+    const parents=new Map(),find=k=>{
+      if(!parents.has(k))parents.set(k,k);
+      let x=k;while(parents.get(x)!==x)x=parents.get(x);
+      while(parents.get(k)!==k){const n=parents.get(k);parents.set(k,x);k=n}return x;
+    };
+    const join=(a,b)=>{const x=find(key(a)),y=find(key(b));if(x!==y)parents.set(x,y)};
+    for(const w of project.wires||[])if(w.id!==ignoreWireId&&
+      w.role!=='MECHANICAL'&&!w.mechanical&&!w.probeLead)join(w.from,w.to);
+    join(from,to);
+    const anchors=['pt/A','pt/B1','pt/B2','g1/L','g1/N'];
+    return new Set(anchors.map(s=>{const [c,p]=s.split('/');return find(key({c,p}))})).size===anchors.length;
+  }
   function sc145SeparateNets(project,from,to,ignoreWireId){
     if(!sc145Project(project))return true;
     const parents=new Map(),find=k=>{
@@ -262,6 +279,8 @@
       return {ok:false,reason:'Sanal NTC/PTC algılama, LM358 karşılaştırıcı ve MOSFET güç/gate netleri kısa devreyle birleştirilemez.'};
     if(!sc145SeparateNets(project,from,to,ignoreWireId))
       return {ok:false,reason:'SC145 termokupl mV sensör uçları ile 230 V besleme ve birbirinden ayrı girişler kısa devreyle birleştirilemez.'};
+    if(!sc146SeparateNets(project,from,to,ignoreWireId))
+      return {ok:false,reason:'SC146 PT100 üç ayrı sanal ölçüm teli ile 230 V besleme netleri köprülenemez.'};
     const socketCheck=Leads.check(project,byId,from,to,ignoreWireId);if(!socketCheck.ok)return socketCheck;
     const lead=Leads.info(project,byId,{from,to});if(lead)return {ok:true,...lead,probeLead:true};
     const graph=analyze(project,byId,{ignoreWireId});if(graph.invalidCatalog)return {ok:false,reason:'Katalog terminal listesi bozuk.'};const a=graph.at(from),b=graph.at(to);

@@ -24,11 +24,36 @@
   if(pt&&d.instrument==='et4420'&&c.mq07Pt100ThreeWireInput===true){
    const sensors=project.components.filter(s=>byId[s.typeId]?.id==='sensor-pt100'&&byId[s.typeId]?.ptWires===3);
    if(sensors.length!==1)return {error:'PT100 3 telli sensör eksik / belirsiz'};
-   const s=sensors[0],has=(a,b)=>project.wires.some(w=>
+   const s=sensors[0],sc146=project?.tutorialLesson?.id==='sensor-analog-apps-src-04'&&
+     c.id==='ctl'&&s.id==='pt';
+   let findWire;
+   if(sc146){
+     // Wire-only paths include a valid junction split; intrinsic B1–B2 RTD
+     // metal equivalence must never stand in for either missing lead edge.
+     const parents=new Map(),find=k=>{
+       if(!parents.has(k))parents.set(k,k);
+       let x=k;while(parents.get(x)!==x)x=parents.get(x);
+       while(parents.get(k)!==k){const n=parents.get(k);parents.set(k,x);k=n}return x;
+     };
+     for(const w of project.wires||[]){if(w.mechanical||w.role==='MECHANICAL'||w.probeLead)continue;
+       const a=JSON.stringify(w.from?.j?['j',w.from.j]:['p',w.from?.c,w.from?.p]);
+       const b=JSON.stringify(w.to?.j?['j',w.to.j]:['p',w.to?.c,w.to?.p]);
+       const x=find(a),y=find(b);if(x!==y)parents.set(x,y);
+     }
+     findWire=(id,p)=>find(JSON.stringify(['p',id,p]));
+   }
+   const has=(a,b)=>sc146?findWire(s.id,a)===findWire(c.id,b):project.wires.some(w=>
     w.from?.c===s.id&&w.from.p===a&&w.to?.c===c.id&&w.to.p===b||
     w.to?.c===s.id&&w.to.p===a&&w.from?.c===c.id&&w.from.p===b);
    const paired=has('B1','8')&&has('B2','9')||has('B1','9')&&has('B2','8');
    if(!has('A','10')||!paired)return {error:'PT100 3 telli giriş bağlantısı eksik / yanlış'};
+   if(sc146){
+     const anchors=['pt/A','pt/B1','pt/B2','g1/L','g1/N'];
+     const roots=anchors.map(s=>{const [id,p]=s.split('/');return findWire(id,p)});
+     if(new Set(roots).size!==roots.length||
+        ['8','9','10'].some(p=>net.at(c,p).some(a=>a.type==='ac')))
+       return {error:'PT100 üç telli giriş kısa devre / 230 V şebeke köprüsü'};
+   }
    const value=num(s.temperature,-200,850,25);
    return {value,source:s.id,resistance:T.resistance(value),leadModel:'ideal-3-wire-no-resistance-compensation'};
   }
@@ -109,9 +134,11 @@
   const din=same(net,c,'6',c,'7'),dinFn=cfg(c,'din','none'),manual=cfg(c,'mode','auto')==='manual'||din&&dinFn==='manual',second=cfg(c,'secondSet','off')==='on'||din&&dinFn==='second';
   const lo=Number(cfg(c,'setLow',0)),hi=Number(cfg(c,'setHigh',600)),sp=num(cfg(c,second?'set2':'set',400),lo,Math.max(lo,hi),400),heat=cfg(c,'direction','heat')==='heat',pb=num(cfg(c,'pb',4),0,100,4),hy=num(cfg(c,'hy',2),1,50,2);
   let pid=c._pid||{at:now,start:now,integral:0,lastPV:pv,power:0,filtered:pv};
-  const sc145Display=project?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
-    c.id==='ctl'&&cfg(c,'displayOnly','off')==='on';
-  if(!error&&Number.isFinite(pv)&&sc145Display){
+  const authoredDisplay=c.id==='ctl'&&cfg(c,'displayOnly','off')==='on'&&(
+    project?.tutorialLesson?.id==='sensor-analog-apps-src-03'||
+    project?.tutorialLesson?.id==='sensor-analog-apps-src-04'&&
+      c.mq07Pt100ThreeWireInput===true&&cfg(c,'input','')==='PT100');
+  if(!error&&Number.isFinite(pv)&&authoredDisplay){
    // The authored display-only lesson has no PID-controlled process to wait
    // for; a same-now changed virtual junction must update PV immediately.
    pid.filtered=pv;pid.lastPV=pv;pid.at=now;pid.power=0;

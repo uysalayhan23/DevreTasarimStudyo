@@ -643,6 +643,20 @@
       "note": "SC145 authored 6 parca/6 terminal kablosu K tipi termokupl TC1, TIC1 ET4420 UV/displayOnly, G1 230VAC sanal kaynak, UNI-T V1 ve iki probe. Test-first 11 testte 3 PASS/8 RED; yanlis +2/-2 katalog beklentisi duzeltilerek gercek 7 RED izole edildi: detached probe sahte 0mV, same-now stale PV, 5/6 termokupl ve sebekeyi kisa baglayan editor, TC short ve AC sensor bridge native false PV, 4/6 pedagojik terminal uygulama, forged source/acceptance. Dar SC145 editor 4 ayrik TC+/TC-/L/N net, multimeter OL, Instruments display-only same-now ve short/input AC guard, exact i23 authored 6/6 acceptance, 8 ozgun adim ve 15 sanal deney/6/6 pratik; alternate outline-029 ve SC144 kaynak korunur. Fiziksel kabul yok."
     },
     {
+      "lessonId": "sensor-analog-apps-src-04",
+      "sequence": 146,
+      "status": "REVIEW",
+      "sourcePath": "dist/tutorial-next50-guidance.js",
+      "sourceBlobSha": "44374d6a00cc8030d8ca63f28e6f31fc9c42da2d",
+      "pending": [
+        "SC146 PT100 B1 üç telli sanal 0/25/100 °C = ideal 100/109,734656/138,5055 ohm; gerçek hat direnci telafisi, RTD toleransı ve ENDA ET4420 üretici/elektriksel kalibrasyon kabulü NOT_RUN/REVIEW",
+        "Windows/Edge 3D gerçek üç terminal, kablo ve 230 VAC görsel ayrımı, canlı Farklı Kaydet/yeniden açma, bağımsız öğretim ve fiziksel güvenlik NOT_RUN/REVIEW; Node/ZIP PASS bu kapıları kapatmaz",
+        "SC331 K1 A1/A2 START'sız yeniden çalışma OPEN/BLOCKED/REVIEW; normal 3000 ms STOP, Siemens 3RH2911 NC21/22, SC137 SG-held SP-release retrigger ve Golden korunur. 276 ile önceki 279 tarihsel FAIL üç kayıt farkı REVIEW",
+        "SC146 doğrulanmış yerel 15 dosya yaması GitHub main'e henüz teslim edilmedi: bu turdaki açık gönderim izni yalnız SC145 sekiz dosyasını kapsıyordu; canlı expected SHA ve yeni açık izin gerekiyor"
+      ],
+      "note": "SC145 5bed176f21e5af4f7037fee2af53c4b7b40522a1 uzak main parent/tree/8 blob doğrulandıktan sonra SC146 authored 3 katalog cihazı ve pt/A>ctl/10, pt/B1>ctl/8, pt/B2>ctl/9, g1/L>ctl/11, g1/N>ctl/12 beş rol/renk terminal hattı değiştirilmeden korundu. TEST-FIRST 10 hedefli 3 PASS/7 RED; junction split, ek eleman guardı, birleşik kaynak sahteciliği, offline cache testleri ayrıca önce RED oldu. Yalnız SC146 editor beş ayrık PT100/L/N tel-net köprüsü koruması; Native üç telli junction path, sensör–AC short fail-closed ve same-now display PV; pedagojide 8 özgün adım +11 deney, 5/5 terminal pratiği ve ohm/°C quiz; HTML→bootstrap→mode yeni kaynak sürüm anahtarları, beş ilgili eski cache-test beklentisi mevcut gerçek rev ile eşitlendi. Hedefli 14/14 PASS, SC145 temiz 5372/5095 PASS/276 FAIL/1 SKIP bazına karşı SC146 tam 5386/5109 PASS/276 birebir aynı tarihsel FAIL/1 SKIP ve 0/0 yeni/kaybolan; check 1005/132/738/75, ZIP621 CRC/extracted her SHA PASS. Fiziksel/Windows/manufacturer/bağımsız kabul yok, COMPLETE 0/1686, tarihsel77. Bu kayıt SC146 yerel yamasının uzak teslimi değildir."
+    },
+    {
       "lessonId": "plc-hardware-programming-src-21",
       "sequence": 331,
       "status": "REVIEW",
