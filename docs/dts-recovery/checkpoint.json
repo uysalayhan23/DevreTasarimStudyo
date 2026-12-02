@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "PARTIAL_BLOCKED",
+  "source_commit": "890d9c9b3cb1a9d5562460404e1cb52e8ecbb662",
+  "source_tree": "5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
+  "source_parent": "5bed176f21e5af4f7037fee2af53c4b7b40522a1",
+  "total": 1690,
+  "local_verified": 1633,
+  "missing": 57,
+  "missing_by_group": {
+    "tests": 41,
+    "evidence": 13,
+    "root": 3
+  },
+  "dist": {
+    "files": 533,
+    "tree": "5f544f63c1a229fd0b840a023dd6d61895cb74bc"
+  },
+  "scripts": {
+    "files": 50,
+    "tree": "242b79a2046882deeefd86e09b682d38b8e9edbe"
+  },
+  "archive": {
+    "name": "DTS_SC146_Kismi_Kurtarma_1633_20261202.zip",
+    "sha256": "5398ab34f37da8c29b43b7746e79e7fa11960ec410ee1976559dae6b2dd37333",
+    "size": 90247981,
+    "crc": "PASS",
+    "verified_blobs": 1633,
+    "storage": "conversation/library backup; not GitHub binary upload"
+  },
+  "fallback": {
+    "name": "DTS_SC146_Kismi_Kurtarma_1630_20261202.zip",
+    "sha256": "3116311b523921d8196e9cdc8f029a08722f290e065fd988f8e695931895d795",
+    "verified_blobs": 1630,
+    "library_confirmed": true
+  },
+  "tests": {
+    "SC112_114": {
+      "pass": 9,
+      "total": 9,
+      "sha256": "8e5f7b8ecd997818f0288be65ae0fca8a17606010973c7c263de6f26ffd5009d"
+    },
+    "SC331": {
+      "pass": 29,
+      "total": 29,
+      "sha256": "df29437951bfcdc8af8fcb809092e577354274b5a5fe78c55112ad08dc974b46"
+    },
+    "recovery": {
+      "pass": 7,
+      "total": 7,
+      "sha256": "dd17881f4bbda7ed7aca2af6596dda8ff88adf30cefa93f6962c1fb0178aa830"
+    },
+    "full_regression": "NOT_RUN",
+    "acceptance_gate": "NOT_RUN",
+    "check": "NOT_RUN",
+    "distribution_zip": "NOT_RUN"
+  },
+  "SC331": "OPEN/BLOCKED/REVIEW",
+  "source_code_changed": false,
+  "source_commit_authorized": false,
+  "write_scope": "handoff metadata, manifest, proof, candidate archive only",
+  "automation_changed": false
+}
