@@ -88,5 +88,25 @@
     "verified_blobs": 1640,
     "storage": "working container; GitHub immutable source pin and manifests; not binary upload"
   },
-  "independent_agents": "NOT_RUN (tool unavailable)"
+  "independent_agents": "NOT_RUN (tool unavailable)",
+  "supplemental_delta_sc118_120": {
+    "date": "2026-12-02",
+    "archive": {
+      "name": "DTS_SC146_Kurtarma_Delta_SC118_120_20261202.zip",
+      "size": 7559,
+      "sha256": "5bf77ab904fe8024374937c0aec5d17d048af7bb0c7e66e5a4b1b3e52de0fa0f",
+      "storage": "Library upload confirmed",
+      "crc": "PASS"
+    },
+    "manifest": "recovered_delta_sc118_120.tsv",
+    "new_verified": 3,
+    "current_local_verified": 1633,
+    "historical_checkpoint": 1645,
+    "combined_verified": false,
+    "remaining_after_combining": 42,
+    "local_missing": 57,
+    "recovery_tests": "7/7 PASS",
+    "log_sha256": "9e46809fbf72a3b0d5f24fbe45060e509cbf2baee19e0ac72b36abc65f0b4aad",
+    "automation": "GET 404; not changed"
+  }
 }
