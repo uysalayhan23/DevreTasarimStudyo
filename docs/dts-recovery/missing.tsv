@@ -25,10 +25,6 @@ bab54d66bbfe8569e413e9e9c87935f6a252c1c8	tests/tutorial-sc107-socket-pe-visual-c
 951a8cb567c5a74feaa2f145fd88d6246ca7a052	tests/tutorial-sc109-insulation-megohm-reference.test.cjs
 2f3a3d3c1dc0c8087af25d3ca5bb4552a101e6e8	tests/tutorial-sc110-lightning-protection-reference.test.cjs
 cfd92e1d6f3c8b05f9e3ee123c38aa6ab09edbbf	tests/tutorial-sc111-rcd-protection-reference.test.cjs
-0be12a676ce54363cb11504f87b03b7cbd1dafa9	tests/tutorial-sc118-light-socket-reference-preservation.test.cjs
-4660330d38bd6c399a7fdfa836ea1b8e55cee885	tests/tutorial-sc119-building-junction-source-preservation.test.cjs
-fe4bfb7f7490ac74171c00b1f7cc199e6193aacf	tests/tutorial-sc120-busbar-load-source-preservation.test.cjs
-a2808d5d7427b69a8de6c2b86275723cc1f9ec8f	tests/tutorial-sc121-telephone-terminal-source-preservation.test.cjs
 a1f806172320c8ee2fc3ba88c586036fc75d2c44	tests/tutorial-sc122-antenna-signal-source-preservation.test.cjs
 2d052f2f1ffbe9e0b9594908b5b74a0d5a3d2874	tests/tutorial-sc123-knx-smart-home-source-preservation.test.cjs
 be895231c4ccae428a1a07d8775de1fe78469c8a	tests/tutorial-sc124-relay-terminal-source-preservation.test.cjs

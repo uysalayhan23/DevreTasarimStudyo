@@ -1570,6 +1570,10 @@ a97119815ebc48a634710a999a2a5922af6d04d5	tests/tutorial-sc113-commutator-source-
 9466f9523a9dc75e191d6183415ce564a1912e1b	tests/tutorial-sc115-three-position-source-preservation.test.cjs
 bf65446f9b541bbd970a8d1d2152b1c7c4b0f5ad	tests/tutorial-sc116-isolated-bell-source-preservation.test.cjs
 9c85360f29f7e93e01704482c469a698a29ffccd	tests/tutorial-sc117-parallel-bell-source-preservation.test.cjs
+0be12a676ce54363cb11504f87b03b7cbd1dafa9	tests/tutorial-sc118-light-socket-reference-preservation.test.cjs
+4660330d38bd6c399a7fdfa836ea1b8e55cee885	tests/tutorial-sc119-building-junction-source-preservation.test.cjs
+fe4bfb7f7490ac74171c00b1f7cc199e6193aacf	tests/tutorial-sc120-busbar-load-source-preservation.test.cjs
+a2808d5d7427b69a8de6c2b86275723cc1f9ec8f	tests/tutorial-sc121-telephone-terminal-source-preservation.test.cjs
 8e44037929451ab0d1441c3d6e3c566324701a6a	tests/tutorial-sc124-sc125-native.test.cjs
 a355a0edcbf4b1312e9bb39eae09dd80bc07f20b	tests/tutorial-sc127-128-material-leads.test.cjs
 8930a94cea90a9d1fa65b2562af0c987ca1f9986	tests/tutorial-sc127-sc128-arduino-native.test.cjs
