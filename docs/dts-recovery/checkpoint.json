@@ -6,10 +6,10 @@
   "source_tree": "5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
   "source_parent": "5bed176f21e5af4f7037fee2af53c4b7b40522a1",
   "total": 1690,
-  "local_verified": 1655,
-  "missing": 35,
+  "local_verified": 1664,
+  "missing": 26,
   "missing_by_group": {
-    "tests": 32,
+    "tests": 23,
     "evidence": 0,
     "root": 3
   },
@@ -22,12 +22,12 @@
     "tree": "242b79a2046882deeefd86e09b682d38b8e9edbe"
   },
   "archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1655_20261202.zip",
-    "size": 90043210,
-    "sha256": "9c15cbe8b5bfd622a35e2d1c3e388a120822ae566d22b4f8ffc4b4b403740113",
+    "name": "DTS_SC146_Kismi_Kurtarma_1664_20261202.zip",
+    "size": 90060362,
+    "sha256": "ec9ae24a8904ff950b13445f650b73268ab57e9b7b0826a1a75acc5bd4047e05",
     "storage": "Library upload confirmed",
     "crc": "PASS",
-    "verified_blobs": 1655
+    "verified_blobs": 1664
   },
   "fallback": {
     "name": "DTS_SC146_Kismi_Kurtarma_1630_20261202.zip",
@@ -51,7 +51,7 @@
     "recovery": {
       "pass": 7,
       "total": 7,
-      "sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e"
+      "sha256": "88db06349db60032c89f585a5caebfa11e0b38db0473176294ed24612cc0cbcb"
     },
     "full_regression": "NOT_RUN",
     "acceptance_gate": "NOT_RUN",
@@ -81,12 +81,12 @@
   "write_scope": "handoff metadata, manifest, proof, candidate archive only",
   "automation_changed": false,
   "previous_archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1640_20261202.zip",
-    "sha256": "8f2a1874262b62063c206880c090d6e3a1bfe0821abe580fe100a8338fcbd06a",
-    "size": 90118781,
+    "name": "DTS_SC146_Kismi_Kurtarma_1655_20261202.zip",
+    "size": 90043210,
+    "sha256": "9c15cbe8b5bfd622a35e2d1c3e388a120822ae566d22b4f8ffc4b4b403740113",
+    "storage": "Library upload confirmed",
     "crc": "PASS",
-    "verified_blobs": 1640,
-    "storage": "working container; GitHub immutable source pin and manifests; not binary upload"
+    "verified_blobs": 1655
   },
   "independent_agents": "NOT_RUN (tool unavailable)",
   "supplemental_delta_sc118_120": {
@@ -111,27 +111,28 @@
   },
   "current_consolidated_checkpoint": {
     "date": "2026-12-02",
-    "verified": 1655,
-    "missing": 35,
+    "verified": 1664,
+    "missing": 26,
     "missing_by_group": {
-      "tests": 32,
+      "tests": 23,
       "evidence": 0,
       "root": 3
     },
     "historical_unmerged": 0,
     "archive": {
-      "name": "DTS_SC146_Kismi_Kurtarma_1655_20261202.zip",
-      "size": 90043210,
-      "sha256": "9c15cbe8b5bfd622a35e2d1c3e388a120822ae566d22b4f8ffc4b4b403740113",
+      "name": "DTS_SC146_Kismi_Kurtarma_1664_20261202.zip",
+      "size": 90060362,
+      "sha256": "ec9ae24a8904ff950b13445f650b73268ab57e9b7b0826a1a75acc5bd4047e05",
       "storage": "Library upload confirmed",
       "crc": "PASS",
-      "verified_blobs": 1655
+      "verified_blobs": 1664
     },
-    "missing_manifest": "local_missing_1655.tsv",
-    "recovered_manifest": "recovered_local_1655.tsv",
+    "missing_manifest": "local_missing_1664.tsv",
+    "missing_sha256": "108f894549b1b8424b24b1a04dc291b8becfb56e453229fd72c39b3c84317da1",
+    "recovered_manifest": "recovered_local_1664.tsv",
     "full_tree": "NOT_VERIFIED",
     "recovery_tests": "7/7 PASS",
-    "log_sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e",
+    "log_sha256": "88db06349db60032c89f585a5caebfa11e0b38db0473176294ed24612cc0cbcb",
     "automation": "GET 404; unchanged"
   },
   "historical_consolidated_1639": {
@@ -168,5 +169,30 @@
     "crc": "PASS",
     "verified_blobs": 1645,
     "storage": "working container; GitHub immutable source pin and manifests; not binary upload"
+  },
+  "historical_consolidated_1655": {
+    "date": "2026-12-02",
+    "verified": 1655,
+    "missing": 35,
+    "missing_by_group": {
+      "tests": 32,
+      "evidence": 0,
+      "root": 3
+    },
+    "historical_unmerged": 0,
+    "archive": {
+      "name": "DTS_SC146_Kismi_Kurtarma_1655_20261202.zip",
+      "size": 90043210,
+      "sha256": "9c15cbe8b5bfd622a35e2d1c3e388a120822ae566d22b4f8ffc4b4b403740113",
+      "storage": "Library upload confirmed",
+      "crc": "PASS",
+      "verified_blobs": 1655
+    },
+    "missing_manifest": "local_missing_1655.tsv",
+    "recovered_manifest": "recovered_local_1655.tsv",
+    "full_tree": "NOT_VERIFIED",
+    "recovery_tests": "7/7 PASS",
+    "log_sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e",
+    "automation": "GET 404; unchanged"
   }
 }
