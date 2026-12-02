@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "date": "2026-12-02",
-  "status": "PARTIAL_BLOCKED",
+  "status": "FULL_SOURCE_VERIFIED",
   "source_commit": "890d9c9b3cb1a9d5562460404e1cb52e8ecbb662",
   "source_tree": "5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
   "source_parent": "5bed176f21e5af4f7037fee2af53c4b7b40522a1",
   "total": 1690,
-  "local_verified": 1670,
-  "missing": 20,
+  "local_verified": 1690,
+  "missing": 0,
   "missing_by_group": {
-    "tests": 17,
+    "tests": 0,
     "evidence": 0,
-    "root": 3
+    "root": 0
   },
   "dist": {
     "files": 533,
@@ -22,12 +22,12 @@
     "tree": "242b79a2046882deeefd86e09b682d38b8e9edbe"
   },
   "archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1670_20261202.zip",
-    "size": 90075368,
-    "sha256": "2bd4d3137a98a772e32b5eac9d9c43af023a3678564d3475fcbbef336b913c0d",
+    "name": "DTS_SC146_Tam_Kaynak_1690_20261202.zip",
+    "size": 90289278,
+    "sha256": "62e2c1ee11d50b5842bdc835b4739f4f6d49318c5c7230e9feb01d43ca7a7588",
     "storage": "Library upload confirmed",
     "crc": "PASS",
-    "verified_blobs": 1670
+    "verified_blobs": 1690
   },
   "fallback": {
     "name": "DTS_SC146_Kismi_Kurtarma_1630_20261202.zip",
@@ -53,9 +53,9 @@
       "total": 7,
       "sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e"
     },
-    "full_regression": "NOT_RUN",
-    "acceptance_gate": "NOT_RUN",
-    "check": "NOT_RUN",
+    "full_regression": "STARTED_NO_FINAL_TAP_AT_CHECKPOINT",
+    "acceptance_gate": "PASS 0/1686 COMPLETE; historical 77; 70 records/25 evidence",
+    "check": "PASS 1005/132/738/75",
     "distribution_zip": "NOT_RUN",
     "SC115_117": {
       "pass": 9,
@@ -81,12 +81,12 @@
   "write_scope": "handoff metadata, manifest, proof, candidate archive only",
   "automation_changed": false,
   "previous_archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1664_20261202.zip",
-    "size": 90060362,
-    "sha256": "ec9ae24a8904ff950b13445f650b73268ab57e9b7b0826a1a75acc5bd4047e05",
+    "name": "DTS_SC146_Kismi_Kurtarma_1670_20261202.zip",
+    "size": 90075368,
+    "sha256": "2bd4d3137a98a772e32b5eac9d9c43af023a3678564d3475fcbbef336b913c0d",
     "storage": "Library upload confirmed",
     "crc": "PASS",
-    "verified_blobs": 1664
+    "verified_blobs": 1670
   },
   "independent_agents": "NOT_RUN (tool unavailable)",
   "supplemental_delta_sc118_120": {
@@ -111,30 +111,27 @@
   },
   "current_consolidated_checkpoint": {
     "date": "2026-12-02",
-    "verified": 1670,
-    "missing": 20,
+    "verified": 1690,
+    "missing": 0,
     "missing_by_group": {
-      "tests": 17,
+      "tests": 0,
       "evidence": 0,
-      "root": 3
+      "root": 0
     },
-    "historical_unmerged": 0,
     "archive": {
-      "name": "DTS_SC146_Kismi_Kurtarma_1670_20261202.zip",
-      "size": 90075368,
-      "sha256": "2bd4d3137a98a772e32b5eac9d9c43af023a3678564d3475fcbbef336b913c0d",
+      "name": "DTS_SC146_Tam_Kaynak_1690_20261202.zip",
+      "size": 90289278,
+      "sha256": "62e2c1ee11d50b5842bdc835b4739f4f6d49318c5c7230e9feb01d43ca7a7588",
       "storage": "Library upload confirmed",
       "crc": "PASS",
-      "verified_blobs": 1670
+      "verified_blobs": 1690
     },
-    "missing_manifest": "local_missing_1670.tsv",
-    "missing_sha256": "2062c6db759e8c0a4242a682827f13eccf7ad1fce0cafb90185624a28fb935ea",
-    "recovered_manifest": "recovered_local_1670.tsv",
-    "recovered_sha256": "5f46fdb24e1402e5134fa1394cf5afd9ddb4e4fe7d818084e5185edd4df359c9",
-    "verified_sha256": "fa4d3a098d2cdea7d1809cb2b0ee20703213d0b77c8449b91c89405f7d340760",
-    "full_tree": "NOT_VERIFIED",
-    "recovery_tests": "7/7 PASS",
-    "log_sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e",
+    "full_tree": "VERIFIED 5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
+    "verified_manifest": "verified_1690.tsv",
+    "missing_manifest": "local_missing_1690.tsv",
+    "recovered_manifest": "recovered_local_1690.tsv",
+    "prior_1670_byte_identical": true,
+    "independent_tree_verification": "PASS",
     "automation": "GET 404; unchanged"
   },
   "historical_consolidated_1639": {
@@ -222,5 +219,63 @@
     "recovery_tests": "7/7 PASS",
     "log_sha256": "88db06349db60032c89f585a5caebfa11e0b38db0473176294ed24612cc0cbcb",
     "automation": "GET 404; unchanged"
+  },
+  "historical_consolidated_1670": {
+    "date": "2026-12-02",
+    "verified": 1670,
+    "missing": 20,
+    "missing_by_group": {
+      "tests": 17,
+      "evidence": 0,
+      "root": 3
+    },
+    "historical_unmerged": 0,
+    "archive": {
+      "name": "DTS_SC146_Kismi_Kurtarma_1670_20261202.zip",
+      "size": 90075368,
+      "sha256": "2bd4d3137a98a772e32b5eac9d9c43af023a3678564d3475fcbbef336b913c0d",
+      "storage": "Library upload confirmed",
+      "crc": "PASS",
+      "verified_blobs": 1670
+    },
+    "missing_manifest": "local_missing_1670.tsv",
+    "missing_sha256": "2062c6db759e8c0a4242a682827f13eccf7ad1fce0cafb90185624a28fb935ea",
+    "recovered_manifest": "recovered_local_1670.tsv",
+    "recovered_sha256": "5f46fdb24e1402e5134fa1394cf5afd9ddb4e4fe7d818084e5185edd4df359c9",
+    "verified_sha256": "fa4d3a098d2cdea7d1809cb2b0ee20703213d0b77c8449b91c89405f7d340760",
+    "full_tree": "NOT_VERIFIED",
+    "recovery_tests": "7/7 PASS",
+    "log_sha256": "e8836c536dfd6ca7500d8cfabec470c7911770044be10e94fbca7ea1642ef04e",
+    "automation": "GET 404; unchanged"
+  },
+  "local_candidate": {
+    "status": "LOCAL_TESTED_CANDIDATE_NOT_RELEASED",
+    "scope": "SC147 LM35 5V rail role and saved-map migration only",
+    "archive": "DTS_SC147_Rail_Role_Aday_Kanit_20261202.zip",
+    "archive_size": 185088,
+    "archive_sha256": "20a91db22babcef6e40f15dd42d4c807587535a9bc0c553384f877ef6e51a74e",
+    "storage": "Library upload confirmed",
+    "patch_sha256": "ee0f9c44b78e98f3b395dd446c3359471ea8a6c96192665dd8859ddaa23c7039",
+    "base_tree": "5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
+    "candidate_tree": "79154f4f4f594452a436c048ba2039d63d540d1b",
+    "changed_blobs": {
+      "dist/conductors.js": "46425815f927cc63a84322bf265d0772d9f76dd6",
+      "dist/tutorial-pedagogy.js": "e18b758941b2f02344b2a5623f8a66214b0f4922",
+      "tests/tutorial-sc147-lm35-rail-role.test.cjs": "e6997a14f3f4134cffa7133560d8a6482abcf5a7"
+    },
+    "red": "2 FAIL / 1 PASS",
+    "red_sha256": "062cba9e2e14bcc683be24fec56ed1372eddd73322badab237be1b0ac6212c88",
+    "legacy_red": "1 FAIL / 3 PASS",
+    "legacy_red_sha256": "06553c47d3bf3e7a207c0dd9a7d5dfd53c696174175eb35d345bb4a1da656816",
+    "green": "34/34 PASS",
+    "green_sha256": "ca168e5955dabea45ed522a4d2c948274213b7e961669da0e7a3d44cb97559f4",
+    "other_lessons": "1654/1654 same serialized lesson SHA256",
+    "check": "PASS 1006/132/738/75",
+    "gate": "PASS 0 COMPLETE, historical 77, 70 records, 25 evidence",
+    "package": "621 files CRC/extracted hashes PASS; Windows execution NOT_RUN",
+    "package_sha256": "0ab108be60cc7e6b682c1d07b1b53cedf6bb06a191573311cb8173351e486c5e",
+    "full_candidate_regression": "NOT_RUN",
+    "cache": "NOT_RUN",
+    "open": "AO-to-supply shunt accepted by editor plan; native and editor test-first required; original SC147 A/B restrictions preserved; no source push"
   }
 }
