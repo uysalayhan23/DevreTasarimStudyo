@@ -106,7 +106,7 @@
   "source_code_changed": false,
   "source_commit_authorized": false,
   "write_scope": "handoff metadata, manifest, proof, candidate archive only",
-  "automation_changed": false,
+  "automation_changed": true,
   "previous_archive": {
     "name": "DTS_SC146_Kismi_Kurtarma_1670_20261202.zip",
     "size": 90075368,
@@ -489,10 +489,13 @@
   "automation_observation": {
     "enabled": true,
     "last_completed_utc": "2026-12-02T13:28:06.299553Z",
-    "next_scheduled": "2026-12-02T17:26:44+03:00",
+    "next_scheduled": "2026-12-02T18:26:44+03:00",
     "schedule_unchanged": true,
-    "observed_head": "331ac7399bc64343b7e990264acadfaafe4259e2",
-    "latest_run_id": "011435af-41ec-8332-8748-5ecbc4f1e608"
+    "observed_head": "e27ee3e4f1a5c80278c31ca115c17cedbf2f7ce3",
+    "latest_run_id": "011435af-41ec-8332-8748-5ecbc4f1e608",
+    "prompt_only_updated": true,
+    "coordination_prompt_verified": true,
+    "updated_at": "2026-12-02T15:11:48.727431+00:00"
   },
   "historical_sc147_native_guard_candidate": {
     "status": "REVIEW_LOCAL_CANDIDATE_NOT_SOURCE_DELIVERED",
@@ -1949,6 +1952,9 @@
     "live_source_merge_required": true,
     "head_change": "stop, reconcile three-way, rerun full regression",
     "protected_lab_files": true,
-    "source_delivery_separate_permission": true
+    "source_delivery_separate_permission": true,
+    "main_automation_prompt_updated": true,
+    "main_automation_schedule_unchanged": true,
+    "lab_automation_modified": false
   }
 }
