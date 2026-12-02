@@ -108,5 +108,32 @@
     "recovery_tests": "7/7 PASS",
     "log_sha256": "9e46809fbf72a3b0d5f24fbe45060e509cbf2baee19e0ac72b36abc65f0b4aad",
     "automation": "GET 404; not changed"
+  },
+  "current_consolidated_checkpoint": {
+    "date": "2026-12-02",
+    "verified": 1639,
+    "missing": 51,
+    "missing_by_group": {
+      "tests": 41,
+      "evidence": 7,
+      "root": 3
+    },
+    "historical_union": 1651,
+    "historical_unmerged": 12,
+    "other_missing": 39,
+    "archive": {
+      "name": "DTS_SC146_Kismi_Kurtarma_1639_20261202.zip",
+      "size": 90491688,
+      "sha256": "0a1b34ff034fa39874b5424c95e4ec6950994f4f856f340423914457966408b4",
+      "storage": "Library upload confirmed",
+      "crc": "PASS",
+      "verified_blobs": 1639
+    },
+    "missing_manifest": "local_missing_1639.tsv",
+    "recovered_manifest": "recovered_local_1639.tsv",
+    "full_tree": "NOT_VERIFIED",
+    "recovery_tests": "7/7 PASS",
+    "log_sha256": "88db06349db60032c89f585a5caebfa11e0b38db0473176294ed24612cc0cbcb",
+    "automation": "GET 404; unchanged"
   }
 }
