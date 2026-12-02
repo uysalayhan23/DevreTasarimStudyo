@@ -1567,6 +1567,9 @@ d7a6696f8a2f28906c6cb5ceecce88c45bf1de0a	tests/tutorial-open-collector-stateful-
 96a0f31dd1fb15c89ae0de23d68794a819dec513	tests/tutorial-sc112-single-switch-source-preservation.test.cjs
 a97119815ebc48a634710a999a2a5922af6d04d5	tests/tutorial-sc113-commutator-source-preservation.test.cjs
 8cad211887980eb9996ec0e59348ffa059751ed4	tests/tutorial-sc114-two-way-source-preservation.test.cjs
+9466f9523a9dc75e191d6183415ce564a1912e1b	tests/tutorial-sc115-three-position-source-preservation.test.cjs
+bf65446f9b541bbd970a8d1d2152b1c7c4b0f5ad	tests/tutorial-sc116-isolated-bell-source-preservation.test.cjs
+9c85360f29f7e93e01704482c469a698a29ffccd	tests/tutorial-sc117-parallel-bell-source-preservation.test.cjs
 8e44037929451ab0d1441c3d6e3c566324701a6a	tests/tutorial-sc124-sc125-native.test.cjs
 a355a0edcbf4b1312e9bb39eae09dd80bc07f20b	tests/tutorial-sc127-128-material-leads.test.cjs
 8930a94cea90a9d1fa65b2562af0c987ca1f9986	tests/tutorial-sc127-sc128-arduino-native.test.cjs
