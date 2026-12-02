@@ -6,11 +6,11 @@
   "source_tree": "5bc547b0e3bbbcdda9a284db0f5d7b38b4869b2e",
   "source_parent": "5bed176f21e5af4f7037fee2af53c4b7b40522a1",
   "total": 1690,
-  "local_verified": 1640,
-  "missing": 50,
+  "local_verified": 1645,
+  "missing": 45,
   "missing_by_group": {
-    "tests": 34,
-    "evidence": 13,
+    "tests": 32,
+    "evidence": 10,
     "root": 3
   },
   "dist": {
@@ -22,11 +22,11 @@
     "tree": "242b79a2046882deeefd86e09b682d38b8e9edbe"
   },
   "archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1640_20261202.zip",
-    "sha256": "8f2a1874262b62063c206880c090d6e3a1bfe0821abe580fe100a8338fcbd06a",
-    "size": 90118781,
+    "name": "DTS_SC146_Kismi_Kurtarma_1645_20261202.zip",
+    "sha256": "486f71ee08e91ff451a5aaf3b34209342e2d0cc569c3df91671851a25f40787a",
+    "size": 90127753,
     "crc": "PASS",
-    "verified_blobs": 1640,
+    "verified_blobs": 1645,
     "storage": "working container; GitHub immutable source pin and manifests; not binary upload"
   },
   "fallback": {
@@ -66,7 +66,13 @@
     "SC118_121": {
       "pass": 12,
       "total": 12,
-      "sha256": "9c5aed46d8cee26d33da74b2bfb5ebb7216b76056895f73f09cc608dd603b81a"
+      "sha256": "9c5aed46d8cee26d33da74b2bfb5ebb7216b76056895f73f09cc608dd603b81a",
+      "when": "previous turn"
+    },
+    "SC122_123": {
+      "pass": 6,
+      "total": 6,
+      "sha256": "1b1d9be0f6f471908f5959f5d16ba4e0ce285c5d002ca5d29dfc6d099cde82dc"
     }
   },
   "SC331": "OPEN/BLOCKED/REVIEW",
@@ -75,12 +81,12 @@
   "write_scope": "handoff metadata, manifest, proof, candidate archive only",
   "automation_changed": false,
   "previous_archive": {
-    "name": "DTS_SC146_Kismi_Kurtarma_1636_20261202.zip",
-    "sha256": "ae4704536e2eed842e731eeae531bd7f3ec66281a170ff066f691354a7ee13a1",
-    "size": 90311654,
+    "name": "DTS_SC146_Kismi_Kurtarma_1640_20261202.zip",
+    "sha256": "8f2a1874262b62063c206880c090d6e3a1bfe0821abe580fe100a8338fcbd06a",
+    "size": 90118781,
     "crc": "PASS",
-    "verified_blobs": 1636,
-    "storage": "conversation/working container; GitHub source pin and manifests; not binary upload"
+    "verified_blobs": 1640,
+    "storage": "working container; GitHub immutable source pin and manifests; not binary upload"
   },
   "independent_agents": "NOT_RUN (tool unavailable)"
 }
