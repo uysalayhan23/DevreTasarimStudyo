@@ -5,3 +5,5 @@
 .bare-end{cursor:crosshair;stroke-width:1.5}.bare-end:hover,.bare-end:focus{stroke:#075985;stroke-width:3;outline:none}
 
 #product-references{margin:12px 0;border:1px solid #bacbd7;border-radius:5px;padding:8px}#product-references summary{font-size:12px;font-weight:600;cursor:pointer}#product-references summary:focus-visible{outline:3px solid #1689ba} .product-reference{padding:8px 0;border-top:1px solid #cbd5e1;font-size:12px}.product-reference p{margin:4px 0}.product-reference a{display:block;margin:5px 0}.product-reference svg{width:100%;max-width:120px;display:block;margin:4px auto}
+
+#add-s65-base{margin:8px 0;width:100%;text-align:left}.terminal-detail{border-top:1px solid #cbd5e1;padding:6px 0}.terminal-detail span{display:block;font-size:12px}.terminal-detail button{font-size:12px;max-width:100%}
