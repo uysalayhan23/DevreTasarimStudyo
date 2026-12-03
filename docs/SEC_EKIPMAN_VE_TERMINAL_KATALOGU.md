@@ -26,3 +26,9 @@ Aynı zone içindeki ortak uzak LED eğitim modeli: Apollo 45681-200 / 45681-201
 
 ## SEC05E — adresli tek loop eğitim modeli
 `addressable-loop` sanal panelinde OUT+/OUT−/RETURN+/RETURN− ayrı ayrı kablolanır. `loop-training` altlığında IN+/IN−/OUT+/OUT− ve 1–99 sanal adres ayrı özelliklerdir; dedektör sökülse de adres altlıkta kalır. Bu sanal terminal düzeni üreticinin pinout'u, XPERT kart kodlaması veya protokol emülasyonu değildir. Apollo XPERT 7 45681-210APO ürün referansı: 100 mm çap, 16 mm eksenel derinlik; fiziksel terminal merkezleri, fotoğraf izni ve gerçek sistem uyumluluğu doğrulanmadı. Referans kartı simülasyona eklenemez. Çizim özgün eğitim görselidir.
+
+## SEC05F yerel aday
+Sanal loop izolatörü: dört bağımsız IN+/IN-/OUT+/OUT- terminali (120×100 scene birimi, fiziksel ölçü değil). Geçerli kapalı halka, iki sınır izolatörü ve kontrollü kısa devre varsayımında bölüm ayrılır; açık/kısa bileşik veya sınırsız arızada yeni alarm üretimi engellenir. Arıza kaldırılınca ideal yeniden erişim. Gerçek Apollo 55000-720APO 100×24 mm dış ölçüleri yalnız referans kartındadır; gerçek terminal merkezleri, anahtarlama, eşikler, fotoğraf ve saha uyumluluğu kabul edilmedi.
+
+## SEC05F sanal adresli ihbar
+`loopSounder` ve `loopBeacon` ayrı sanal ekipmanlar, her birinde IN+/IN−/OUT+/OUT− bağımsız uçları ve 1–99 eğitim adresi. Çıkışlar geçerli topoloji, sağlam polarite, erişim, benzersiz adres, panel alarmı ve susturulmamış durumda etkin; izolasyon bölgesindeki çıkış pasif. Statik ışıklı ihbar göstergesi, akustik/optik performans emülasyonu değil. Ürün referansı Apollo 55000-005APO Ø104×97,5 mm; gerçek montaj 51/60 mm, L+ In/L− In/L+ Out/L− Out/E etiketleri. Üretici fiziksel terminal merkezleri, fotoğraf izni, uyumluluk bilinmiyor; reference-only.
