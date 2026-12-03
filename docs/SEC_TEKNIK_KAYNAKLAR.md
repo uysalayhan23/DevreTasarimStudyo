@@ -32,3 +32,6 @@ Apollo Series 65 Optical Smoke Detector 55000-317APO resmi ürün sayfası https
 ### SEC05D ortak uzak gösterge kaynak doğrulaması
 - Apollo 39117-172/Issue 4, s.1, 45681-200, ortak uzak gösterge çizimi (üretici belgesi dağıtıcı kopyası): https://huvo.co.uk/media/pdfs/Apollo/Series-65-Base-Installation-Guide.pdf . Sayfa görüntüsü incelendi: ortak -R bağlantıları, L1 pozitif besleme notu. 
 - Apollo 39117-266/2011/Issue 2, s.1, 45681-201, ortak uzak gösterge çizimi (üretici belgesi dağıtıcı kopyası): https://huvo.co.uk/media/pdfs/Apollo/Series-65-Diode-Base-Installation.pdf . Sayfa görüntüsü incelendi: ileri diyot ve ortak dönüş çizimi. Görseller dağıtım paketine kopyalanmadı. Sanal model, elektriksel boyutlandırma veya onaylı saha bağlantısı değildir.
+
+### SEC05E adresli loop ve ürün referansı
+- Apollo XPERT 7 Base 45681-210APO, resmi ürün sayfası: https://apollo-fire.co.uk/products/xp95/base/45681-210apo-xpert-7-base/ — 100 mm ürün çapı, 16 mm derinlik, XPERT adresleme, XP95/Discovery ürün ailesi bilgisi. 2026-12-03 erişim. Üretici pin yerleşimi, fiziksel merkezler, fotoğraf dağıtım izni ve gerçek panel uyumu doğrulanmadı. Sanal 1–99 adres aralığı üretici kapasitesi iddiası değildir.
