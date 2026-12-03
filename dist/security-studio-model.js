@@ -19,7 +19,22 @@ function smoke(p,id,on){const d=dev(p,id);if(d.type!=='detector'||typeof on!=='b
 function cable(p,id,a,b){if(!validId(id)||p.cables.some(c=>c.id===id)||a===b||!Object.keys(catalog[dev(p,a).type].pins).length||!Object.keys(catalog[dev(p,b).type].pins).length)fail('Geçersiz kablo');const c={id,a,b,cores:colors.map(color=>({color,a:null,b:null,broken:false}))};p.cables.push(c);return c}
 function connect(p,id,i,a,b){const c=cab(p,id),k=core(c,i);if(a!==null)terminal(p,c.a,a);if(b!==null)terminal(p,c.b,b);Object.assign(k,{a,b})}
 // Geometry is a pure view of the four-core cable, not an electrical connection.
-function cableGeometry(p,id){const c=cab(p,id),da=dev(p,c.a),db=dev(p,c.b),index=p.cables.indexOf(c),clamp=(v,max)=>Math.max(0,Math.min(max,v)),point=(x,y)=>({x:clamp(x,space.widthScene),y:clamp(y,space.heightScene)}),end=d=>{const incident=p.cables.filter(k=>k.a===d.id||k.b===d.id),offset=(incident.indexOf(c)-(incident.length-1)/2)*46;return point(d.x+catalog[d.type].w/2+offset,d.y+catalog[d.type].h+28)},a=end(da),b=end(db),lane=clamp(Math.max(a.y,b.y)+32+index*12,space.heightScene),jacket=[a,point(a.x,lane),point(b.x,lane),b];const cores=c.cores.map((k,i)=>{const off=(i-1.5)*8,pa=point(a.x+off,a.y),pb=point(b.x+off,b.y),ta=k.a===null?null:terminal(p,c.a,k.a),tb=k.b===null?null:terminal(p,c.b,k.b),tail=(start,terminal)=>terminal?[start,point(terminal.x,start.y),terminal]:[start,point(start.x,start.y-17)];return {index:i,color:k.color,a:ta,b:tb,broken:k.broken,connected:ta!==null&&tb!==null,tailA:tail(pa,ta),tailB:tail(pb,tb)}});return {jacket,cores};}
+function cableGeometry(p,id){
+  const c=cab(p,id),index=p.cables.indexOf(c),W=space.widthScene,H=space.heightScene;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),point=(x,y)=>({x:clamp(x,0,W),y:clamp(y,0,H)});
+  // Allocate the entire fan-out row inside the sheet, rather than clamping individual
+  // conductors onto one point. Near the bottom boundary, approach from above.
+  const margin=28,pitch=52,rowPitch=46,cols=Math.floor((W-2*margin)/pitch)+1;
+  const end=d=>{const incident=p.cables.filter(k=>k.a===d.id||k.b===d.id),i=incident.indexOf(c),row=Math.floor(i/cols),col=i%cols,n=Math.min(cols,incident.length-row*cols),t=catalog[d.type],rows=Math.ceil(incident.length/cols),span=(n-1)*pitch;
+    const first=clamp(d.x+t.w/2-span/2,margin,W-margin-span),room=28+(rows-1)*rowPitch+18,sign=d.y+t.h+room<=H?1:-1;
+    return {x:first+col*pitch,y:clamp((sign>0?d.y+t.h:d.y)+sign*(28+row*rowPitch),margin,H-margin),sign};};
+  const a=end(dev(p,c.a)),b=end(dev(p,c.b));
+  const gap=32+index%8*12,la=clamp(a.y+a.sign*gap,12,H-12),lb=clamp(b.y+b.sign*gap,12,H-12),shared=a.sign===b.sign;
+  const lane=shared?(a.sign>0?Math.max(la,lb):Math.min(la,lb)):null,mid=clamp((a.x+b.x)/2,24,W-24);
+  const route=(x1,x2,offset=0)=>shared?[point(x1,a.y),point(x1,lane+offset),point(x2,lane+offset),point(x2,b.y)]:[point(x1,a.y),point(x1,la+offset),point(mid+offset,la+offset),point(mid+offset,lb+offset),point(x2,lb+offset),point(x2,b.y)];
+  const jacket=route(a.x,b.x),cores=c.cores.map((k,i)=>{const off=(i-1.5)*12,pa=point(a.x+off,a.y),pb=point(b.x+off,b.y),ta=k.a===null?null:terminal(p,c.a,k.a),tb=k.b===null?null:terminal(p,c.b,k.b),tail=(start,target,sign)=>target?[start,point(target.x,start.y),target]:[start,point(start.x,start.y-sign*17)];return {index:i,color:k.color,a:ta,b:tb,broken:k.broken,connected:ta!==null&&tb!==null,tailA:tail(pa,ta,a.sign),tailB:tail(pb,tb,b.sign),trunk:route(pa.x,pb.x,(i-1.5)*3)}});
+  return {jacket,cores};
+}
 function breakCore(p,id,i,on){if(typeof on!=='boolean')fail('Geçersiz arıza');core(cab(p,id),i).broken=on}
 function remove(p,id){const removed=dev(p,id);if(removed.type==='panel'){p.alarm=false;p.silenced=false;}for(const h of p.devices.filter(h=>h.base===id))unmount(p,h.id);p.devices=p.devices.filter(d=>d.id!==id);p.cables=p.cables.filter(c=>c.a!==id&&c.b!==id)}
 function removeCable(p,id){cab(p,id);p.cables=p.cables.filter(c=>c.id!==id)}
