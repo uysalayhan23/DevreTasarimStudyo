@@ -13,3 +13,7 @@ SEC04D ek mekanik referans — Apollo 45681-200, üretici Series 65 Engineering 
 
 ## SEC-05A
 Eski `base` 4 terminal sözleşmesi değişmedi; seçilebilir `s65-standard` eğitim profili 5 temas sunar. Her gelen/giden damar ucunu bağımsız tak/sök; ortak L2 üzerinde ayrı kayıtlar. Boş 4 damarlı kablo: sekiz boş uç. Başlık görünümünü saklama yalnız görseldir; gerçek sanal sökme komutu standart profilde hat sürekliliğini keser. Terminal yerleşimi 39117-172 Issue 4 göreli çizimidir; mm/panel uyumluluğu/vida kapasitesi onayı yok. -R ve EARTH pasif bağımsız temas, uzak gösterge ve ekran elektriksel saha modeli yok. Genel eğitim ve bilgi kartları korunur.
+
+## SEC-05B — kaynak temelli ayrı diyotlu eğitim profili ve uzak gösterge
+- `s65-diode`: Apollo 45681-201APO çizimindeki beş etiket ve L1 IN→L1 OUT Schottky diyot yönü, ideal tek yönlü erişim; göreli sanal terminal konumları, fiziksel mm merkezleri değil. Başlık takılı ideal köprü, çıkarıldığında diyot yolu ve ayrı başlık kaybı. Uyumlu gerçek panel doğrulanmadı.
+- `remoteIndicator`: özgün markasız sanal iki terminal (+/-) ve LED çizimi. Bireysel bağlantı L1 IN ve -R üzerinden yalnız aktif doğru polariteli başlıkla gösterim. Akım/gerilim, ortak gösterge, algılama eşiği ve donanım parametreleri kapsam dışı. EARTH pasif. Gerçek ürün fotoğrafı veya saha bağlantısı olarak kullanılmaz.
