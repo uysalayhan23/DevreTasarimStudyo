@@ -8,3 +8,5 @@
 
 #add-s65-base{margin:8px 0;width:100%;text-align:left}.terminal-detail{border-top:1px solid #cbd5e1;padding:6px 0}.terminal-detail span{display:block;font-size:12px}.terminal-detail button{font-size:12px;max-width:100%}
 #event-query{display:block;max-width:100%;width:100%;min-height:36px;border:1px solid #9aadb9;border-radius:5px;padding:6px;font:inherit}#event-query:focus-visible{outline:3px solid #1689ba;outline-offset:2px}#event-export{max-width:100%;white-space:normal}
+
+.matrix-scroll{max-width:100%;overflow:auto}.matrix-scroll table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.8rem}.matrix-scroll th,.matrix-scroll td{border:1px solid #aab8c5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.matrix-scroll th:first-child{width:22%}
