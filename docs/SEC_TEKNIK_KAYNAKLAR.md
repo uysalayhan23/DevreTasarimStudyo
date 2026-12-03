@@ -28,3 +28,7 @@ Apollo Series 65 Optical Smoke Detector 55000-317APO resmi ürün sayfası https
 ### SEC-05B diyotlu altlık / uzak gösterge
 - Apollo resmi ürün sayfası: https://apollo-fire.co.uk/products/series-65/base/45681-201apo-series-65-base-diode/ — 45681-201APO, L1 IN/L1 OUT Schottky diyot ve uyumlu kontrol ekipmanı gerekliliği. İncelendi 2026-12-03.
 - Apollo 39117-266/2011/Issue 2, s.1 (dağıtıcı kopyası): https://www.doriscctv.co.uk/downloads/Series%2065%20Diode%20Mounting%20Base%20Installation%20Guide.PDF — sayfa görseli incelendi, diyot yönü ve bireysel uzak LED uçları; ortak uzak LED şeması var ancak henüz modellenmedi. Fotoğraf/şema uygulama içinde yeniden yayımlanmadı. Ölçülü pin merkezi, gerçek eşik veya uyumluluk sonucu çıkarılmaz.
+
+### SEC05D ortak uzak gösterge kaynak doğrulaması
+- Apollo 39117-172/Issue 4, s.1, 45681-200, ortak uzak gösterge çizimi (üretici belgesi dağıtıcı kopyası): https://huvo.co.uk/media/pdfs/Apollo/Series-65-Base-Installation-Guide.pdf . Sayfa görüntüsü incelendi: ortak -R bağlantıları, L1 pozitif besleme notu. 
+- Apollo 39117-266/2011/Issue 2, s.1, 45681-201, ortak uzak gösterge çizimi (üretici belgesi dağıtıcı kopyası): https://huvo.co.uk/media/pdfs/Apollo/Series-65-Diode-Base-Installation.pdf . Sayfa görüntüsü incelendi: ileri diyot ve ortak dönüş çizimi. Görseller dağıtım paketine kopyalanmadı. Sanal model, elektriksel boyutlandırma veya onaylı saha bağlantısı değildir.

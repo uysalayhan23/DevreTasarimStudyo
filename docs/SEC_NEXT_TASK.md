@@ -12,3 +12,6 @@ SEC-05A teslim edildi: c3f97753dbfc9948b982a6c9e0b329ff3b175dac / cd87911d04a4c6
 
 ## SEC05C yeni öncelik
 Önce 9d2c18500c5c2468985a3eeec4aec2d76b946c40 B birleşik ağacı için geçerli tam regresyon ve güvenli teslim; ardından bu ayrı kümülatif iki-zone C adayını güncel main ile eşitle ve tam test et. C hedefli 118/118 ve Chromium başarılı; tam regresyon açık. Gerçek ürün fotoğrafı/lisans, fiziksel terminal merkezleri, ortak uzak gösterge ve daha çok zone sonraki iş. Başarılı B eski tree 779 TAP kanıtını silme veya yeni tree'nin kabulü sayma.
+
+## SEC05D
+C teslim edildi: d02c4cf055ab19f14a6d9c6dac252c3254d238be. Yeni D 4/8 zone, ortak uzak gösterge ve geniş panel geometrisi adayını canlı main ile eşitle, 8 yeni testi ve tüm eski 780 dosyanın isim/sonuç/çokluğunu karşılaştırarak tam regresyon yap. Güvenli teslim ve readback kanıtı olmadan teslim edildi deme. Ardından adresli sistem/loop stüdyosu veya eksik gerçek ürün görseli/terminal geometrisi, genel çok dönüşlü kablo güzergâhı. Gerçek saha kabulü yok. ANA/LAB/Golden/SC331/SC147 ve tüm yasaklar korunur.
