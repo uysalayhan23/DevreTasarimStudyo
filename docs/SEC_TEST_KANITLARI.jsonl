@@ -13,3 +13,5 @@
 {"stage":"SEC05A","status":"TARGETED_PASS_FULL_REGRESSION_OPEN","red":6,"green":6,"sec":58,"lab":4,"browser":"20 direct terminal clicks, 10 conductors, 8 unconnected ends, independent L2 end removal and reconnection, mounted inspection, head removal and remount, save/load, 320px and no page errors","physical_terminal_coordinates":null,"field_approved":false}
 
 {"stage": "SEC05B", "scope": "targeted only; full regression NOT_RUN", "base": "c3f97753dbfc9948b982a6c9e0b329ff3b175dac", "red": {"fail": 6}, "green": {"pass": 6}, "SEC": 64, "LAB": 4, "browser": "diode profile, downstream alarm with head missing, individual LED terminals, silence and disconnection, 320px, no page errors", "fieldApproved": false, "source": "Apollo 39117-266/2011/Issue 2 p1; official 45681-201APO page"}
+
+{"stage": "SEC05C", "new_red": 6, "new_green": 6, "targeted_expanded": 118, "full_regression": "NOT_RUN", "browser": ["six terminals", "two normal zones", "zone1 open zone2 alarm/siren", "silence", "320px", "no JS errors"], "field_acceptance": "NOT_RUN"}

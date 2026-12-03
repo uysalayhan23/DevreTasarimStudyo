@@ -17,3 +17,5 @@ Eski `base` 4 terminal sözleşmesi değişmedi; seçilebilir `s65-standard` eğ
 ## SEC-05B — kaynak temelli ayrı diyotlu eğitim profili ve uzak gösterge
 - `s65-diode`: Apollo 45681-201APO çizimindeki beş etiket ve L1 IN→L1 OUT Schottky diyot yönü, ideal tek yönlü erişim; göreli sanal terminal konumları, fiziksel mm merkezleri değil. Başlık takılı ideal köprü, çıkarıldığında diyot yolu ve ayrı başlık kaybı. Uyumlu gerçek panel doğrulanmadı.
 - `remoteIndicator`: özgün markasız sanal iki terminal (+/-) ve LED çizimi. Bireysel bağlantı L1 IN ve -R üzerinden yalnız aktif doğru polariteli başlıkla gösterim. Akım/gerilim, ortak gösterge, algılama eşiği ve donanım parametreleri kapsam dışı. EARTH pasif. Gerçek ürün fotoğrafı veya saha bağlantısı olarak kullanılmaz.
+
+SEC05C: iki zone seçeneği yalnız markasız eğitim panelidir. Altı sanal bağlantı merkezi Z1+, Z1-, Z2+, Z2-, N+, N- ayrı ayrı kablolanır. Tek zone eski Z+/Z-/N+/N- korunur. Üretici model numarası, gerçek terminal ölçüsü, EOL direnci veya saha uyumluluğu atanmamıştır.
