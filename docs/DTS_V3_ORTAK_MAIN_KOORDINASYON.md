@@ -24,3 +24,13 @@ Kullanıcının 2026-12-02 18:06 TRT tarihli açık kararı. Bu protokol mevcut 
 - ANA :26, LAB :56, SEC :11 planlanan başlama dakikalarıdır; eşzamanlı çalışma ihtimalini ortadan kaldırmaz. Diğer otomasyonların prompt/kimlik/takvim/etkinlik durumuna müdahale edilmez.
 - Üç yönlü blob karşılaştırması ve teslim öncesi canlı HEAD yeniden okuması zorunlu; yalnız SEC değişiklikleri, [skip ci], expected-HEAD force=false. ANA Tur28/29 ve LAB yayımlanmamış adayları SEC teslimine dahil edilmez. Golden, SC331, SC147 A/B, Actions yasağı korunur.
 - SEC gerçek saha/can güvenliği kabulü vermez; üretici ve sanal modeller açık ayrılır. Tam regresyon yeni FAIL ad/çokluk denetimi ve gerçek kanıt olmadan teslim yok.
+
+
+## 2026-12-03 — SEC-05G geçici ortak main kabul penceresi
+
+Kullanıcının bu turdaki açık ortak sabit main yayın penceresi koordinasyon talebi kapsamında, SEC-05G tam kabulünün sürekli değişen metadata commitleri nedeniyle başa dönmesini engellemek için geçici seri yayın kuralı uygulanır. Pencere: 2026-12-03 21:21–23:00 TRT (18:21–20:00 UTC); sahibi yalnız SEC-05G nihai kabul turu. Bu bir sunucu branch protection veya teknik kilit değildir; tüm üç hattın ortak çalışma sözleşmesidir.
+
+- ANA, LAB ve diğer SEC yürütmeleri kendi yerel geliştirme, hedefli test ve Library kanıtlarını sürdürür; bu pencere boyunca main'e uygulama, devir veya metadata commit'i göndermeden adaylarını saklar. Her yayın denemesinden hemen önce canlı ortak koordinasyon belgesini yeniden okur. Otomasyon kimliği, prompt, takvim, enabled durumu veya tetikleme değişmez.
+- Yalnız pencerenin sahibi SEC-05G, bu koordinasyon kaydını içeren gerçek canlı main ile birleştirilmiş adayda 785 taze dosya regresyonu, 784 eski dosyanın isim/durum/çokluk/exit eşitliği, 9 yeni PASS, yeni FAIL0, check/gate/package ve expected-HEAD force=false [skip ci] güvenli teslim koşullarını sağlar; uzak readback doğrulanır. Metadata istisnası yok. Diğer hatların yayımlanmamış kaynakları teslim kapsamı değildir.
+- Pencere, SEC-05G başarılı tesliminin canlı commit/tree ve SEC devir kanıtıyla doğrulanması, kullanıcının açık kaldırma kararı veya 23:00 TRT sona erme zamanından hangisi önce gelirse otomatik olarak sona erer; süresi kendiliğinden uzamaz. Başarısız/eksik kabulde PASS veya teslim iddiası yok. Aktif pencere ihlalinde eski tree ile yayın yok; gerçek kaynak eşitlemesi ve yeni kabul şartı korunur.
+- Golden, SC331, SC147, ANA/LAB/SEC dosya sahipliği, ayrı uygulama kaynak yayın yetkileri, Actions/Work/Codex/PR/yeni dal/force-push yasakları ve gerçek Windows/Edge/fiziksel/bağımsız kabul sınırları aynen geçerlidir.
