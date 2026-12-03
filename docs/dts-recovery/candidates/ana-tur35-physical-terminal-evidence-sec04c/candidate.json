@@ -1,5 +1,5 @@
 {
-  "status": "SEC04B_FULL_REGRESSION_COMPLETE_TUR35_SEC04C_REPAIR_PARTIAL",
+  "status": "TUR35_SEC04C_FULL_REGRESSION_COMPLETE_WITH_HISTORICAL_FAILURES",
   "scope": "ANA metadata only; no ANA application source publication",
   "base_live": {
     "head": "56f750ae18b54485c171fb4349123fb5aa3aad88",
@@ -104,7 +104,38 @@
       "expected_historical_fail": 164,
       "expected_skip": 1
     },
-    "overlay_patch_sha256": "233c8dfcbface8bfba8809dfd11f37948eaf6b63254155245579958f1ec24a49"
+    "overlay_patch_sha256": "233c8dfcbface8bfba8809dfd11f37948eaf6b63254155245579958f1ec24a49",
+    "full_acceptance": {
+      "evidence": {
+        "name": "DTS-ANA-Tur35-SEC04C-Tam-Kabul-Kanit.zip",
+        "id": "file_00000000ef1482439396bce2c5d2aa6a",
+        "sha256": "821e1c3dc1083fef91ab0755bcc0f210f00a1e9b3eccafeabbca6dcfbd57b293",
+        "bytes": 2136907,
+        "members": 1644,
+        "manifest_verified": 1643
+      },
+      "regression": {
+        "files": 803,
+        "tests": 5613,
+        "pass": 5448,
+        "fail": 164,
+        "skip": 1,
+        "cancelled": 0,
+        "new_fail": 0,
+        "missing_names": 0,
+        "invalid_tap": 0,
+        "prior_completed_verified": 7,
+        "newly_executed": 796,
+        "remaining": 0,
+        "exact_file_test_status_multiplicity": true,
+        "worker": "END"
+      },
+      "sec": 48,
+      "lab": 4,
+      "terminal_identity": 4,
+      "source_verified_after_tests": 1828,
+      "package_source_bytes": 628
+    }
   },
   "sec04c_reference": {
     "source_id": "file_000000009c848210a2e9c2580e61cb3b",
@@ -129,5 +160,11 @@
     "source_publish": "not authorized",
     "unpublished_other_candidates": "not fully inspected"
   },
-  "next": "Resume Tur35 SEC04C repaired candidate regression; verify live HEAD and three-way merge. For unchanged tested tree, verify completed seven TAP SHA and resume only 796 remaining files via archived state/worker; four interrupted attempts excluded. If runtime tree changed, reconcile and rerun appropriately. Expected 5613/5448/164/1 is not actual acceptance. Continue historical FAIL root causes after full regression; no application source push without separate permission."
+  "next": "ANA Tur36: use accepted 1828 source and 803 TAP evidence; check live HEAD, synchronize other lanes with actual path/blob comparison, select actual production defects from 164 historical FAILs, RED/GREEN/negative/full regression. Do not rerun completed identical-tree acceptance. No ANA runtime source publication without separate permission.",
+  "acceptance_live": {
+    "head": "85e54259d050062b539e0735166ff10f776d1bb3",
+    "tree": "a0dd24a81f2ddc9f7afd2b5a9b808e8cd97b3ef8",
+    "parent": "56f750ae18b54485c171fb4349123fb5aa3aad88",
+    "delta": "2 ANA metadata paths only; tested source tree unchanged"
+  }
 }
