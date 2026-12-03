@@ -16,3 +16,11 @@ Kullanıcının 2026-12-02 18:06 TRT tarihli açık kararı. Bu protokol mevcut 
 7. Her tur ANA devir ve kanıt arşivini güncelle; gerçek canlı HEAD, test edilen birleşik tree, diğer hatla korunmuş path'ler, çakışma/engel, test sonucu ve sonraki tek iş kaydedilir. Bağımsız LAB devir kayıtları olduğu gibi korunur. Kullanıcıdan arşiv indirme/yükleme isteme. Tamamlanmamış test PASS değildir.
 
 İlk tespit: c9d0051746b381dc906f8f5339f0d03cb6c4f03a ile immutable kaynak arasında yalnız ANA metadata yolları ve AGENTS değişikliği var; LAB kaynak değişikliği gözlenmedi. Görev listesinde ayrı LAB otomasyonu henüz görünmedi. Bu gelecekte LAB yoktur anlamına gelmez; canlı kayıtları her tur yeniden kontrol et.
+
+
+## SEC bağımsız üçüncü hat (2026-12-02)
+- SEC yalnız Güvenlik Sistemleri eğitim atölyesi; ANA ve LAB hükümleri yürürlükte kalır. Üç ayrı yerel aday ve tek mevcut main. SEC sahipliği dist/security-*, dist/security/, tests/security-*.test.cjs, docs/SEC_* ve docs/sec-recovery/. Ortak dosyalar yalnız gerekli eklemeli ve çakışmasız değişikliklerle güncellenir.
+- SEC devir: docs/SEC_YENI_SOHBET_DEVIR.md; sıradaki iş: docs/SEC_NEXT_TASK.md. SEC adayının test edilmiş kaynak tree ve canlı HEAD farkları korunur.
+- ANA :26, LAB :56, SEC :11 planlanan başlama dakikalarıdır; eşzamanlı çalışma ihtimalini ortadan kaldırmaz. Diğer otomasyonların prompt/kimlik/takvim/etkinlik durumuna müdahale edilmez.
+- Üç yönlü blob karşılaştırması ve teslim öncesi canlı HEAD yeniden okuması zorunlu; yalnız SEC değişiklikleri, [skip ci], expected-HEAD force=false. ANA Tur28/29 ve LAB yayımlanmamış adayları SEC teslimine dahil edilmez. Golden, SC331, SC147 A/B, Actions yasağı korunur.
+- SEC gerçek saha/can güvenliği kabulü vermez; üretici ve sanal modeller açık ayrılır. Tam regresyon yeni FAIL ad/çokluk denetimi ve gerçek kanıt olmadan teslim yok.

@@ -61,8 +61,9 @@ const rows=[
 const tracks=rows.map(([title,lessons],i)=>({title,lessons:lessons.map(([title,description,devices,answer,choices,exercise],j)=>({id:'SEC-'+(i+1)+'-'+String(j+1).padStart(2,'0'),title,description,devices:devices.split('|'),answer,choices:choices.split('|'),question:'Bu derste açıklanan anahtar ekipman veya kavram hangisi?',exercise}))}));
 const initial=()=>({alarm:false,input:false,fault:false,sound:false,release:false,granted:false});
 function step(s,event){s={...s};switch(event){case 'alarm':s.alarm=s.input=s.sound=true;break;case 'clear':s.input=false;break;case 'silence':s.sound=false;break;case 'reset':if(!s.input){s.alarm=s.sound=false;}break;case 'fault':s.fault=true;break;case 'repair':s.fault=false;break;case 'granted':s.granted=true;break;case 'denied':case 'close':s.granted=false;break;}s.release=s.alarm||s.granted;return s;}
-const edge=e=>[...e].sort().join('\u0000');
-function checkLinks(expected,actual){return expected.length===actual.length&&new Set(actual.map(edge)).size===actual.length&&expected.every(e=>actual.some(a=>edge(a)===edge(e)));}
+const validEdge=e=>Array.isArray(e)&&e.length===2&&e.every(v=>typeof v==='string'&&v.length>0&&!v.includes('\u0000'))&&e[0]!==e[1];
+const edge=e=>JSON.stringify([...e].sort());
+function checkLinks(expected,actual){if(!Array.isArray(expected)||!Array.isArray(actual)||!expected.every(validEdge)||!actual.every(validEdge)||expected.length!==actual.length)return false;const a=new Set(actual.map(edge)),b=new Set(expected.map(edge));return a.size===actual.length&&b.size===expected.length&&[...b].every(k=>a.has(k));}
 const api={tracks,initial,step,checkLinks};if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root.document)return;const d=root.document,by=id=>d.getElementById(id);let track=0,lesson=0,selected=null,links=[],sim=initial();
 function el(tag,txt){const n=d.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;}
