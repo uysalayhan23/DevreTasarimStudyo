@@ -20,7 +20,7 @@ test('motor lab covers induction synchronous and DC',()=>{
 });
 test('tutorial dashboard contains both interactive lab pages',()=>{
  const h=fs.readFileSync(path.join(root,'dist','index.html'),'utf8'),c=fs.readFileSync(path.join(root,'dist','tutorial.css'),'utf8'),j=fs.readFileSync(path.join(root,'dist','tutorial-labs.js'),'utf8');
- for(const x of ['tutorialLabHub','tutorialLabPanel','data-tutorial-lab-open="transformer"','data-tutorial-lab-open="motor"','tutorial-labs.js?rev=20261008-electric-machines-labs1'])assert.ok(h.includes(x),x);
+ for(const x of ['tutorialLabHub','tutorialLabPanel','data-tutorial-lab-open="transformer"','data-tutorial-lab-open="motor"','tutorial-labs.js?rev=20261203-lab-visual07-release1'])assert.ok(h.includes(x),x);
  for(const x of ['Transformatörler Laboratuvarı','Motorlar Laboratuvarı','Step-down','Asenkron','Senkron','DC motor','V/f','Bmax'])assert.ok(j.includes(x),x);
  for(const x of ['tutorial-lab-hub','lab-workbench','transformer-graphic','motor-graphic'])assert.ok(c.includes(x),x);
 });
