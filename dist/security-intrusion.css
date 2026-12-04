@@ -4,3 +4,20 @@
 
 /* SEC-06C bounded table, independent terminal layout unchanged. */
 .zone-table-scroll{overflow-x:auto;max-width:100%}#zone-table{border-collapse:collapse;width:100%;font-size:.85rem}#zone-table th,#zone-table td{padding:.35rem;text-align:left;border-bottom:1px solid #94a3b8;vertical-align:top;overflow-wrap:anywhere}#zone-table [data-state="violated"]{background:#fef3c7;color:#78350f}#zone-table [data-state="fault"],#zone-table [data-state="short"]{background:#fee2e2;color:#991b1b}[hidden]{display:none!important}
+
+/* SEC-06D: full-width eight-zone diagnostics and bounded, keyboard-accessible scroll. */
+#zone-summary{min-width:0}#zone-summary label{max-width:260px}.zone-scroll-hint{font-size:.85rem;color:#475569}.zone-table-scroll{border:1px solid #cbd5e1;border-radius:8px;overflow:auto;max-width:100%}.zone-table-scroll:focus-visible{outline:3px solid #d97706;outline-offset:2px}#zone-table{min-width:600px;font-size:.9rem;table-layout:auto}#zone-table th,#zone-table td{padding:.55rem .65rem;overflow-wrap:normal;word-break:normal}#zone-table thead th{background:#e2e8f0;color:#152638}#zone-table th:first-child{width:4.5rem;white-space:nowrap}#zone-table td:nth-child(2){min-width:9.5rem}#zone-table td:nth-child(3){min-width:8.5rem}#zone-table td:last-child{min-width:12rem}
+/* Keep all eight-zone panel pins independently selectable, without changing the model. */
+.device[data-type=panel]:has([data-endpoint="panel:Z8"]){grid-column:1/-1}.device[data-type=panel]:has([data-endpoint="panel:Z8"]) .pins{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.device[data-type=panel]:has([data-endpoint="panel:Z8"]) .pin{min-height:40px;font-size:12px;white-space:nowrap}
+@media(min-width:681px) and (max-width:1350px){.layout{grid-template-columns:210px minmax(0,1fr)}.status{grid-column:1/-1}}
+@media(min-width:681px){.zone-scroll-hint{display:none}}
+
+.zone-details>summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:32px}.zone-details>summary:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+
+/* SEC-06D: independent visual positions and individual wire emphasis. */
+.layout-tools{margin:8px 0}#layout-note,#wire-highlight-note{font-size:.88rem;color:#334155}#devices.free-layout{display:block;position:relative}#devices.free-layout .device{position:absolute;margin:0}.device-grip{display:block;margin:0 0 6px auto;min-height:36px;font-size:12px;touch-action:none;cursor:grab}.device-grip:active{cursor:grabbing}.wire-row.wire-active{background:#dbeafe}#wire-svg .wire-highlight{stroke-width:4;opacity:1}#wire-svg .wire-muted{opacity:.16}.wire-row .wire-highlight-button{min-width:60px}.layout-tools button[aria-pressed=true]{background:#dbeafe;border-color:#1d4ed8}
+
+.training-task{margin-top:12px;padding:12px;border:1px solid #94a3b8;border-left:5px solid #b45309;border-radius:6px;background:#fff7ed}.training-task[data-complete=true]{border-left-color:#166534;background:#f0fdf4}.training-task p{margin:6px 0}
+
+/* SEC-06D3: blocked is geometry-only, never electrical trouble. */
+#wire-route-note{font-size:.88rem;color:#334155}#wire-route-note:not([data-blocked="0"]){color:#92400e}#wire-svg [data-route-state="blocked"]{stroke-dasharray:5 4}

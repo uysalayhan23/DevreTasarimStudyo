@@ -71,3 +71,6 @@ Sanal model DC adaptörü, aküyü, yardımcı ve siren yükünü yalnız öğre
 
 ## SEC-06C nominal bölge tipi referansları
 DSC PowerSeries Pro Reference Manual 1.3.1, Zone Setup ve Zone 1–8 Definition Options: https://docs.johnsoncontrols.com/dsc/r/DSC/en-US/PowerSeries-Pro-Reference-Manual/1.3.1/Programming-worksheets/Zone-Setup ; https://docs.johnsoncontrols.com/dsc/r/DSC/en-US/PowerSeries-Pro-Reference-Manual/1.3.1/Template-programming-tables/Digit-1-Zones-1-8-Definition-Options . Üretici kategori adları yalnız eğitim referansıdır; sanal tepkiler basitleştirilmiştir. 24 saat gözetim sessiz ve ayrı görünür; DEOL gözetim bölgesinde kullanılmaz (SEC-05J kaynağı). Gerçek panel terminal merkezi, firmware, saha güvenliği ve üretici uyumluluğu yok.
+
+## SEC-06D görsel model sınırı
+SEC06A–C üretici kategori referansları aynen korunur. SEC06D'nin görsel ekipman kartları ve terminal merkezlerine çizilen kablolar fiziksel ölçü, gerçek ürün resmi, üreticiye özgü kablolama şeması veya saha bağlantı doğrulaması değildir. Sınırlı görsel dikdörtgen engel aşma ve kablo kimliği bazlı renk/yol, elektriksel modelden bağımsız arayüz algoritmasıdır. Yeni üretici ölçüsü/fotoğrafı bu tur doğrulanmadı.
