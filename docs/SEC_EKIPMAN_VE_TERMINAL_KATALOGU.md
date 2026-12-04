@@ -70,3 +70,7 @@ SEC06F özgün sekiz ölçeksiz çizimi ayrı atlas görünümünde tekrar kulla
 
 ## SEC-06H modül karşılaştırma atlası
 Sanal giriş, röle, izolatör, kontak, direnç ve harici ekipman dahil projedeki her cihazın terminal listesi doğrudan `pinLayout` ve `terminalConnections` üzerinden salt okunur gösterilir; bağlantı adedi ve kesik damar sayısı ayrıdır. DIM/MIM/SIM/SOM/SCI üretici/model bazlı bilgi kartlarıdır; DOM4-8 sesli alarm referansı ayrı, kastedilen DOM belirsizdir. Üretici adıyla sanal cihaz eklenmez. İki gerçek model tabanlı eğitim görevi: açık giriş ucunu onar ve alarm/reset; geri bildirim ucunu onar, komut ile geri bildirimin ayrımını göster. Model ve şema korunur.
+
+
+## SEC-06I — sanal loop teşhisi
+İki yeni görev, önceki SEC-06H terminal atlasını ve mevcut ideal loop modelini kullanır. P–B1–I1–B2–I2–B3–P sanal ring, üç takılı dedektör, iki izolatör, altı 4 damarlı kablonun yalnız iki ayrı damarı ve 24 bağımsız loop ucu. Kısa devre görevinde C2 sanal kısa devresi ve iki izolatör durumu gözlenir; sanal arıza kaldırılır, C2 ilk damarın B2 tarafı açık bırakılır ve IN+ ucuna yeniden bağlanır. Adres görevi B1/B2 çakışmasını ve düzeltmesini gösterir. Her ikisi gerçek modelde adres 2 alarmı ve reset ile biter. Görev başarısı yanlış topoloji, ek arıza, yanlış cihaz uyarımı, proje değiştirme veya simülasyonu durdurmayla iptal olur. Geometri, pin dizilimi ve üretici protokolü değil; fiziksel yangın güvenliği iddiası yoktur.

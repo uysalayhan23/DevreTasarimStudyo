@@ -98,3 +98,9 @@ AXIS A1001 / Entry Manager resmi HTML kılavuzu https://help.axis.com/en-us/axis
 - Honeywell VARIODYN D1 DOM4-8: https://www.hls-turkey.com/tr-tr/business/public-address-and-voice-alarm-systems/products/variodyn-d1/digital-output-module-dom/583361-22 : ayrı sesli alarm sistemi dijital çıkış kontrolü; kastedilen DOM ürün modeli belirlenmedi. Adresli yangın loop rölesi gibi modellenmedi.
 - https://www.pottersignal.com/terms : üretici içeriği telif korumasında; yeniden dağıtım izni doğrulanmadı. Hochiki/Honeywell görselleri için de yeniden dağıtım izni doğrulanmadı. Hiçbir üretici fotoğrafı, çizimi veya pin geometrisi alınmadı; mevcut özgün sanal çizimler tekrar kullanıldı. Kaynak linkleri isteğe bağlıdır; çevrimdışı işlevlerde ağ isteği yok.
 - İki görev mevcut fan eğitim devresinin birer bağımsız eksik uçla başlayan uygulamalarıdır. Modelin mevcut topoloji, alarm, komut ve geri bildirim sonuçlarını izler; ayrı görev durumu JSON'a yazılmaz. Üretici sertifikası, gerçek montaj ve saha güvenliği doğrulaması değildir.
+
+
+## SEC-06I — kaynak sınırı
+- Apollo XP95 Isolator Negative 55000-720APO: https://apollo-fire.co.uk/products/xp95/isolator/55000-720apo-isolator-negative/ . İki izolatör arasında sınırlandırılmış kısa devre kavramı için üretici HTML işlev referansı. Sanal motor ideal iki uçlu izolasyon modeli; gerçek negatif anahtarlama, eşikler, yük hesabı ve saha uygulaması değildir.
+- Siemens FC726S / FC726S-10 commissioning, field device connections: https://sid.siemens.com/r/A6V14920494/34317141387___en-US_29101535627 . Adres çakışması üreticiye özgü farklı işlenebilir. Mevcut sanal motordaki aynı adrese sahip erişilebilir cihazların alarm dışı bırakılması bir eğitim politikasıdır; Siemens davranışı emüle edilmez.
+- Üretici metni/görseli kopyalanmadı; yalnız özgün işlev anlatımı ve önceki ölçeksiz çizimler. Gerçek yangın sisteminde kısa devre oluşturulması veya gerçek adres/terminal değiştirilmesi için saha talimatı değildir.

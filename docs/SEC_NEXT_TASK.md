@@ -60,3 +60,7 @@ SEC06F başarılı main 7867fa206aa104b91ad1d2bb2f6a594be4965c0b / d95f5df29b393
 
 ## SEC06G teslim / SEC06H yerel aday
 06G main 1dea793e4e25f338382c1b6578dd762e20ef1b49, tree c920ebfa69287a8165c708b3391dc1b1c94576cf, 1887 kaynak,828/828,5780/5500/279/1. 06H mevcut yangın modeli değiştirilmeden canlı terminal atlası, kaynaklı modül karşılaştırması ve iki bağımsız uç onarım görevi; RED12→GREEN12, Chromium22/22. Tam güncel tree regresyonu, özgün828 eşitliği, yeni FAIL0, check/gate/package ve expected-HEAD force=false [skip ci] readback olmadan yayın yok. Gerçek ürün uyumluluğu, Windows/Edge/fiziksel/bağımsız kabul NOT_RUN. ANA/LAB/SEN,Golden,SC331,SC147 ve otomasyonlar korunur.
+
+
+## SEC-06I yerel görev geliştirmesi
+SEC06H teslimi 93dd8d5d949a255915890e064db668311937216f. Canlı yeni LAB VISUAL08A–D teslimi 4eac58fe8a19d458193ed542efa99004c615b3c7, tree eb6e61db6610234335c4fed4a6f82cc50990c6ad, 1913 kaynak, 25 LAB yolu, SEC yolları aynı. Yeni iki beş adımlı görev ve canlı teşhis paneli gerçek kaynak üzerinde tamamlandı: 14 RED→14 GREEN, SEC295/295, gerçek Chromium22 yeni +22 eski etkilenen görev=44/44. H+I yerel ağaç check1078/134/738/75 ve ders gate PASS. LAB'in tam yeni kaynak ve özgün kabul ZIP'leri henüz edinilemedi. Nihai birleşik checkout ve tam regresyon PENDING; main teslimi engelli. Canlı LAB gerçek baytları edinilince yalnız bu SEC yamasını uygula; 829 özgün H kaydını ve 833 canlı LAB kabulünü koru, güncel tam regresyon/kapılar/expected-HEAD force=false [skip ci] ve readback. Eski geliştirmeyi tekrarlama.
