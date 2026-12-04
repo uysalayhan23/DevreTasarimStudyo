@@ -61,3 +61,6 @@ Sanal ekipman yerleşimi CSS piksel birimindedir; gerçek mm, ortografik ürün 
 
 ## SEC-06E — sekiz işlevsel atlas çizimi
 Panel, keypad, PIR, manyetik kontak, siren, gözetim direnci, DC adaptör ve akü için özgün ölçeksiz işlev çizimleri. Terminal atlası doğrudan mevcut Studio.terminals(type) listesini okur; 16/40/44 panel uçları dahil, açıklama düğmeleri gerçek kablo seçicisi değildir. Her terminalin güç/algılama/gözetim/veri/ihbar rolü ayrı açıklanır. Üretici referansı ve sınırı her kartta görünür. PIR sanal montaj görevinde öğrenci ikinci bölgeye algılayıcı ekler ve altı ayrı iletkeni bağlar. Başarı özgün sanal topoloji ve gerçek hazır durumu gerektirir; eksik/yanlış/fazladan bağlantı başarı sayılmaz. Gerçek ürün geometrisi veya fiziksel montaj kabulü açık.
+
+## SEC-06F — bağımsız sanal kartlı geçiş ve turnike
+Panel 12 bağımsız eğitim ucu; iki ayrı proje: kapı (panel, sanal DC kaynak, okuyucu, çıkış isteği, konum kontağı, sanal kilit) ve turnike (panel, sanal DC kaynak, okuyucu, geçiş algılayıcı, sanal turnike). Her hazır devrede 24 bağımsız uç, 12 ayrı iletken. Gerçek fiziksel pin geometrisi ve ölçü iddiası yok. Eğitim terminal işlevleri tıklanınca görünür. Her proje dts-access-1 şemasıyla yalnız cihaz/iletkenleri saklar, oturum ve izin saklanmaz. Diğer iki stüdyo şeması ayrı kalır.
