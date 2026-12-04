@@ -74,3 +74,11 @@ DSC PowerSeries Pro Reference Manual 1.3.1, Zone Setup ve Zone 1–8 Definition 
 
 ## SEC-06D görsel model sınırı
 SEC06A–C üretici kategori referansları aynen korunur. SEC06D'nin görsel ekipman kartları ve terminal merkezlerine çizilen kablolar fiziksel ölçü, gerçek ürün resmi, üreticiye özgü kablolama şeması veya saha bağlantı doğrulaması değildir. Sınırlı görsel dikdörtgen engel aşma ve kablo kimliği bazlı renk/yol, elektriksel modelden bağımsız arayüz algoritmasıdır. Yeni üretici ölçüsü/fotoğrafı bu tur doğrulanmadı.
+
+## SEC-06E — kaynaklı özgün işlev atlası (2026-12-04)
+- DSC PowerSeries Pro Reference Manual 29010890R004, Terminal descriptions: https://docs.johnsoncontrols.com/dsc/r/DSC/en-US/PowerSeries-Pro-Reference-Manual/1.3.1/Installation/General-wiring-instructions/Terminal-descriptions — bölge girişi, yardımcı enerji, veri, siren ve yedek enerji işlevleri.
+- DSC keypad Wiring: https://docs.johnsoncontrols.com/dsc/r/DSC/en-US/HS2LCDWF-V-PRO-HS2LCD-RF-PROx-HS3LCDWF-V-PRO-HS3LCD-RF-PROx-Installation-Instructions/Wiring — dört iletkenli güç/veri kavramı; KP/BUS ve D1/D2 sanal etiketleri üretici protokolü değildir.
+- Visonic D-301524, Specifications: https://docs.johnsoncontrols.com/visonic/r/Visonic/en-US/TOWER-20-AM-PG2-Installation-Guide/Rev.-6/SPECIFICATIONS — besleme, algılama ve kapak gözetiminin ayrı işlevleri. Sanal PIR gerçek ürün değildir; fiziksel ölçüler, akım ve eşikler aktarılmadı.
+- Visonic D-303384, Introduction: https://docs.johnsoncontrols.com/visonic/r/Visonic/en-US/MC-302E-PG2/2/INTRODUCTION — mıknatıs/reed algılama ilkesi. Referans kablosuz cihazdır; sanal dört uçlu kontak için üretici kablolama kanıtı değildir.
+- DSC DEOL: https://docs.johnsoncontrols.com/dsc/r/DSC/en-US/PowerSeries-Pro-Reference-Manual/1.3.1/Installation/Installing-modules/Zone-wiring/Double-end-of-line-DEOL-resistors — nominal 5,6 kΩ eğitim örneği.
+- Telif koşulları: https://securityproducts.jci.com/terms ve https://www.johnsoncontrols.com/Legal/Terms. Yeniden dağıtım izni doğrulanmadı; üretici fotoğrafı, çizimi, marka logosu veya uzun metni kopyalanmadı. Atlas SVG'leri özgün DTS kavramsal çizimlerdir; fiziksel pin merkezi, ölçek, ürün geometrisi veya saha uygunluğu iddiası yok. Kaynaklar yalnız işlevsel olgular için, isteğe bağlı kullanıcı bağlantısıdır. Çevrimdışı kullanımda ağ isteği gerekmez.

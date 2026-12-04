@@ -21,3 +21,5 @@
 
 /* SEC-06D3: blocked is geometry-only, never electrical trouble. */
 #wire-route-note{font-size:.88rem;color:#334155}#wire-route-note:not([data-blocked="0"]){color:#92400e}#wire-svg [data-route-state="blocked"]{stroke-dasharray:5 4}
+/* SEC-06E: separate educational atlas, no workbench coordinate changes. */
+#atlas-content{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:16px;margin-top:12px;align-items:start}.atlas-drawing{min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#0f172a}.atlas-drawing svg{display:block;width:100%;max-height:220px;font:11px system-ui,sans-serif;text-anchor:middle;fill:#0f172a}.atlas-drawing p{font-size:.86rem}.atlas-info{min-width:0}.atlas-pins{display:flex;flex-wrap:wrap;gap:6px}.atlas-pins button{min-width:44px;min-height:40px}.atlas-pins button[aria-pressed=true]{outline:3px solid #0f766e;outline-offset:1px}.atlas-pin-detail{min-height:3em;padding:8px;border-inline-start:3px solid #0f766e;overflow-wrap:anywhere}.atlas-info a{overflow-wrap:anywhere}@media(max-width:680px){#atlas-content{grid-template-columns:minmax(0,1fr)}}
