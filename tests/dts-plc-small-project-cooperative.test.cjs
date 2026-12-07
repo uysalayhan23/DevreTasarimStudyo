@@ -5,19 +5,32 @@ const html=fs.readFileSync(path.join(__dirname,'..','dist','index.html'),'utf8')
 const begin=app.indexOf('    if(progressive&&sceneWires.length>0){'),end=app.indexOf('\n  }\n\n  function paletteColors()',begin);
 assert.ok(begin>=0&&end>begin,'native progressive paint block');
 const code=app.slice(begin,end);
+const liftBegin=app.indexOf('  function raiseSplitDeviceOverlays(){'),liftEnd=app.indexOf('  function materialLayoutWarning()',liftBegin);
+assert.ok(liftBegin>=0&&liftEnd>liftBegin);
+const lift=app.slice(liftBegin,liftEnd);
 function run(count,{cancel=false,reuse=false,steps=24}={}){
  const queue=[],events=[],state={finished:0,tasks:0,ticks:0};
+ // Exercise the actual split-overlay helper in a minimal material scene, not a no-op stub.
+ const node=(id,component)=>({dataset:{id},classList:{contains:k=>component&&k==='component'}});
+ const body=node('drive',false),ordinary=node('lamp',true),overlay=node('drive',true);
+ const children=[body,ordinary,overlay];
+ const scene={children,appendChild(n){const i=children.indexOf(n);if(i>=0)children.splice(i,1);children.push(n)}};
+ const appearance='material',project={components:[{id:'drive',typeId:'split'},{id:'lamp',typeId:'ordinary'}]},byId={split:{split:true},ordinary:{split:false}};
+ const wireOverDeviceBody=d=>d?.split===true;
+ const raiseSplitDeviceOverlays=Function('appearance','project','byId','els','wireOverDeviceBody',lift+';return raiseSplitDeviceOverlays')(appearance,project,byId,{scene},wireOverDeviceBody);
  const wires=Array.from({length:count},(_,i)=>({id:'w'+i,from:{c:'a',p:'1'},to:{c:'b',p:'2'},points:[]}));
  const ctx={sceneWires:wires,progressive:true,reuseRoutes:reuse?new Map(wires.map(w=>[w.id,[{x:0,y:0},{x:20,y:0}]])):null,
  scenePaintGeneration:1,paintGeneration:1,pendingScenePaint:0,
  window:{DTSDragPreview:{route:()=>[{x:0,y:0},{x:10,y:0}]}},
  endpointInfo:()=>({pos:{x:0,y:0},stub:{x:0,y:0}}),
- renderWire:(w,i,points,preview=false)=>events.push({id:w.id,preview,points}),
+ raiseSplitDeviceOverlays,
+ renderWire:(w,i,points,preview=false)=>{events.push({id:w.id,preview,points});const old=children.findIndex(n=>n.dataset.id===w.id),n=node(w.id,false);if(old>=0)children.splice(old,1,n);else scene.appendChild(n);},
  routePointsIter:function*(from,to,manual){state.tasks++;for(let i=0;i<steps;i++)yield;return [{x:0,y:0},{x:20,y:0}]},
  finishScene:()=>{state.finished++},
  requestAnimationFrame:fn=>{queue.push(fn);return queue.length},performance:{now:()=>state.ticks++}};
  Function('ctx','with(ctx){'+code+'}')(ctx);
  const immediate={frames:queue.length,previews:events.filter(e=>e.preview).length,finals:events.filter(e=>!e.preview).length,finished:state.finished};
+ if(count){assert.equal(children[0],body);assert.equal(children[1],ordinary);assert.equal(children.at(-1),overlay,'split controls above all provisional wires');}
  if(cancel)ctx.scenePaintGeneration++;
  let frames=0;while(queue.length&&frames<2000){frames++;queue.shift()()}
  assert.ok(frames<2000,'cooperative paint terminates');
@@ -56,7 +69,7 @@ test('actual A-star can require hundreds of cooperative yields for a single cabl
  assert.ok(yields>100,'a single route can be expensive');assert.equal(step.value[0].x,100);assert.equal(step.value.at(-1).x,3000);
 });
 test('offline revision, PLC identity, solver and layer contracts stay present',()=>{
- assert.ok(html.includes('app.js?rev=20261030-small-project-cooperative1'));
+ assert.ok(html.includes('app.js?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1'));
  assert.ok(app.includes('Lines.synchronize(project,byId)'));assert.ok(app.includes('Simulation.clear(project)'));
  assert.ok(app.includes('SceneLayers.split(project.components,byId,Leads.floating)'));
  assert.ok(app.includes('render(false,true,!cancelled&&dragPreview?reusableRoutesAfterComponentMove(ids,plan):null)'));

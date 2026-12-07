@@ -21,9 +21,20 @@ test('meters, clamp, scope, floating probes all belong above wires',()=>{
 test('visual render paints devices before ordinary wires and measuring instruments last',()=>{
  const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const normal=source.indexOf('layers.ordinary.forEach(c=>renderComponent(c));');
- const wires=source.indexOf('project.wires.filter(w=>!w.probeLead).forEach((w,i)=>renderWire(w,i));');
- const overlay=source.indexOf('renderMeasurementOverlay();');
- assert.ok(normal>=0&&wires>normal&&overlay>wires);
+ // Rendering now supports synchronous and progressive routing. The finalizer
+ // is declared before either path, but must execute only after ordinary wires.
+ const wires=source.indexOf('const sceneWires=project.wires.filter(w=>!w.probeLead);',normal);
+ const finish=source.indexOf('const finishScene=()=>{',wires);
+ const overlay=source.indexOf('renderMeasurementOverlay();',finish);
+ const progressive=source.indexOf('if(progressive&&sceneWires.length>0)',overlay);
+ assert.ok(normal>=0&&wires>normal&&finish>wires&&overlay>finish&&progressive>overlay);
+ const synchronous=source.indexOf('sceneWires.forEach((w,i)=>renderWire(w,i,reuseRoutes?.get(w.id)));',progressive);
+ assert.ok(synchronous>progressive);
+ assert.match(source.slice(synchronous,synchronous+180),/renderWire[^;]+;\s*finishScene\(\);/);
+ const batch=source.slice(progressive,synchronous);
+ assert.match(batch,/if\(index<sceneWires.length\)pendingScenePaint=requestAnimationFrame\(paintBatch\);\s*else finishScene\(\);/);
+ assert.match(batch,/if\(result.done\)\{renderWire\(wire,index,result.value\);routingTask=null;index\+\+\}/);
+ assert.match(batch,/if\(scenePaintGeneration!==paintGeneration\)return;/);
  const probe=source.indexOf('for(const w of project.wires.filter(w=>w.probeLead))');
  const meter=source.indexOf('for(const c of measuring)');
  assert.ok(probe>=0&&meter>probe);

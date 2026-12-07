@@ -75,7 +75,7 @@ test('live passive shortcut exists only in the shared drag handler; existing sup
  assert.match(drag,/const plcLiveMove=running&&ids\.length===1/);
  assert.match(drag,/const passiveLiveMove=running&&window\.DTSDragPreview\?\.canPreviewLivePassives\?\.\(project,ids,byId\)===true/);
  assert.match(drag,/\(!running\|\|plcLiveMove\|\|passiveLiveMove\)&&window\.DTSDragPreview/);
- assert.match(drag,/if\(moved\)\{render\(\);scheduleSave\(\)\}/);
+ assert.match(drag,/if\(moved\)\{\s*render\(false,true,!cancelled&&dragPreview\?reusableRoutesAfterComponentMove\(ids,plan\):null\);\s*scheduleSave\(\);\s*\}/);
 });
 
 test('magnetic guides are drawn as noninteractive, exact coordinate SVG lines during fast dragging',()=>{

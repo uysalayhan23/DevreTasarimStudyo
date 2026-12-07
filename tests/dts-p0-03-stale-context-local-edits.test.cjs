@@ -40,7 +40,7 @@ function mount(){
  const changed=history.current();changed.rungs[0].coil.ref='Q2';history.push(changed);
  active.history=history;active.draft=history.current();globalThis.__p003Capture(active);
  const action=type=>events.click({target:{closest:q=>q==='[data-action]'?{dataset:{action:type,r:'0'}}:null}});
- const change=()=>events.change({target:{id:'field',dataset:{field:'rung-comment',r:'0'},value:'stale comment'}});
+ const change=()=>events.change({target:{id:'field',dataset:{field:'rung-comment',r:'0',rungId:active.draft.rungs[0].id},value:'stale comment'}});
  const undoKey=()=>events.keydown({key:'z',ctrlKey:true,altKey:false,metaKey:false,shiftKey:false,
   target:{tagName:'DIV',closest(){return null}},preventDefault(){},stopPropagation(){}});
  const fbd=()=>events.click({target:{closest:q=>q==='[data-fbd-toggle-contact]'?

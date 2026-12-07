@@ -2,14 +2,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 
-function runtime(){
- const ctx={console};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);
- for(const file of ['tutorial-lessons.js','tutorial-expanded-lessons.js','tutorial-pedagogy.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',file),'utf8'),ctx,{filename:file});
- return ctx.DTSTutorialLessons;
-}
+const runtime=require('./helpers/a20-curriculum.cjs').curriculum;
 
-test('Pillerin seri bağlanması uses two functional 1.5 V cells and guided wiring',()=>{
- const L=runtime(),l=L.lessons.find(x=>x.topicId==='dc-circuits'&&x.title.toLocaleLowerCase('tr-TR')==='pillerin seri bağlanması');
+test('Pillerin seri bağlanması uses two functional 1.5 V cells and guided wiring',async()=>{
+ const L=await runtime(),l=L.lessons.find(x=>x.topicId==='dc-circuits'&&x.title.toLocaleLowerCase('tr-TR')==='pillerin seri bağlanması');
  assert.ok(l);assert.equal(l.id,'dc-circuits-src-03');assert.equal(l.kind,'wiring');assert.equal(l.project.tutorialLesson.phase,'demo');
  const c=Object.fromEntries(l.project.components.map(x=>[x.id,x]));
  assert.equal(c.b1.typeId,'tutorial-battery');assert.equal(c.b1.cellVoltage,1.5);assert.equal(c.b1.seriesPackId,'SERIES-A');assert.equal(c.b1.seriesIndex,0);
@@ -19,7 +15,8 @@ test('Pillerin seri bağlanması uses two functional 1.5 V cells and guided wiri
  assert.deepEqual(JSON.parse(JSON.stringify(c['v1-red'].probeTarget)),{c:'b1',p:'+'});assert.deepEqual(JSON.parse(JSON.stringify(c['v1-black'].probeTarget)),{c:'b2',p:'−'});
  assert.equal(l.project.tutorialExplore.packVoltage,3);assert.equal(l.project.tutorialExplore.expectedCurrentA,.03);
  assert.equal(l.steps.length,3);assert.equal(l.project.wires.filter(w=>w.probeLead).length,2);
- assert.equal(l.pedagogyReview.version,'v1.19.20-pedagogy18-battery-series-rich');
+ assert.equal(l.pedagogyReview.version,'v1.19.20-dc-batch-e');
+ const native=require('../dist/simulation.js'),defs=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs').catalog(),p=JSON.parse(JSON.stringify(l.project));const r=native.solve(p,defs,{now:1000});assert.ok(r.stable&&!r.blocked&&!r.shortCircuit);const meter=p.components.find(x=>x.id==='v1')._meter;assert.equal(meter.warning,'');assert.ok(Math.abs(meter.value-3)<.02);assert.ok(Math.abs(p.components.find(x=>x.id==='r1')._currentValue-.03)<.001);delete p.components.find(x=>x.id==='v1-red').probeTarget;native.solve(p,defs,{now:1100});assert.equal(p.components.find(x=>x.id==='v1')._meter.display,'OL');
 });
 
 test('tutorial battery has dedicated material art and battery simulation',()=>{
@@ -28,7 +25,7 @@ test('tutorial battery has dedicated material art and battery simulation',()=>{
  const s=fs.readFileSync(path.join(root,'dist','simulation.js'),'utf8');
  assert.match(tc,/kind:'battery'/);assert.doesNotMatch(tc,/tutorial-battery[^\n]+visualOnly:true/);
  assert.match(m,/tutorial-battery-material/);assert.match(m,/ALKALINE/);assert.match(m,/DC HÜCRE/);
- assert.match(s,/sources=new Set\(\['supply','supply3','supply-dc-plus','supply-dc-minus','battery'\]\)/);
+ assert.match(s,/sources=new Set\(\['supply','supply3','supply-dc-plus','supply-dc-minus','battery','bell-transformer','ac-virtual-source','virtual-bipolar-study-source'\]\)/);
  assert.match(s,/battery-pack:/);assert.match(s,/seriesPackId/);assert.match(s,/linked=pack\.length>1/);
 });
 
@@ -36,7 +33,7 @@ test('rich series-battery coach teaches concept measurement and rebuild',()=>{
  const m=fs.readFileSync(path.join(root,'dist','tutorial-mode.js'),'utf8'),c=fs.readFileSync(path.join(root,'dist','tutorial.css'),'utf8');
  for(const token of ['Seride gerilimler toplanır','1,5 + 1,5 = <b>3,0 V</b>','I₁ = I₂ = Iyük','data-battery-series-measure="cell1"','data-battery-series-measure="pack"','Seri devreyi kendin kur','Gerilim artar, kapasite ne olur?'])assert.ok(m.includes(token),token);
  for(const token of ['tutorial-battery-pack','tutorial-battery-equations','tutorial-battery-measure','tutorial-battery-errors','tutorial-battery-current'])assert.ok(c.includes(token),token);
- assert.match(m,/tutorial-pedagogy\.js\?v=1\.19\.20-pedagogy65-lm358-output/);
+ assert.match(m,/tutorial-pedagogy\.js\?v=20261201-sc144-source1/);
 });
 
 test('series-battery cache chain is current',()=>{
@@ -44,7 +41,7 @@ test('series-battery cache chain is current',()=>{
  assert.match(h,/tutorial\.css\?rev=20261010-measure-batch-d2/);
  assert.match(h,/tutorial-components\.js\?rev=20261009-energy-rich1/);
  assert.match(h,/materials\.js\?rev=20261010-real-visuals1/);
- assert.match(h,/simulation\.js\?rev=20261010-real-ics1/);
- assert.match(h,/tutorial-bootstrap\.js\?rev=20261012-junction-fix1/);
- assert.match(b,/tutorial-mode\.js\?v=20261012-junction-fix1/);
+ assert.match(h,/simulation\.js\?rev=20261205-energy22-merge1/);
+ assert.match(h,/tutorial-bootstrap\.js\?rev=20261201-sc146-lesson1-a17-pointer1/);
+ assert.match(b,/tutorial-mode\.js\?v=20261201-sc146-lesson1/);
 });

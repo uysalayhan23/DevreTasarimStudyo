@@ -5,10 +5,15 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const QA=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs');
 const Native=require('../dist/simulation.js');
 const L=QA.curriculum(),defs=QA.catalog();
-const before=new Map(L.lessons.map(l=>[l.id,JSON.stringify(l.project)]));
 const w={window:{DTSTutorialLessons:L}};
-for(const f of ['tutorial-sc263-sc282-stories.js','tutorial-sc263-on-delay-repair.js','tutorial-sc271-stop-rearm.js'])
+for(const f of ['tutorial-sc263-sc282-stories.js','tutorial-sc263-on-delay-repair.js'])
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist',f),'utf8'),w,{filename:f});
+// Snapshot only after the authorized preceding SC263 layer has completed.
+const sc263=L.byId['motor-direct-power-src-09'];
+assert.equal(sc263.sc263OnDelayMotor,'on-delay-3s-k0-kt1-k1-v1');
+assert.equal(sc263.project.components.length,11);assert.equal(sc263.project.wires.length,19);
+const before=new Map(L.lessons.map(l=>[l.id,JSON.stringify(l.project)]));
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/tutorial-sc271-stop-rearm.js'),'utf8'),w,{filename:'tutorial-sc271-stop-rearm.js'});
 const l=L.byId['motor-direct-power-src-17'],clone=x=>structuredClone(x),get=(p,id)=>p.components.find(c=>c.id===id);
 function run(p,now,expected){const r=Native.solve(p,defs,{now});
  assert.ok(r.stable&&!r.blocked&&!r.shortCircuit,'SC271 failed '+now+': '+(r.reason||''));

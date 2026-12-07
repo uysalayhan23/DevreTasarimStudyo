@@ -6,8 +6,8 @@ const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(
 function fileHandle(initial,{size=initial.length,failRead=false}={}){
  let data=initial,writes=0,reads=0,modified=1;
  const handle={kind:'file',name:'test.odsdevre',
-  getFile:async()=>({size,lastModified:modified,text:async()=>{reads++;if(failRead)throw Error('disk read failure');return data}}),
-  createWritable:async()=>({write:async value=>{data=value;writes++;modified++},close:async()=>{},abort:async()=>{}}),
+  getFile:async()=>{const snapshot=data;return {size:modified===1?size:Buffer.byteLength(snapshot),lastModified:modified,text:async()=>{reads++;if(failRead)throw Error('disk read failure');return snapshot}}},
+  createWritable:async()=>{let staged;return {write:async value=>{staged=value;writes++},close:async()=>{data=staged;modified++},abort:async()=>{}}},
   isSameEntry:async other=>other===handle,
   get reads(){return reads},get writes(){return writes},get data(){return data}};
  return handle;

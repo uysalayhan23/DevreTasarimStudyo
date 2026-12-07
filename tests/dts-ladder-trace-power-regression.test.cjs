@@ -37,9 +37,11 @@ const d={id:'plc-hw-6es7211-1ae40-0xb0',isPLC:true,pins:[
  ...Array.from({length:6},(_,i)=>({id:'X10:'+(i+7),signalType:'DI'})),
  ...Array.from({length:4},(_,i)=>({id:'X12:'+(i+3),signalType:'DO'}))
 ]};
+const signedDc=(_c,a,b)=>[['X10:1','X10:2'],['X12:1','X12:2'],['X10:7','X10:6']].some(([p,m])=>a===p&&b===m)?24:0;
+const poweredNet={voltage:signedDc,dcVoltage:signedDc};
 test('CPU power loss prevents scan and hides IO',()=>{
  const c={id:'plc',plcProgram:'dts-ladder-v1',ladderProgram:L.blank(),_dtsLadderMemory:{values:{Q1:true}},_dtsLadderTraces:[{id:'R1',active:true}]};
- const s=P.evaluate(c,d,{voltage:()=>0},500);
+ const s=P.evaluate(c,d,{voltage:()=>0,dcVoltage:()=>0},500);
  assert.equal(s.powered,false);assert.equal(s.outputs['X12:3'],false);
  assert.equal(c._dtsLadderMemory,undefined);assert.deepEqual(c._dtsLadderTraces,[]);
  const m=M.snapshot(c,d,true,true);assert.equal(m.live,false);
@@ -47,8 +49,8 @@ test('CPU power loss prevents scan and hides IO',()=>{
 });
 test('CPU power restoration starts fresh scan',()=>{
  const c={id:'plc',plcProgram:'dts-ladder-v1',ladderProgram:L.blank()};
- P.evaluate(c,d,{voltage:()=>0},500);
- const s=P.evaluate(c,d,{voltage:()=>24},600);
+ P.evaluate(c,d,{voltage:()=>0,dcVoltage:()=>0},500);
+ const s=P.evaluate(c,d,poweredNet,600);
  assert.equal(s.powered,true);assert.equal(s.outputs['X12:3'],true);
  assert.deepEqual(c._dtsLadderTraces[0].pathStates,[true]);
 });

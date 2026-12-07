@@ -66,6 +66,11 @@
     return {group:'drawing',areas:['drawing','panel','control','electronics']};
   }
   function prepare(lib){return (Array.isArray(lib)?lib:[]).filter(d=>d&&typeof d==='object').map(d=>{const target=Object.isExtensible(d)?d:{...d};target.classification=classification(d);return target})}
+  const searchFold=v=>String(v??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
+  function searchMatches(d,m,query){
+    const hay=searchFold([d.name,d.model,d.materialModel,d.brand,d.series,d.autodeskGroup,d.symbolCode,d.searchTerms,d.symbolSource?.file,groupNames[m.group],...m.areas.map(a=>Object.fromEntries(areas)[a])].filter(Boolean).join(' '));
+    return searchFold(query).split(/\s+/).filter(Boolean).every(word=>word.startsWith('terminal:')?word.length>9&&Array.isArray(d.pins)&&d.pins.some(p=>p&&[p.id,p.label].some(v=>searchFold(v)===word.slice(9))):hay.includes(word));
+  }
   function matches(d,f={}){
     if(!d||typeof d!=='object')return false;
     if(!f||typeof f!=='object')f={};
@@ -74,7 +79,7 @@
     return d.catalogHidden!==true&&(f.category!=='electrical'||(!d.isPLC&&!d.arduinoOnly))&&(f.category!=='plc'||d.isPLC||d.kind==='plc-io'||arduinoSharedTools.has(d.id))&&(f.category!=='arduino'||d.arduinoBoard||d.arduinoOnly||arduinoBasic(d))&&
       (!f.area||f.area==='all'||m.areas.includes(f.area))&&(!f.group||f.group==='all'||m.group===f.group)&&
       (!f.brand||f.brand==='all'||d.brand===f.brand)&&(!f.series||f.series==='all'||d.series===f.series)&&
-      (!q||[d.name,d.model,d.materialModel,d.brand,d.series,d.autodeskGroup,d.symbolCode,d.searchTerms,d.symbolSource?.file,groupNames[m.group],...m.areas.map(a=>Object.fromEntries(areas)[a])].filter(Boolean).join(' ').toLocaleLowerCase('tr').includes(q));
+      (!q||searchMatches(d,m,q));
   }
   function sections(lib,f={}){
     if(!f||typeof f!=='object')f={};

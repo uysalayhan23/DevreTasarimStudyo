@@ -9,7 +9,7 @@ test('physical 6400x4200 circuit workspace is consistent in both CSS selectors a
   assert.doesNotMatch(css,/width:3200px;height:2100px/);
 });
 test('stylesheet revision changes to invalidate stale browser cache',()=>{
-  assert.match(html,/styles\.css\?rev=20261101-physical-workspace-6400x4200/);
+  assert.match(html,/styles\.css\?rev=20261205-energy22-merge1/);
 });
 test('8x zoom preserves pointer anchor and 2mm conversion',()=>{
  const view={x:15,y:25,zoom:1},anchor={x:115,y:225};

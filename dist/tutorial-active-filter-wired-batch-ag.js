@@ -52,6 +52,13 @@ for(const [suffix,cfg] of Object.entries(plans)){
    'U1/3 giriş, U1/1 çıkış ve U1/2 negatif geri besleme yollarını göster.',
    'Kullanılmayan B kanalı U1/5 → 0 V ve U1/7 → U1/6 bağlantılarını kontrol et.',
    'V1 çıktısını VREF e göre yorumla; ideal AC sonucu fiziksel LM358P ölçümü sanma.'];
+ // The earlier reference-only study guide and answer rationale described the
+ // pre-AG material card. Replace those texts only after wiring the real RC graph.
+ const guideConcept={lowpass:'Alçak geçiş: yüksek frekans bileşenleri R1-C1 ağıyla zayıflar.',highpass:'Yüksek geçiş: düşük frekans bileşenleri seri C1 ve R1 ile zayıflar.',bandpass:'Bant geçiş: C1/R1 alt sınırı, R2/C2 üst sınırı oluşturur; bağlı bölümlerin yükleme etkisini unutma.', 'twin-t-notch':'Twin-T çentik: iki R-C kolunun ortak çıkışında belirli bir frekans zayıflar; eleman oranları önemlidir.'}[cfg.kind];
+ l.practiceGuide={...l.practiceGuide,version:'practice-n1',heading:'Kablolu sanal R-C ve LM358P tampon deneyi',method:'virtual-circuit-check',virtualOnly:true,canonicalGraphUnchanged:true,physicalTestAccepted:false,pedagogicalAcceptance:false,fullyRich:false,
+  steps:[guideConcept,...l.beginnerSteps,'Düzenlenebilir sanal kopyada FG1 frekansını değiştir; V1 ile ideal AC seviyesini karşılaştır. Ölçülmeyen kesim veya çentik derinliğini kesin sonuç olarak yazma.'],
+  observations:['FG1/OUT → CIN giriş kuplajını ve R-C ağının U1/3 girişine ulaşmasını izle.','U1/1 → U1/2 geri besleme yolunun birim tampon işlevini, V1 ölçümünün VREF referansına göre olduğunu göster.','Frekans değişiminde ideal sanal aktarımı karşılaştır; gerçek LM358P bant genişliği, faz, doyum ve fiziksel sonuçlar doğrulanmamıştır.']};
+ l.quiz={...l.quiz,why:guideConcept+' Kablolu sanal kaynakta U1 birim tampon, R-C ağı frekans seçicidir. V1 VREF e göre ideal AC seviyesini gösterir. Gerçek frekans yanıtı ve fiziksel ölçüm kabulü açık kalır.'};
  l.safety='Yalnız düşük gerilimli sanal devre; fiziksel donanım veya güvenlik kabulü değildir.';
  l.pedagogyReview={...l.pedagogyReview,componentIds:p.components.map(c=>c.typeId),
    terminalGrounded:true,mq07ActiveFilterWiredBatch:'AG-20261022',

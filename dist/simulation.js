@@ -13,8 +13,17 @@
   const driveState=c=>c._acs800||c._v20||c._hcfa, isDrive=d=>d?.id===V20.id||d?.id===ACS.id||d?.id===HCFA.id;
   const Numeric=typeof module==='object'&&module.exports?require('./current-model.js'):root.DTSCurrentModel;
   const SignedFlow=typeof module==='object'&&module.exports?require('./signed-flow.js'):root.DTSSignedFlow;
+  const Clamp=typeof module==='object'&&module.exports?require('./clamp-meter.js'):root.DTSClampMeter;
   const Multimeter=typeof module==='object'&&module.exports?require('./multimeter.js'):root.DTSMultimeter;
   const PLC=typeof module==='object'&&module.exports?require('./plc-runtime.js'):root.DTSPLCRuntime;
+  const Energy37R9=typeof module==='object'&&module.exports?require('./energy37r9-scan.js'):root.DTSEnergy37R9;
+  const Energy37R8=typeof module==='object'&&module.exports?require('./energy37r8-clock.js'):root.DTSEnergy37R8;
+  const Energy37R7=typeof module==='object'&&module.exports?require('./energy37r7-adc.js'):root.DTSEnergy37R7;
+  const Energy37R6=typeof module==='object'&&module.exports?require('./energy37r6-measure.js'):root.DTSEnergy37R6;
+  const Energy37R5=typeof module==='object'&&module.exports?require('./energy37r5-control.js'):root.DTSEnergy37R5;
+  const Energy37R4=typeof module==='object'&&module.exports?require('./energy37r4-loop.js'):root.DTSEnergy37R4;
+  const Energy37R3=typeof module==='object'&&module.exports?require('./energy37r3-loop.js'):root.DTSEnergy37R3;
+  const Energy37R2=typeof module==='object'&&module.exports?require('./energy37r2-circuits.js'):root.DTSEnergy37R2;
   const DigitalIC=typeof module==='object'&&module.exports?require('./digital-ic-runtime-v11920.js'):root.DTSDigitalICRuntime;
   const coils=new Set(['coil','timer','coil-valve','coil-flasher','coil-pulse','relay-protection']);
   const followers=new Set(['contact-no','contact-nc','contact-both','delay-on-no','delay-on-nc','delay-off-no','delay-off-nc','contactor3']);
@@ -43,6 +52,17 @@
     });
   }
   function clear(project){
+    Energy37R9?.clear(project);
+    Energy37R8?.clear(project);
+    Energy37R7?.clear(project);
+    Energy37R6?.clear(project);
+    Energy37R5?.clear(project);
+    Energy37R4?.clear(project);
+    Energy37R3?.clear(project);
+    if(Energy37R2?.own(project)){delete project._energy37r2Readout;delete project._energy37EdgeFrame;for(const c of project.components)delete c._energy37AiV;}
+    for(const c of project.components)if(c.mq07Lm35Model===true)for(const k of ['_mq07Lm35AnalogV','_mq07Lm35SupplyOk','_mq07Lm35TempC','_mq07Lm35OutputV','_mq07Lm35Fault'])delete c[k];
+    // Ordinary projects start a fresh virtual energy session on STOP.
+    if(!project.tutorialLesson)for(const c of project.components)for(const k of ['_energyAnalyzer','_energyWh','_energyAnalyzerLast','_energyAnalyzerTimeReady'])delete c[k];
     // STOP clears SC131's numerical branch history like all other runtime memory.
     if(project?.tutorialLesson?.id==='electronic-switching-src-08')
       for(const c of project.components)delete c._sc131StablePair;
@@ -216,7 +236,21 @@
  const input=Object.prototype.hasOwnProperty.call(c,'arduinoValue')?c.arduinoValue:d.arduinoDefault;
  const rawTemp=typeof input==='number'?input:(typeof input==='string'&&input.trim()!==''?Number(input):NaN);
  const validTemp=Number.isFinite(rawTemp)&&rawTemp>=0&&rawTemp<=125;
- const valid=!!supply&&validTemp;
+ // SC147 accepts the virtual 5 V circuit only with three distinct,
+ // real connected nets. A shunted AO cannot seed a plausible sensor value.
+ let topologyOk=true;
+ if(project?.tutorialLesson?.id==='sensor-analog-apps-src-05'){
+  const ps=project.components.find(x=>x.id==='ps'&&x.typeId==='arduino-bench-supply'),
+   uno=project.components.find(x=>x.id==='u1'&&x.typeId==='arduino-uno'),
+   atPin=(x,p)=>find(pinKey(x.id,p));
+  topologyOk=!!(ps&&uno&&c.id==='s1'&&Number(ps.dcVoltage)===5&&
+   atPin(ps,'P')===atPin(c,'VCC')&&atPin(ps,'P')===atPin(uno,'5V')&&
+   atPin(ps,'M')===atPin(c,'GND')&&atPin(ps,'M')===atPin(uno,'GND')&&
+   atPin(c,'AO')===atPin(uno,'A0')&&
+   new Set([atPin(ps,'P'),atPin(ps,'M'),atPin(c,'AO')]).size===3&&
+   !['3V3','VIN'].some(pin=>atPin(uno,pin)===atPin(c,'AO'))&&at(c,'AO').length===0);
+ }
+ const valid=!!supply&&validTemp&&topologyOk;
  const volts=valid?rawTemp*.01:0;
  c._mq07Lm35AnalogV=valid?volts:null;c._mq07Lm35SupplyOk=valid;
  if(valid){seed(c,'AO','mq07-lm35:'+c.id,'+','dc',volts);seed(c,'GND','mq07-lm35:'+c.id,'0','dc',volts)}
@@ -435,10 +469,18 @@
         const d=definition(byId,c);if(!d?.isPLC||!PLC)continue;
         // Respect the PLC's own configured program. SC202 has no verified
         // delayed-stop/TON/TOF model: do not silently force timed-stop here.
+        // Independent Energy37-R2 experiment: each fixed-point iteration samples
+        // the SAME pre-scan memory; only the final native network pass commits it.
+        if(project._energy37EdgeFrame&&Energy37R2?.own(project)&&c.id==='plc'){
+          const old=project._energy37EdgeFrame.memory;
+          c._dtsLadderMemory=old?JSON.parse(JSON.stringify(old)):undefined;
+        }
         PLC.evaluate(c,d,{at,dcVoltage,voltage,find},now,{
           ...(c.plcProgram==='temperature-ntc-sc999'?{project}:{}),
           deferLadderMemoryClear:true
         });
+        if(Energy37R2?.own(project)&&project.energy37r2==='plc-r37-ai'&&c.id==='plc')
+          c._energy37AiV=c._plcRuntime?.powered?dcVoltage(c,'X11:2','X11:1'):null;
       }
       const next=new Set();
       for(const c of derived){const spec=converter(definition(byId,c));if(spec.hcfa){if(voltage(c,'L1','L2'))next.add(c.id);continue;}if(spec.acs){const ext=dcVoltage(c,'X23:1','X23:2'),external=at(c,'X23:1').some(v=>v.domain!=='acsaux:'+c.id);c._acsExternal=external&&ext>=21.6&&ext<=26.4;if(threePhase(c,spec.input)||voltage(c,'U1','V1')||voltage(c,'U1','W1')||voltage(c,'V1','W1')||c._acsExternal)next.add(c.id);continue;}const ex=spec.loadCell?dcVoltage(c,...spec.input):null;if(spec.loadCell?(ex!==null&&Math.abs(ex)>0&&Math.abs(ex)<=15):spec.threePhase?threePhase(c,spec.input):voltage(c,...spec.input))next.add(c.id)}
@@ -660,6 +702,47 @@
   }
 
   function solve(project,byId,options={}){
+    // Explicit ownership of scoped educational instruments. Exact project topology
+    // still belongs to the individual model; unknown aliases cannot fall through
+    // into a generic solver. R5 may legitimately reuse R4 parts, so newest scope
+    // first, then a declaration-only fallback for malformed catalog entries.
+    if(Energy37R9?.own(project))return Energy37R9.solve(project,byId,options,clear);
+    if(Energy37R8?.own(project))return Energy37R8.solve(project,byId,options,clear);
+    if(Energy37R7?.own(project))return Energy37R7.solve(project,byId,options,clear);
+    if(Energy37R6?.own(project))return Energy37R6.solve(project,byId,options,clear);
+    const instrumentOwners=[['energy37r5-voltage',Energy37R5],['energy37r4-loop',Energy37R4],['energy37r3-loop',Energy37R3]];
+    for(const [,owner] of instrumentOwners)if(owner?.relevant(project))return owner.solve(project,byId,options,clear);
+    if(project.components.some(c=>instrumentOwners.some(([kind])=>byId[c.typeId]?.kind===kind))){
+      clear(project);return {blocked:true,stable:false,shortCircuit:false,oscillating:false,timed:false,damaged:[],reason:'unowned-scoped-instrument',safetyWarning:'Sanal öğretim modülü için doğrulanmış deney kapsamı yok.'};
+    }
+    const scoped=Energy37R2?.own(project)&&!options._energy37r2Base;
+    if(scoped){
+      const special=Energy37R2.run(project,byId,options,{clear,baseSolve:solve,phaseSolve:solveSc17TriacDimmerCycle,optoSolve:solveSc18OptocouplerCycle});
+      if(special)return special;
+      // The only remaining scopes are the two native PLC experiments.
+      const now=Number.isFinite(options.now)?options.now:Date.now(),c=project.components.find(x=>x.id==='plc');
+      if(project.energy37r2==='plc-r37-edge'){
+        const prior=project._energy37EdgeFrame;
+        if(options.reset||!prior||now<prior.now){delete c._dtsLadderMemory;delete project._energy37EdgeFrame;}
+        if(!project._energy37EdgeFrame||project._energy37EdgeFrame.now!==now)
+          project._energy37EdgeFrame={now,memory:c._dtsLadderMemory?JSON.parse(JSON.stringify(c._dtsLadderMemory)):null};
+      }
+      if(project.energy37r2==='plc-r37-ai'){
+        const v=project.components.find(x=>x.id==='sig').dcVoltage;
+        if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>10)return Energy37R2.reject(project,clear);
+      }
+      const result=solve(project,byId,{...options,now,_energy37r2Base:true});
+      if(result.blocked||!result.stable||result.shortCircuit||result.oscillating||!c._plcRuntime?.powered)return Energy37R2.reject(project,clear);
+      if(project.energy37r2==='plc-r37-edge'){
+        const memory=c._dtsLadderMemory?.values;
+        if(c._dtsLadderError||typeof memory?.Q1!=='boolean')return Energy37R2.reject(project,clear);
+        Energy37R2.readout(project,project.energy37r2,{'I1':memory.I1?'1':'0','Q1':memory.Q1?'1':'0','M1 (sonraki tarama)':memory.M1?'1':'0','Fiziksel lamba (sanal)':project.components.find(x=>x.id==='lamp')._active?'YANIK':'SÖNÜK','Tarama türü':'Sanal çözücü karesi'});
+        return {...result,timed:memory.Q1===true||result.timed};
+      }
+      const v=c._energy37AiV,ma=typeof v==='number'?v*4:null,valid=ma!==null&&ma>=4&&ma<=20;
+      Energy37R2.readout(project,project.energy37r2,{'AI V':v,'Şönt mA':ma,'Temsili ham değer':valid?Math.round((ma-4)*27648/16):null,'Temsili %':valid?(ma-4)*100/16:null,'Durum':valid?'Geçerli':'Aralık dışı / ölçüm yok','AO':'Yok · ayrı tezgâh'});
+      return result;
+    }
     if(!options._sc131BjtRetry&&project?.tutorialLesson?.id==='electronic-switching-src-08'){
       const pair=sc131CanonicalBjt(project),q1=project.components?.find(c=>c.id==='q1');
       if(!pair){if(q1)delete q1._sc131StablePair;}
@@ -1069,7 +1152,7 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
     }
     for(const c of project.components){const d=definition(byId,c);if(!d?.incrementalEncoder38mm)continue;const motor=IncrementalEncoder.motorCoupling?.(project,byId,c);if(motor)IncrementalEncoder.syncMotor(c,d,project,byId,now,true);else{delete c._encoderMotorId;delete c._encoderMotorRef;}}
     let numericState=null;
-    if(project.components.some(c=>['current-transformer','meter-a','meter-v','multimeter','clamp-meter','resistor','capacitor','reactor','opamp','dual-opamp','crystal','speaker','ldr'].includes(definition(byId,c)?.kind)||definition(byId,c)?.digitalIc==='dac0808'||definition(byId,c)?.id==='winding'||definition(byId,c)?.instrument||isDrive(definition(byId,c)))){
+    if(project.components.some(c=>(!project.tutorialLesson&&['energy-analyzer','energy-training-load'].includes(definition(byId,c)?.kind))||['current-transformer','meter-a','meter-v','multimeter','clamp-meter','resistor','capacitor','reactor','opamp','dual-opamp','crystal','speaker','ldr'].includes(definition(byId,c)?.kind)||definition(byId,c)?.digitalIc==='dac0808'||definition(byId,c)?.id==='winding'||definition(byId,c)?.instrument||isDrive(definition(byId,c)))){
       const numeric=typeof module==='object'&&module.exports?require('./current-model.js'):root.DTSCurrentModel;
       numericState=numeric.update(project,byId,network(project,byId,actuators,sensors,true,now),{now});
     }
@@ -1171,7 +1254,9 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
     }
 
     SignedFlow.apply(project,byId,net,{numericState,pairs:(c,d)=>conductingPairs(c,d,actuators,sensors)});
-    return {blocked:false,stable,oscillating,cyclingRefs,timed:project.components.some(c=>pendingLadderTimer(c,now)||(definition(byId,c)?.kind==='pwm-generator'&&c._pwmSupplyValid&&c.dutyPercent>0&&c.dutyPercent<100)||(c.mq07Standalone555Astable===true&&c._mq07Ne555StandalonePowered)||(c.mq07Standalone555Pwm===true&&c._mq07Ne555PwmPowered)||(c.mq07StandaloneBjtAstable===true&&c._mq07BjtAstablePowered)||(c.mq07StandaloneBjtMonostable===true&&c._mq07BjtMonostablePowered&&c._mq07BjtMonostableRemainingMs>0)||isDrive(definition(byId,c))||definition(byId,c)?.instrument==='et4420'||definition(byId,c)?.doldSafety||c._plcTimerStart!==undefined||['timer','coil-pulse','coil-flasher','flasher','capacitor','reactor'].includes(definition(byId,c)?.kind)||definition(byId,c)?.id==='winding'||definition(byId,c)?.kind.startsWith('delay-')||DigitalIC?.timed?.(c,definition(byId,c))||(definition(byId,c)?.incrementalEncoder38mm&&c._encoderPowered&&Math.abs(Number(c.encoderRPM)||0)>0)),damaged:project.components.filter(c=>c._sensorSupply==='reversed').map(c=>c.id),shortCircuit:net.faultDomains.size>0};
+    for(const c of project.components)if(definition(byId,c)?.kind==='clamp-meter')Clamp?.reconcileFlow?.(c,project);
+    const visualRlc=options.visualRlc===true&&stable&&!oscillating&&!net.faultDomains.size?(typeof module==='object'&&module.exports?require('./rlc-visual-model.js'):root.DTSRLCVisualModel)?.snapshot(project,byId,numericState):null;
+    return {...(options.visualRlc===true?{visualRlc}:{}),blocked:false,stable,oscillating,cyclingRefs,timed:project.components.some(c=>(!project.tutorialLesson&&definition(byId,c)?.kind==='energy-analyzer'&&c._energyAnalyzer?.measurementValid===true&&c._energyAnalyzer.activePowerW>0)||pendingLadderTimer(c,now)||(definition(byId,c)?.kind==='pwm-generator'&&c._pwmSupplyValid&&c.dutyPercent>0&&c.dutyPercent<100)||(c.mq07Standalone555Astable===true&&c._mq07Ne555StandalonePowered)||(c.mq07Standalone555Pwm===true&&c._mq07Ne555PwmPowered)||(c.mq07StandaloneBjtAstable===true&&c._mq07BjtAstablePowered)||(c.mq07StandaloneBjtMonostable===true&&c._mq07BjtMonostablePowered&&c._mq07BjtMonostableRemainingMs>0)||isDrive(definition(byId,c))||definition(byId,c)?.instrument==='et4420'||definition(byId,c)?.doldSafety||c._plcTimerStart!==undefined||['timer','coil-pulse','coil-flasher','flasher','capacitor','reactor'].includes(definition(byId,c)?.kind)||definition(byId,c)?.id==='winding'||definition(byId,c)?.kind.startsWith('delay-')||DigitalIC?.timed?.(c,definition(byId,c))||(definition(byId,c)?.incrementalEncoder38mm&&c._encoderPowered&&Math.abs(Number(c.encoderRPM)||0)>0)),damaged:project.components.filter(c=>c._sensorSupply==='reversed').map(c=>c.id),shortCircuit:net.faultDomains.size>0};
   }
   // SC11 samples electrical ON/OFF phases through the original nodal solver.
   // Speed is an explicitly *uncalibrated normalized educational response*, never RPM.
@@ -1493,7 +1578,7 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
        'tutorial-session-source-electronic-switching-outline-050',
        'tutorial-session-source-electronic-switching-outline-051',
        'tutorial-session-source-electronic-switching-outline-055'].includes(project?.projectId);
-    if(!scene)return {result:solve(project,byId,options),verified:false};
+    if(!scene&&!(options._energy37r2Base&&project.energy37r2==='e33-r37-phase'&&Energy37R2?.matches(project,byId)))return {result:solve(project,byId,options),verified:false};
     const result=solve(project,byId,options),part=id=>project.components.find(c=>c.id===id);
     const src=part('ac1'),driver=part('trg1'),triac=part('q1'),lamp=part('h1'),rg=part('rg');
     const defsGood=src?.typeId==='virtual-isolated-ac-12v'&&
@@ -1591,7 +1676,7 @@ for(const c of project.components){c._solveNow=now;const ed=definition(byId,c);i
     const scene=['electronic-switching-src-18','electronic-switching-outline-057','electronic-switching-outline-061','electronic-switching-outline-059'].includes(project?.tutorialLesson?.id)||
       ['tutorial-electronic-switching-src-18','tutorial-session-source-electronic-switching-src-18',
        'tutorial-session-source-electronic-switching-outline-057','tutorial-session-source-electronic-switching-outline-061','tutorial-session-source-electronic-switching-outline-059'].includes(project?.projectId);
-    if(!scene)return {result:solve(project,byId,options),verified:false};
+    if(!scene&&!(options._energy37r2Base&&project.energy37r2==='e33-r37-opto'&&Energy37R2?.matches(project,byId)))return {result:solve(project,byId,options),verified:false};
     const result=solve(project,byId,options),part=id=>project.components.find(c=>c.id===id);
     const g1=part('g1'),g2=part('g2'),sg=part('sg'),rin=part('rin'),rout=part('rout'),u=part('u1');
     const match=!!(g1?.typeId==='arduino-bench-supply'&&g2?.typeId==='arduino-bench-supply'&&

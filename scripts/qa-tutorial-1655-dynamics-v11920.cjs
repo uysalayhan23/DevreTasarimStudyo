@@ -9,9 +9,9 @@ const ROOT=path.resolve(__dirname,'..');
 const clone=v=>JSON.parse(JSON.stringify(v));
 const interactive=new Set(['switch-no','switch-nc','switch-both','switch-multi','sensor','detector']);
 const activeStates=[false,true];
-function run(){
- const L=StaticQA.curriculum(),defs=StaticQA.catalog(),scope=Scope.summarize(L.lessons);
- const report={qa:'MQ-05 tutorial virtual input-state dynamic smoke audit',total:L.lessons.length,
+function run({L=StaticQA.legacyCurriculum(),defs=StaticQA.catalog()}={}){
+ const scope=Scope.summarize(L.lessons);
+ const report={circuitLessonIds:[],source:'legacy-or-explicit-fixture',qa:'MQ-05 tutorial virtual input-state dynamic smoke audit',total:L.lessons.length,
   referenceOnly:0,wired:0,scope,rawWireCount:scope.rawWireCount,initialStates:0,interactiveDevices:0,toggledStates:0,changedOutputs:0,
   scenarios:[],missingDefs:[],failures:[],oscillating:[],
   note:'Finite OFF/ON state smoke checks on selected virtual controls. Does not prove physical product behavior, safety compliance or complete teaching quality.'};
@@ -34,7 +34,7 @@ function run(){
  for(const lesson of L.lessons){
   const p=lesson.project;
   if(!Scope.isCircuitLesson(lesson)){report.referenceOnly++;continue}
-  report.wired++;
+  report.wired++;report.circuitLessonIds.push(lesson.id);
   const absent=[...new Set(p.components.filter(c=>!defs[c.typeId]).map(c=>c.typeId))];
   if(absent.length){report.missingDefs.push({id:lesson.id,types:absent});continue}
   const baseline=record(lesson,p,{active:false,component:null});
@@ -57,15 +57,20 @@ function run(){
   scope.rawWireCount===report.wired+scope.referenceWithWires&&report.missingDefs.length===0&&report.failures.length===0&&report.oscillating.length===0&&report.initialStates===report.wired&&report.interactiveDevices>=500&&report.toggledStates>=1000&&report.changedOutputs>=100?'PASS':'FAIL';
  return report;
 }
-function main(){
- const report=run(),file=path.join(ROOT,'build','qa-tutorial-1655-dynamics-report.json');
+async function runtimeAudit(options={}){
+ return require('./qa-runtime-curriculum-v11920.cjs').auditRuntimeWith(L=>run({L}),options);
+}
+async function main(){
+ let report;try{report=await runtimeAudit()}catch(e){report={source:'actual-index-bootstrap',status:'FAIL',loadError:String(e.message||e)}}
+ const file=path.join(ROOT,'build','qa-tutorial-1655-dynamics-report.json');
  fs.mkdirSync(path.dirname(file),{recursive:true});
  fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
+ if(report.loadError){console.error(report.loadError);process.exitCode=1;return report}
  process.stdout.write(JSON.stringify({file,status:report.status,wired:report.wired,
   initial:report.initialStates,toggled:report.toggledStates,failures:report.failures.length,
   oscillating:report.oscillating.length,changedOutputs:report.changedOutputs})+'\n');
  if(report.status!=='PASS')process.exitCode=1;
  return report;
 }
-if(require.main===module)main();
-module.exports={run,main};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={runtimeAudit,run,main};

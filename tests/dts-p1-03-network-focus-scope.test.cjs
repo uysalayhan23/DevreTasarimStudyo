@@ -30,7 +30,7 @@ function setup(){
   './ladder-monitor.js':{snapshot:()=>({}),markup:()=>''},
   './ladder-program-io.js':{},
   './ladder-examples.js':{list:()=>[]},
-  './fbd-view.js':{refsFor:()=>['Q1','Q2'],render:()=>'<svg aria-label="fbd" />'},
+  './fbd-view.js':{...require('../dist/fbd-view.js'),render:()=>'<svg aria-label="fbd" />'},
   './ladder-toolbox.js':{tools:[]},
   './ladder-timer-guide.js':{markup:()=>''}
  };

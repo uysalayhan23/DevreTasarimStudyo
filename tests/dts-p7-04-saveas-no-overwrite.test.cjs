@@ -12,8 +12,8 @@ function fixture(target,{existing=true,empty=false}={}){
  const handle={
   name:'chosen.odsdevre',
   queryPermission:async()=> 'granted',
-  getFile:async()=>({size:Buffer.byteLength(raw),lastModified,text:async()=>raw}),
-  createWritable:async()=>({write:async value=>{raw=value;writes++},close:async()=>{lastModified++},abort:async()=>{}})
+  getFile:async()=>{const snapshot=raw;return {size:Buffer.byteLength(snapshot),lastModified,text:async()=>snapshot}},
+  createWritable:async()=>{let staged;return {write:async value=>{staged=value;writes++},close:async()=>{raw=staged;lastModified++},abort:async()=>{}}}
  };
  const folder={name:'Projeler',async getFileHandle(name,options={}){
   assert.equal(name,handle.name);
@@ -53,7 +53,7 @@ test('P7-04: Save As succeeds for a newly created empty target',async()=>{
  assert.equal(out.saved,true);assert.equal(f.writes(),1);assert.notEqual(out.project.projectId,'p1');
 });
 test('P7-04: ordinary Save keeps writing its matching editable project',async()=>{
- const f=fixture(project());await f.store.remember(project(),f.handle,1);
+ const f=fixture(project());await f.store.remember(project(),f.handle,1,{revisionText:await (await f.handle.getFile()).text()});
  const out=await f.store.save(project(),{saveAs:false});
  assert.equal(out.saved,true);assert.equal(f.writes(),1);assert.equal(out.project.projectId,'p1');
 });

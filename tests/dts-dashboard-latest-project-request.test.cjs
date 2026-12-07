@@ -23,7 +23,8 @@ test('real card handler checks stale requests after both await points',()=>{
  const card=js.slice(begin,end);
  assert.match(card,/const ticket=projectRequests\.begin\(\)/);
  assert.equal((card.match(/projectRequests\.isCurrent\(ticket\)/g)||[]).length,3);
- assert.match(card,/await store\.readEntry\(diskEntries\.find\(e=>e\.key===b\.dataset\.projectKey\),true\)/);
+ assert.match(card,/await store\.readEntry\(diskEntries\.find\(e=>e\.key===b\.dataset\.projectKey\),true,\{deferBinding:true\}\)/);
+ assert.match(card,/await publishOpen\(operation,ticket,prepared\)/);
 });
 test('offline dashboard has correct script order and all four workshops',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');

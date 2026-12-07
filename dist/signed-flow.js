@@ -25,6 +25,10 @@
   function providerPins(d){
     if(!d)return [];
     if(['supply','supply3','supply-dc-plus','supply-dc-minus'].includes(d.kind))return d.pins.filter(p=>p.id!=='PE').map(p=>p.id);
+    if(d.kind==='battery')return ['+','−'];
+    if(d.kind==='bell-transformer')return ['S1','S2'];
+    if(d.kind==='ac-virtual-source')return ['AC','RET'];
+    if(d.kind==='virtual-bipolar-study-source')return ['VP','G','VN'];
     if(d.kind==='power24')return ['P','M'];
     if(['transformer','autotransformer'].includes(d.kind))return ['3','4'];
     if(d.kind==='rectifier')return ['+','−'];
@@ -74,17 +78,29 @@
     const addEdge=(u,v,wire=null)=>{if(!u||!v||u===v)return;const e={id:edges.length,u,v,wire};edges.push(e);ensure(u);ensure(v);adj.get(u).push(e);adj.get(v).push(e)};
     for(const w of project.wires||[])if(!w.mechanical&&w.role!=='MECHANICAL'&&!w.probeLead)addEdge(endpointKey(w.from),endpointKey(w.to),w);
     for(const c of project.components||[]){const d=byId[c.typeId];if(!d)continue;for(const pair of pairs(c,d)||[]){if(Array.isArray(pair)&&pair.length>=2)addEdge(pinKey(c.id,pair[0]),pinKey(c.id,pair[1]),null)}}
-    const providers=new Set();for(const c of project.components||[]){const d=byId[c.typeId];for(const p of providerPins(d))providers.add(pinKey(c.id,p))}
+    const providers=new Set();for(const c of project.components||[]){
+      const d=byId[c.typeId];for(const p of providerPins(d)){
+        // New source families must actually have seeded their own valid source domain.
+        // A disabled source wired to somebody else's live rail is not a provider.
+        const domain=d.kind==='battery'?(String(c.seriesPackId||'').trim()?'battery-pack:'+String(c.seriesPackId).trim():'battery:'+c.id):d.kind==='bell-transformer'?'bell-secondary:'+c.id:d.kind==='ac-virtual-source'?'isolated-ac:'+c.id:d.kind==='virtual-bipolar-study-source'?'virtual-bipolar:'+c.id:null;
+        if(domain&&!(net.at(c,p)||[]).some(v=>v.domain===domain&&!net.faultDomains?.has(v.domain)))continue;
+        if(['supply','supply3'].includes(d.kind)&&c.phaseEnabled?.[p]===false)continue;
+        providers.add(pinKey(c.id,p));
+      }
+    }
     for(const n of [...demands.keys(),...providers])ensure(n);
 
     const seen=new Set(),components=[];
     for(const start of adj.keys()){if(seen.has(start))continue;const nodes=[],q=[start];seen.add(start);while(q.length){const n=q.pop();nodes.push(n);for(const e of adj.get(n)||[]){const z=e.u===n?e.v:e.u;if(!seen.has(z)){seen.add(z);q.push(z)}}}components.push(nodes)}
-    const nodeComponent=new Map(),componentDirectional=new Set();
+    const nodeComponent=new Map(),componentDirectional=new Set(),componentProviders=new Map(),unbalanced=new Set();
     components.forEach((nodes,ci)=>{
       nodes.forEach(n=>nodeComponent.set(n,ci));let sum=[0,0],hasFallback=false;
       for(const n of nodes){sum=add(sum,demands.get(n)||[0,0]);if(fallbackNodes.has(n))hasFallback=true}
-      const ps=nodes.filter(n=>providers.has(n));
-      if(ps.length&&mag(sum)>1e-12){const share=scale(sum,-1/ps.length);for(const p of ps)addAt(demands,p,share)}
+      const ps=nodes.filter(n=>providers.has(n));componentProviders.set(ci,ps);
+      // Source sharing is not specified by ideal node voltages. Only a sole
+      // provider has a unique residual; do not distribute fictitious equal currents.
+      if(ps.length===1&&mag(sum)>1e-12)addAt(demands,ps[0],scale(sum,-1));
+      if(!ps.length&&mag(sum)>1e-9)unbalanced.add(ci);
       if(hasFallback)componentDirectional.add(ci);
     });
 
@@ -107,12 +123,21 @@
     function cutCurrent(e){
       const reached=new Set([e.u]),q=[e.u];
       while(q.length){const n=q.pop();for(const x of adj.get(n)||[]){if(x.id===e.id)continue;const z=x.u===n?x.v:x.u;if(!reached.has(z)){reached.add(z);q.push(z)}}}
+      const ps=componentProviders.get(nodeComponent.get(e.u))||[];
+      const onLeft=ps.filter(n=>reached.has(n)).length;
+      // A bridge with providers on both sides has no uniquely defined current.
+      if(onLeft>0&&onLeft<ps.length)return null;
+      // If multiple providers are all on one side, use the provider-free side.
+      // KCL then determines the common load branch without assigning source shares.
+      if(ps.length>1&&onLeft===ps.length){let s=[0,0];for(const n of components[nodeComponent.get(e.u)])if(!reached.has(n))s=add(s,demands.get(n)||[0,0]);return s;}
       let s=[0,0];for(const n of reached)s=add(s,demands.get(n)||[0,0]);return scale(s,-1);
     }
     for(const e of edges){
       if(!e.wire)continue;const w=e.wire,ci=nodeComponent.get(e.u);w._flowMode=modeForEdge(e);
       if(!bridges.has(e.id)){w._flowCertainty='ambiguous';w._flowDirection=0;w._flowActive=false;continue}
-      const i=cutCurrent(e),m=mag(i);w._flowActive=m>1e-9;w._flowCertainty=componentDirectional.has(ci)?'directional':'exact';
+      if(unbalanced.has(ci)){w._flowCertainty='unknown';w._flowDirection=0;w._flowActive=false;continue}
+      const i=cutCurrent(e);if(i===null){w._flowCertainty='ambiguous';w._flowDirection=0;w._flowActive=false;continue}
+      const m=mag(i);w._flowActive=m>1e-9;w._flowCertainty=componentDirectional.has(ci)?'directional':'exact';
       if(!w._flowActive){w._flowDirection=0;continue}
       const axis=Math.abs(i[0])>=Math.abs(i[1])?i[0]:i[1];w._flowDirection=axis>=0?1:-1;
       if(w._flowCertainty==='exact'){w._flowMagnitude=m;w._flowCurrentRe=i[0];w._flowCurrentIm=i[1]}

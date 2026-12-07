@@ -55,8 +55,8 @@ test('app schedules lightweight preview on RAF and exact full render only at fin
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const start=app.indexOf('function beginComponentDrag(c,e){'),end=app.indexOf('function operateInstallation(',start);assert.ok(start>=0&&end>start);const fn=app.slice(start,end);
  assert.match(fn,/DTSDragPreview\?\.create\?\./);assert.match(fn,/dragPreview\?dragPreview\.refresh\(\):render\(\)/);
- assert.match(fn,/if\(moved\)\{render\(\);scheduleSave\(\)\}/);
- assert.match(fn,/if\(cancelled&&moved\)\{Selection\.restore\(plan\);history\.pop\(\);future=oldFuture\}/);
+ assert.match(fn,/if\(moved\)\{\s*render\(false,true,!cancelled&&dragPreview\?reusableRoutesAfterComponentMove\(ids,plan\):null\);\s*scheduleSave\(\);\s*\}/);
+ assert.match(fn,/if\(cancelled&&moved\)\{Selection\.restore\(plan\);history=oldHistory;future=oldFuture\}/);
 });
 test('running simulation keeps native fallback, with single verified PLC-only preview',()=>{
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');const fn=app.slice(app.indexOf('function beginComponentDrag(c,e){'),app.indexOf('function operateInstallation('));
@@ -66,7 +66,7 @@ test('running simulation keeps native fallback, with single verified PLC-only pr
  assert.match(fn,/dragPreview\?dragPreview\.refresh\(\):render\(\)/);
 });
 test('offline script loads before app and no external request added',()=>{
- const index=fs.readFileSync(path.join(root,'index.html'),'utf8');const a=index.indexOf('drag-preview.js?rev=20261029-drag-fast1'),b=index.indexOf('app.js?rev=20261029-drag-fast1');
+ const index=fs.readFileSync(path.join(root,'index.html'),'utf8');const a=index.indexOf('drag-preview.js?rev=20261029-passive-live-guides1'),b=index.indexOf('app.js?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1');
  assert.ok(a>=0&&b>a);
  const helper=fs.readFileSync(path.join(root,'drag-preview.js'),'utf8');assert.doesNotMatch(helper,/fetch\(|XMLHttpRequest|eval\(/);
 });

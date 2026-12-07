@@ -5,7 +5,26 @@ const L=QA.curriculum(),defs=QA.catalog();
 const reasons=["NO_PANEL_WIRING_SCHEMATIC","NO_DIN_RAIL_DUCT_LAYOUT","NO_BUTTON_LAMP_MOUNTING_CIRCUIT","NO_MCB_RCD_INSTALLED_TEST","NO_MOTOR_PROTECTION_SWITCH_SELECTION","NO_FERRULE_CRIMP_LABEL_VALIDATION","NO_TERMINAL_CONDUCTOR_CONNECTION","NO_INSULATION_MEASUREMENT_EVIDENCE","NO_ELEVATOR_CONTROL_TOPOLOGY","NO_INDUSTRIAL_METER_TERMINAL_WIRING","NO_CT_SECONDARY_METER_WIRING","NO_DISTRIBUTION_SINGLE_LINE_SCHEMATIC","NO_TWELVE_STAGE_COMPENSATION_SYSTEM","NO_TRANSFORMER_PROTECTION_COORDINATION"];
 for(let n=1;n<=14;n++)test('SC'+(213+n)+' panel reference and safety acceptance lock',()=>{
  const id='panel-power-systems-src-'+String(n).padStart(2,'0'),l=L.byId[id],p=l?.project;
- assert.ok(l);assert.equal(l.kind,'quiz');assert.equal(p.referenceOnly,true);assert.equal(p.wires.length,0);
+ assert.ok(l);
+ // SC216 is a wired virtual button/lamp lesson; all other panel/transformer
+ // reference contracts below are unchanged.
+ if(n===3){
+  const edge=w=>`${w.from.c}/${w.from.p}>${w.to.c}/${w.to.p}`;
+  const expected=['dc/P>no/13','no/14>green/X1','green/X2>dc/M','dc/P>nc/21','nc/22>red/X1','red/X2>dc/M'];
+  assert.equal(l.kind,'wiring');assert.notEqual(p.referenceOnly,true);
+  assert.deepEqual(Array.from(p.components,c=>c.typeId),['supply-dc-plus','push-no','push-nc','lamp-green','lamp-red']);
+  assert.deepEqual(Array.from(p.wires,edge),expected);assert.deepEqual(Array.from(l.steps,edge),expected);
+  assert.equal(l.pedagogyReview.mq07PanelScope,'SC214_SC227');
+  assert.equal(l.pedagogyReview.titleTopologyStatus,'SOURCE_REPAIRED_NATIVE_BUTTON_LAMPS');
+  assert.equal(l.pedagogyReview.titleTopologyIssue,null);assert.equal(l.pedagogyReview.nativeLampAcceptance,true);
+  for(const k of ['physicalAcceptance','windowsVisualAcceptance','independentPedagogicalAcceptance','panelEngineeringAcceptance'])assert.equal(l.pedagogyReview[k],false,k);
+  assert.notEqual(l.pedagogyReview.electricalSafetyAcceptance,true);
+  assert.deepEqual(Array.from(l.materials,m=>[m.componentId,m.typeId]),Array.from(p.components,c=>[c.id,c.typeId]));
+  for(const w of p.wires)for(const e of [w.from,w.to])assert.ok(defs[p.components.find(c=>c.id===e.c).typeId].pins.some(pin=>pin.id===e.p),e.c+'/'+e.p);
+  assert.ok(l.quiz&&Array.isArray(l.quiz.options));
+  return;
+ }
+ assert.equal(l.kind,'quiz');assert.equal(p.referenceOnly,true);assert.equal(p.wires.length,0);
  assert.equal(l.pedagogyReview.mq07PanelScope,'SC214_SC227');
  assert.equal(l.pedagogyReview.titleTopologyIssue,reasons[n-1]);
  assert.equal(l.pedagogyReview.titleTopologyStatus,'REVIEW');

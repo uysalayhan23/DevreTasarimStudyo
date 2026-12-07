@@ -481,8 +481,8 @@ test('Energy analyzer replaces wattmeter and cosphi with functional rich lab',()
  assert.match(mat,/data-material="energy-analyzer-1p-vector"/);
  assert.match(mat,/data-material="current-transformer-edu-vector"/);
  assert.match(mat,/data-material="energy-training-load-vector"/);
- assert.match(idx,/energy-analyzer\.js\?rev=20261009-energy-rich1/);
- assert.match(idx,/current-model\.js\?rev=20261130-sc132-rc-clock1/);
+ assert.match(idx,/energy-analyzer\.js\?rev=20261205-energy06/);
+ assert.match(idx,/current-model\.js\?rev=20261205-energy22-merge1/);
  assert.match(d,/## 20\. Wattmetre \/ güç faktörü → enerji analizörü referans kilidi/);
  assert.match(d,/Dirençli yük.*P≈230 W.*Q≈0 var.*PF≈1,00/);
  assert.match(d,/Endüktif yük.*P≈184 W.*Q≈\+138 var.*PF≈0,80/);

@@ -10,7 +10,7 @@ function slice(start,end){
  assert.ok(a>=0&&b>a,'required real studio handler is present: '+start);
  return source.slice(a,b);
 }
-const handlers=slice('function createProject(mode){','async function renderProjects(')
+const handlers=slice('  let fileOperation=null;','  const protectedProject=')+slice('function createProject(mode){','async function renderProjects(')
  +slice('async function open(){','async function save(')
  +slice("$('#fileInput').onchange=","$('#homeBtn').onclick=");
 function deferred(){
@@ -31,14 +31,14 @@ function fixture({deferPreserve=false}={}){
   get safety(){return {visible:safetyVisible}},
   projectRequests:{begin:()=>++current,invalidate:()=>++current,isCurrent:t=>t===current},
   W:{normalize:x=>x},modeName:()=> 'Kumanda',esc:x=>x,$:s=>els[s],
-  store:{openFile:()=>{const d=deferred();opens.push(d);return d.promise}},
+  store:{openFile:()=>{const d=deferred();opens.push(d);return d.promise},readEntry:async entry=>({project:entry.project,bind:async()=>{}})},
   preserve:()=>{if(!deferPreserve)return Promise.resolve();const d=deferred();preserves.push(d);return d.promise},
   Projects:{parse:JSON.parse},
   load:p=>{loads.push(p);current++},
   E:{create:(mode,name)=>creates.push({mode,name}),getProject:()=>({}),setAppearance(){},toast:m=>toasts.push(m)},
   showEditor(){},markDirty(){},checkpoint:async()=>{}
  };
- vm.runInNewContext(handlers+'\nthis.__testHandlers={open,createProject};',ctx,{timeout:1000});
+ vm.runInNewContext(handlers+'\nthis.__testHandlers={open,createProject,beginFileOperation,endFileOperation,fileBusy};',ctx,{timeout:1000});
  return {api:ctx.__testHandlers,opens,preserves,loads,creates,toasts,els,
   invalidate:()=>++current,setSafety:value=>{safetyVisible=value}};
 }
@@ -129,5 +129,5 @@ test('P0-04 file input rechecks selection after preserving old draft',async()=>{
 });
 test('P8-01 HTML revision refreshes offline studio handler',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
- assert.ok(html.includes('studio.js?rev=20261030-p0-04-file-size1'));
+ assert.ok(html.includes('studio.js?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1'));
 });

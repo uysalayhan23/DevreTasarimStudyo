@@ -334,8 +334,13 @@
   if(parts.length!==1||parts[0].typeId!==oldType||
     !Array.isArray(lesson.pedagogyReview?.componentIds)||
     lesson.pedagogyReview.componentIds.length!==1||
-    lesson.pedagogyReview.componentIds[0]!==oldReviewType)continue;
+    lesson.pedagogyReview.componentIds[0]!==oldReviewType||
+    lesson.materials?.length!==1||lesson.materials[0].componentId!==parts[0].id||
+    lesson.materials[0].typeId!==oldType)continue;
+  // Update component and material atomically; otherwise the coach shows the
+  // former OR/NOR chip while the source graph shows the repaired XOR/XNOR.
   parts[0].typeId=newType;
+  lesson.materials[0].typeId=newType;
   lesson.pedagogyReview.componentIds[0]=newReviewType;
  }
 
@@ -514,6 +519,16 @@
   l.summary=ir?
    '5 V IR verici/alıcı, Arduino D2/D9 ve gerçek bağlı sanal çıktı. IR taşıyıcı mesafesi ve fiziksel optik kalibrasyon kapsam dışıdır.':
    'Mikrofonlu KY-037 ses eşiği Arduino D2/D9 ile KY-019 rölesini ve lambayı çalıştırır; gerçek ses kalibrasyonu yoktur.';
+  const output=relay?'röle SIG ve NO kontağı üzerinden lamba':'220 Ω seri dirençli LED gösterge';
+  l.explanation=ir?
+   'Verici butonu 220 Ω seri direnç üzerinden sanal IR ışığını başlatır. Alıcı OUT → Arduino D2 aktif düşüktür: geçerli algılamada LOW, algı yokken HIGH. D9 → '+output+' yolunu izle. Geçersiz alıcı beslemesi veya sinyal kopması algılama değildir; sanal çıkış kapanır. Bu ideal 38 kHz model gerçek taşıyıcı dalgası, mesafe veya optik kalibrasyon ölçümü değildir.':
+   'KY-037 sanal ses eşiğinin DO → Arduino D2 yolu aktif yüksektir. D9 → röle SIG ile NO kontağı kapanır ve lamba yanar; eşik altına dönünce söner. Program eşik durumunu izler, alkış sayarak durum değiştirmez. Gerçek ses dalgası, dB ve alkış ayırma kalibrasyonu doğrulanmamıştır.';
+  l.learningGoal=ir?'Aktif-düşük OUT/D2 sinyali, geçerli besleme ve D9 yük komutunu ayırt etmek.':'Sanal ses eşiğini, DO/D2 girişini, D9 röle komutunu ve NO yük yolunu ayırt etmek.';
+  l.beginnerSteps=['PS 5 V kaynağından sensör ve Arduino VCC/5V ile GND uçlarını izle.',
+    ir?'Verici butonunu bırak ve bas; alıcı OUT → D2 sinyali geçerli ışık algılandığında LOW olur.':'KY-037 sanal ses değerini eşik altında ve üstünde değiştir; DO → D2 LOW ve HIGH durumlarını izle.',
+    'D9 → '+output+' yolunda çıkış durumunu gözlemle.',
+    ir?'Düzenlenebilir sanal kopyada OUT–D2 kablosunu kopar; geçersiz sinyal uyarısı ve çıkışın kapanmasını izle.':'Düzenlenebilir sanal kopyada DO–D2 kablosunu çıkar ve çıkışın kapanmasını gözlemle.',
+    'Bağlantıyı geri yükle. Gerçek kalibrasyon, fiziksel ve Windows/3D kabulü yapılmadan PASS verme.'];
   l.steps=p.wires.map(w=>({from:w.from,to:w.to,hint:w.tutorialHint,why:w.tutorialWhy,color:w.color,role:w.role,size:w.size}));
   l.materials=parts.map(c=>({id:c.id,label:c.label,why:c.id==='ps'?'Sanal 5 V beslemedir.':c.id==='board'?'Algılanan dijital sinyali çıkışa dönüştürür.':'Gerçek katalog terminaliyle bağlı ders elemanıdır.'}));
   l.practiceGuide={version:'sc-ir-audio-native-v1',heading:'SC'+sc+' gerçek kablolu sanal deney',

@@ -28,6 +28,32 @@
   if(!projectRequests){startupFault('Dashboard proje seçim denetleyicisi yüklenemedi.');return}
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let isHome=true,saveQueue=Promise.resolve(),scanToken=0,diskEntries=[],templateOriginal=null,fileDirty=false;
+  // Read-only preparation may be superseded. Publication and writes are exclusive.
+  // Never queue a picker: Chromium requires the original user activation.
+  let fileOperation=null;
+  function fileBusy(){if(!fileOperation)return false;E.toast('Dosya işlemi devam ediyor. Tamamlandıktan sonra yeniden deneyin.');return true}
+  function beginFileOperation(kind='exclusive'){
+    if(fileOperation&&!(kind==='read'&&fileOperation.kind==='read')&&fileBusy())return null;
+    const token={kind};fileOperation=token;return token
+  }
+  function cancelReadOperation(){
+    if(fileOperation?.kind==='read'){fileOperation=null;projectRequests.invalidate();return false}
+    return fileBusy()
+  }
+  function claimOpen(operation,ticket){
+    if(fileOperation!==operation||!projectRequests.isCurrent(ticket)||safety.visible)return false;
+    operation.kind='exclusive';return true
+  }
+  async function publishOpen(operation,ticket,prepared){
+    if(!claimOpen(operation,ticket))return false;
+    prepared.assertCurrent?.();
+    // Load and start binding in the same JS turn. No stale read may publish a
+    // handle; keep the exclusive guard until persistent binding has settled.
+    load(prepared.project);
+    await prepared.bind?.();
+    return true
+  }
+  function endFileOperation(token){if(fileOperation===token)fileOperation=null}
   const protectedProject=()=>Projects.isProtected(E.getProject());
   function protectedNotice(){
     if(!protectedProject())return false;
@@ -47,7 +73,7 @@
     if(isHome||Projects.isProtected(project)||project.tutorialLesson)return saveQueue;const data=Projects.clean(project);
     saveQueue=saveQueue.then(()=>store.put(data)).catch(e=>{E.toast('Taslak kaydedilemedi: '+e.message)});return saveQueue;
   }
-  async function home(){projectRequests.invalidate();window.DTSArduinoIDE?.closeSerialMonitor?.();E.stop();await checkpoint(E.getProject());isHome=true;document.body.classList.remove('tutorial-active');$('#dashboard').hidden=false;document.body.classList.add('dashboard-open');document.querySelector('.topbar').inert=true;document.querySelector('.app-shell').inert=true;$('#resumeProject').hidden=!E.getProject().projectId;await renderProjects();$('#dashboard').scrollTop=0}
+  async function home(){if(fileBusy())return;projectRequests.invalidate();window.DTSArduinoIDE?.closeSerialMonitor?.();E.stop();await checkpoint(E.getProject());isHome=true;document.body.classList.remove('tutorial-active');$('#dashboard').hidden=false;document.body.classList.add('dashboard-open');document.querySelector('.topbar').inert=true;document.querySelector('.app-shell').inert=true;$('#resumeProject').hidden=E.getProject().projectId==null||E.getProject().projectId==='';await renderProjects();$('#dashboard').scrollTop=0}
   function showLegacyCircuitWarning(project){
     const found=Projects.compatibilityWarnings?.(project)||[];
     if(!found.length)return;
@@ -62,14 +88,15 @@
   function load(project){projectRequests.invalidate();templateOriginal=null;E.load(project);templateOriginal=Projects.isProtected(project)?Projects.clean(E.getProject()):null;markClean();showEditor();if(project.preferredAppearance==='material')E.setAppearance('material');templateUI();checkpoint(E.getProject());showLegacyCircuitWarning(project)}
   async function preserve(){E.stop();if(!isHome)await checkpoint(E.getProject())}
   function createProject(mode){
-    if(safety.visible)return;
+    if(safety.visible||cancelReadOperation())return;
     projectRequests.invalidate();mode=W.normalize(mode);const title=modeName(mode),defaults={control:'Kumanda Devrem',building:'Tesisat Devrem',panel:'Eğitim Panom',arduino:'Arduino Projem'};
     $('#modalTitle').textContent='Yeni proje';$('#modalBody').innerHTML=`<p>${esc(title)}</p><label>Proje adı<input id="newProjectName" maxlength="100" value="${esc(defaults[mode]||title||'Yeni Proje')}"></label>`;$('#modal').hidden=false;$('#newProjectName').focus();
     $('#modalConfirm').onclick=async()=>{
+      const operation=beginFileOperation('read');if(!operation)return;
       const ticket=projectRequests.begin();
       const name=$('#newProjectName').value.trim()||title||'Yeni Proje';$('#modal').hidden=true;
-      try{await preserve();if(!projectRequests.isCurrent(ticket)||safety.visible)return;E.create(mode,name);showEditor();markDirty();if(mode==='panel')E.setAppearance('material');await checkpoint(E.getProject())}
-      catch(e){if(projectRequests.isCurrent(ticket))E.toast('Atölye açılamadı: '+(e?.message||e))}
+      try{await preserve();if(!claimOpen(operation,ticket))return;E.create(mode,name);showEditor();markDirty();if(mode==='panel')E.setAppearance('material');await checkpoint(E.getProject())}
+      catch(e){if(projectRequests.isCurrent(ticket))E.toast('Atölye açılamadı: '+(e?.message||e))}finally{endFileOperation(operation)}
     };
     $('#modalCancel').onclick=()=>$('#modal').hidden=true;
   }
@@ -85,38 +112,40 @@
     const card=(p,key,source)=>`<button class="project-card" data-project-key="${esc(key)}" data-project-source="${source}"><span class="project-mode ${W.normalize(p.workspaceMode)}">${p.workspaceMode==='panel'?'▤':p.workspaceMode==='building'?'⌂':'⌁'}</span><span class="project-card-text"><strong>${esc(p.name||'Adsız proje')}</strong><span>${esc(modeName(p.workspaceMode))}</span><small>${source==='disk'?'Klasör dosyası':'Tarayıcı taslağı'} · ${esc(date(p.updatedAt))}</small></span><b>↗</b></button>`;
     $('#projectCards').innerHTML=diskEntries.map(e=>card(e.project,e.key,'disk')).join('')+drafts.map(p=>card(p,p.id,'draft')).join('')||'<div class="projects-empty">Henüz proje yok. Yukarıdan bir tasarım alanı seçerek ilk projeni oluştur.</div>';
     for(const b of document.querySelectorAll('[data-project-key]'))b.onclick=async()=>{
+      const operation=beginFileOperation('read');if(!operation)return;
       const ticket=projectRequests.begin();b.disabled=true;b.setAttribute('aria-busy','true');
       try{
        await preserve();
        if(!projectRequests.isCurrent(ticket)||!isHome||safety.visible)return;
-       const p=b.dataset.projectSource==='disk'?await store.readEntry(diskEntries.find(e=>e.key===b.dataset.projectKey),true):await store.get(b.dataset.projectKey);
+       const prepared=b.dataset.projectSource==='disk'?await store.readEntry(diskEntries.find(e=>e.key===b.dataset.projectKey),true,{deferBinding:true}):{project:await store.get(b.dataset.projectKey)};
        if(!projectRequests.isCurrent(ticket)||!isHome||safety.visible)return;
-       if(!p)throw Error('Proje taslağı bulunamadı.');load(p);
+       if(!prepared.project)throw Error('Proje taslağı bulunamadı.');await publishOpen(operation,ticket,prepared);
       }catch(e){if(projectRequests.isCurrent(ticket))E.toast(e.message)}
-      finally{b.disabled=false;b.removeAttribute('aria-busy')}
+      finally{endFileOperation(operation);b.disabled=false;b.removeAttribute('aria-busy')}
     };
     $('#resumeProject').hidden=!(E.getProject().components.length||E.getProject().panel?.items?.length||store.list().some(p=>p.id===E.getProject().projectId));
   }
-  async function chooseFolder(){try{const result=await store.chooseFolder();if(result.fallback){$('#projectFolderInput').click();return}if(!result.cancelled)await renderProjects()}catch(e){if(e.name==='SecurityError'||e.name==='NotSupportedError'){$('#projectFolderInput').click();return}E.toast('Klasör açılamadı: '+e.message)}}
+  async function chooseFolder(){const operation=beginFileOperation();if(!operation)return;try{const result=await store.chooseFolder();if(result.fallback){$('#projectFolderInput').click();return}if(!result.cancelled)await renderProjects()}catch(e){if(e.name==='SecurityError'||e.name==='NotSupportedError'){$('#projectFolderInput').click();return}E.toast('Klasör açılamadı: '+e.message)}finally{endFileOperation(operation)}}
   async function open(){
     if(safety.visible)return;
+    const operation=beginFileOperation('read');if(!operation)return;
     const ticket=projectRequests.begin();
     try{
-      const result=await store.openFile();
+      const result=await store.openFile({deferBinding:true});
       if(!projectRequests.isCurrent(ticket)||safety.visible)return;
       if(result.fallback){$('#fileInput').click();return}
       if(result.cancelled)return;
       await preserve();
       if(!projectRequests.isCurrent(ticket)||safety.visible)return;
-      load(result.project);
+      await publishOpen(operation,ticket,result);
     }catch(e){
-      if(!projectRequests.isCurrent(ticket))return;
+      if(!projectRequests.isCurrent(ticket)||safety.visible)return;
       if(e.name==='SecurityError'||e.name==='NotSupportedError'){$('#fileInput').click();return}
       E.toast('Proje açılamadı: '+e.message);
-    }
+    }finally{endFileOperation(operation)}
   }
   async function save(saveAs=false){
-    if(isHome||safety.visible)return;
+    if(isHome||safety.visible||fileBusy())return;
     if(!saveAs&&protectedNotice())return;
     const openedProject=E.getProject();
     const project=protectedProject()&&templateOriginal?Projects.clean(templateOriginal):openedProject;
@@ -133,6 +162,7 @@
     const before=contentSignature(openedProject);
     const stillCurrent=()=>!isHome&&!safety.visible&&E.getProject()===openedProject&&
       contentSignature(openedProject)===before;
+    const operation=beginFileOperation();if(!operation)return;
     button.disabled=true;
     try{
       const result=await store.save(project,{saveAs});
@@ -152,16 +182,22 @@
         if(unchanged)markClean();
         E.toast(result.name+' dosyasına kaydedildi.'+(unchanged?'':' Bu sırada yapılan yeni değişiklikler henüz kaydedilmedi.'));
       }else if(result.download){
-        E.toast('İndirme isteği gönderildi; dosyanın gerçekten indirildiğini doğrulayın. Değişiklikler tarayıcı taslağında korunuyor.');
+        // Keep one actionable status visible. A later generic cache toast must not
+        // obscure the fact that a download is only a request, not a disk commit.
+        let backupWarning=!!result.cacheWarning;
+        try{localStorage.setItem('ods-project',JSON.stringify(Projects.clean(E.getProject())))}catch{backupWarning=true}
+        E.toast('İndirme isteği gönderildi; dosyanın gerçekten indirildiğini doğrulayın.'+(backupWarning?' Tarayıcı taslak yedeği doğrulanamadı; çalışmanızı kapatmadan dosyayı doğrulayın.':' Değişiklikler tarayıcı taslağında korunuyor.'));
+        return;
       }else throw Error('Kaydetme sonucu doğrulanamadı.');
       try{localStorage.setItem('ods-project',JSON.stringify(Projects.clean(E.getProject())))}
       catch(e){E.toast('Dosya işlemi tamamlandı; tarayıcı taslak yedeği güncellenemedi.')}
       if(result.cacheWarning)E.toast('Dosya işlemi tamamlandı; tarayıcı proje arşivi güncellenemedi.');
-    }catch(e){E.toast('Kaydedilemedi: '+e.message)}finally{button.disabled=false}
+    }catch(e){E.toast('Kaydedilemedi: '+e.message)}finally{endFileOperation(operation);button.disabled=false}
   }
-  $('#projectFolderInput').onchange=async e=>{if(!e.target.files?.length)return;store.useFolderFiles(e.target.files);await renderProjects();$('#folderStatus').textContent+=' · Bu tarayıcıda klasör salt okunur; Kaydet dosya indirir.';e.target.value=''};
+  $('#projectFolderInput').onchange=async e=>{if(!e.target.files?.length)return;const operation=beginFileOperation();if(!operation){e.target.value='';return}try{store.useFolderFiles(e.target.files);await renderProjects();$('#folderStatus').textContent+=' · Bu tarayıcıda klasör salt okunur; Kaydet dosya indirir.'}catch(e){E.toast('Klasör açılamadı: '+e.message)}finally{endFileOperation(operation);e.target.value=''}};
   $('#fileInput').onchange=async e=>{
     const f=e.target.files?.[0];if(!f)return;
+    const operation=beginFileOperation('read');if(!operation){e.target.value='';return}
     const ticket=projectRequests.begin();
     try{
       if(f.size>20*1024*1024)throw Error('Proje dosyası 20 MB sınırını aşıyor.');
@@ -170,16 +206,21 @@
       const p=Projects.parse(raw);
       await preserve();
       if(!projectRequests.isCurrent(ticket)||safety.visible)return;
-      load(p);
+      // File input supplies bytes, not ownership of any writable handle. Use
+      // the same detachment/tombstone path as read-only folder imports.
+      const imported=await store.readEntry({project:p},false,{deferBinding:true});
+      if(!projectRequests.isCurrent(ticket)||safety.visible)return;
+      await publishOpen(operation,ticket,imported);
     }catch(e){if(projectRequests.isCurrent(ticket))E.toast('Proje açılamadı: '+e.message)}
-    finally{e.target.value=''}
+    finally{endFileOperation(operation);e.target.value=''}
   };
-  $('#homeBtn').onclick=home;$('#dashboardOpen').onclick=open;$('#chooseProjectFolder').onclick=chooseFolder;$('#refreshProjects').onclick=()=>renderProjects(true);$('#resumeProject').onclick=()=>{showEditor();showLegacyCircuitWarning(E.getProject())};
+  $('#homeBtn').onclick=home;$('#dashboardOpen').onclick=open;$('#chooseProjectFolder').onclick=chooseFolder;$('#refreshProjects').onclick=()=>renderProjects(true);$('#resumeProject').onclick=()=>{if(fileBusy())return;showEditor();showLegacyCircuitWarning(E.getProject())};
   $('#newBtn').onclick=()=>createProject(E.getProject().workspaceMode);$('#openBtn').onclick=open;$('#saveBtn').onclick=()=>save();$('#exportBtn').onclick=()=>save(true);
   $('#dashboard').addEventListener('click',e=>{const b=e.target.closest?.('[data-new-mode]');if(!b||!$('#dashboard').contains(b))return;e.preventDefault();createProject(b.dataset.newMode)});
   for(const [id,p] of Object.entries(window.DTSStarterProjects)){p.defaultTemplate={id:'starter:'+id,readOnly:true};p.projectId='dts-default-'+id;const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value)}};freeze(p)}
   async function openStarter(id){
     if(safety.visible||!isHome)return;
+    const operation=beginFileOperation('read');if(!operation)return;
     const ticket=projectRequests.begin();
     try{
       await preserve();
@@ -187,8 +228,28 @@
       const examples=window.DTSStarterProjects;
       const starter=examples&&Object.prototype.hasOwnProperty.call(examples,id)?examples[id]:null;
       if(!starter){E.toast('Hazır örnek bulunamadı.');return}
+      if(!claimOpen(operation,ticket))return;
       load(Projects.clean(starter));protectedNotice();
-    }catch(e){if(projectRequests.isCurrent(ticket))E.toast('Örnek açılamadı: '+(e?.message||e))}
+    }catch(e){if(projectRequests.isCurrent(ticket))E.toast('Örnek açılamadı: '+(e?.message||e))}finally{endFileOperation(operation)}
+  }
+  // Energy36: bundled independent practice seeds, never a protected-example unlock.
+  async function openEducationPractice(key){
+    if(safety.visible||!isHome||$('#modal')?.hidden===false)return false;
+    const operation=beginFileOperation('read');if(!operation)return false;
+    const ticket=projectRequests.begin();
+    try{
+      const catalog=Object.hasOwn(window.DTSTeachCatalog36,key)?window.DTSTeachCatalog36:Object.hasOwn(window.DTSEnergy37R2?.catalog||{},key)?window.DTSEnergy37R2.catalog:Object.hasOwn(window.DTSEnergy37R3?.catalog||{},key)?window.DTSEnergy37R3.catalog:Object.hasOwn(window.DTSEnergy37R4?.catalog||{},key)?window.DTSEnergy37R4.catalog:Object.hasOwn(window.DTSEnergy37R5?.catalog||{},key)?window.DTSEnergy37R5.catalog:Object.hasOwn(window.DTSEnergy37R6?.catalog||{},key)?window.DTSEnergy37R6.catalog:Object.hasOwn(window.DTSEnergy37R7?.catalog||{},key)?window.DTSEnergy37R7.catalog:Object.hasOwn(window.DTSEnergy37R8?.catalog||{},key)?window.DTSEnergy37R8.catalog:window.DTSEnergy37R9?.catalog;
+      const p=window.DTSTeachCenter36.practice(catalog||{},key,Projects);
+      if(p.components.some(c=>!E.byId[c.typeId]))throw Error('Bilinmeyen malzeme.');
+      await preserve();
+      if(!isHome||!claimOpen(operation,ticket))return false;
+      // Persist the fresh ID before publication; never overwrite the seed or an existing project.
+      if(store.list().some(x=>String(x.id)===String(p.projectId)))throw Error('Çalışma kimliği çakıştı.');
+      await store.put(p);
+      if(!projectRequests.isCurrent(ticket)||!isHome||safety.visible)return false;
+      load(p);E.setAppearance(p.preferredAppearance);return true;
+    }catch(e){E.toast('Eğitim deneyi açılamadı: '+e.message);return false}
+    finally{endFileOperation(operation)}
   }
   const quickStartButton=$('#quickStartProject');if(quickStartButton)quickStartButton.onclick=()=>openStarter('control');
   for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>openStarter(b.dataset.example);
@@ -198,7 +259,7 @@
   // Drafts are automatic. Browser security still owns disk-file permissions and the tab-close confirmation UI.
   window.addEventListener('pagehide',()=>{if(!isHome&&!protectedProject())E.flushDraftSync?.()});
   window.addEventListener('beforeunload',e=>{if(isHome||protectedProject()||E.getProject().tutorialLesson||!fileDirty)return;E.flushDraftSync?.();e.preventDefault();e.returnValue=''});
-  window.DTSStudio={store,safety,checkpoint,markDirty,markClean,home,load,open,save,createProject,renderProjects,repairDashboard:ensureDashboardIntegrity,protectedNotice,restoreExample,templateUI,get hasUnsavedFileChanges(){return fileDirty},get isProtected(){return protectedProject()},get isHome(){return isHome}};
+  window.DTSStudio={store,safety,checkpoint,markDirty,markClean,home,load,open,save,createProject,renderProjects,repairDashboard:ensureDashboardIntegrity,openEducationPractice,protectedNotice,restoreExample,templateUI,get hasUnsavedFileChanges(){return fileDirty},get isProtected(){return protectedProject()},get isHome(){return isHome}};
   document.querySelector('.topbar').inert=true;document.querySelector('.app-shell').inert=true;
   if(window.DTSSafety.showOnStart(localStorage))safety.show('opening');
   window.DTSStudio.ready=(async()=>{const p=E.getProject();if(Projects.isProtected(p))templateOriginal=Projects.clean(p);if(p.components.length||p.panel?.items?.length)try{await store.put(p)}catch(e){E.toast('Eski taslak taşınamadı: '+e.message)}try{await store.restoreFolder()}catch{}await renderProjects()})();

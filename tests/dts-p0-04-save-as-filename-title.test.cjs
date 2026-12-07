@@ -8,8 +8,8 @@ function fixture(fileName='Yeni Kopya.odsdevre'){
   let written='',modified=0;
   const safeFileName=Projects.filename(fileName);
   const handle={name:safeFileName,kind:'file',
-    getFile:async()=>({size:Buffer.byteLength(written),lastModified:modified,text:async()=>written}),
-    createWritable:async()=>({write:async text=>{written=text},close:async()=>{modified++},abort:async()=>{}})};
+    getFile:async()=>{const snapshot=written;return {size:Buffer.byteLength(snapshot),lastModified:modified,text:async()=>snapshot}},
+    createWritable:async()=>{let staged;return {write:async text=>{staged=text},close:async()=>{written=staged;modified++},abort:async()=>{}}}};
   let present=false;
   const folder={name:'Projeler',
     async getFileHandle(name,options={}){

@@ -13,12 +13,13 @@ const pins=[
 const model={id:'plc-hw-6es7211-1ae40-0xb0',isPLC:true,pins};
 function output(cpu,bank,input){
  const c={plcProgram:'dts-ladder-v1',ladderProgram:Ladder.blank()};
- const net={voltage(_c,a,b){
+ const signedDc=(_c,a,b)=>{
   if(a==='X10:1'&&b==='X10:2')return cpu?24:0;
   if(a==='X12:1'&&b==='X12:2')return bank;
   if(a==='X10:7'&&b==='X10:6')return input?24:0;
   return 0;
- }};
+ };
+ const net={voltage:signedDc,dcVoltage:signedDc};
  return PLC.evaluate(c,model,net,100).outputs['X12:3'];
 }
 test('verified CPU output energizes with proper CPU and 3L+ bank supplies',()=>assert.equal(output(true,24,true),true));

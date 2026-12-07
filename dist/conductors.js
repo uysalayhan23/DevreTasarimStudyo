@@ -37,6 +37,19 @@
   const sc145Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-03'&&
     p?.components?.length===6;
   const sc146Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-04';
+  // SC147 only: truthful role for the authored LM35 / UNO common 5 V rail.
+  const sc147Supply=(project,c,d)=>project?.tutorialLesson?.id==='sensor-analog-apps-src-05'&&
+    c?.id==='ps'&&c.typeId==='arduino-bench-supply'&&c.dcVoltage===5&&d?.arduinoRole==='bench-supply';
+  const sc147Rail=(project,byId,members)=>members.some(({c,p})=>
+    sc147Supply(project,c,byId[c.typeId])&&p.id==='P')&&members.every(({c,p})=>
+      (sc147Supply(project,c,byId[c.typeId])&&p.id==='P')||
+      (c.id==='s1'&&c.typeId==='arduino-lm35'&&p.id==='VCC')||
+      (c.id==='u1'&&c.typeId==='arduino-uno'&&p.id==='5V'));
+  // SC147: the three independent virtual LM35 nets cannot be bridged.
+  const sc147Project=p=>p?.tutorialLesson?.id==='sensor-analog-apps-src-05';
+  const sc147NetClass=(c,p)=>({ps:{P:1,M:2},s1:{VCC:1,GND:2,AO:3},u1:{'5V':1,IOREF:1,ICSP_5V:1,USBICSP_5V:1,GND:2,GND2:2,DGND:2,ICSP_GND:2,USBICSP_GND:2,A0:3,'3V3':4,VIN:5}}[c]?.[p]||0);
+  const sc147NetConflict=(project,members)=>sc147Project(project)&&
+    new Set(members.map(({c,p})=>sc147NetClass(c.id,p.id)).filter(Boolean)).size>1;
   // Three equivalent RTD sensor-side contacts do not authorize a *wire*
   // bridge between independent measurement leads, nor a 230 VAC bridge.
   function sc146SeparateNets(project,from,to,ignoreWireId){
@@ -171,6 +184,7 @@
     if(polarity.size>1)return 'CONFLICT';
     if(polarity.has('positive')){
       const sources=members.filter(({c,p})=>powerTerminalPolarity(byId[c.typeId],p)==='positive');
+      if(sc147Rail(project,byId,sources))return SC141_DC_POSITIVE;
       if(sources.length&&sources.every(({c})=>
         sc141Supply(project,c,byId[c.typeId])||sc142Supply(project,c,byId[c.typeId])||
         thermalSupply(project,c,byId[c.typeId])))
@@ -215,6 +229,7 @@
     if(d.id==='abb-acs800-r5')return [line('X22:7','+24V','acsdi:'+c.id),line('X22:10','0V','acsdi:'+c.id),...['U2','V2','W2'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(d.id==='sinamics-v20-1p')return [line('13','+24V','control:'+c.id),line('14','0V','control:'+c.id),...['U','V','W'].map((p,i)=>line(p,'L'+(i+1),'out:'+c.id))];
     if(sc141Supply(project,c,d))return [line('P','DC+','sc141-dc:'+c.id),line('M','0V','sc141-dc:'+c.id)];
+    if(sc147Supply(project,c,d))return [line('P','DC+','sc147-dc:'+c.id),line('M','0V','sc147-dc:'+c.id)];
     if(sc142Supply(project,c,d))return [line('P','DC+','sc142-dc'),line('M','0V','sc142-dc')];
     if(thermalSupply(project,c,d))return [line('P','+24V',sc144Project(project)?'sc144-dc':'sc143-dc'),line('M','0V',sc144Project(project)?'sc144-dc':'sc143-dc')];
     if(sc142Project(project)&&c.id==='ac1'&&d.id==='virtual-isolated-ac-12v')
@@ -284,6 +299,7 @@
     const socketCheck=Leads.check(project,byId,from,to,ignoreWireId);if(!socketCheck.ok)return socketCheck;
     const lead=Leads.info(project,byId,{from,to});if(lead)return {ok:true,...lead,probeLead:true};
     const graph=analyze(project,byId,{ignoreWireId});if(graph.invalidCatalog)return {ok:false,reason:'Katalog terminal listesi bozuk.'};const a=graph.at(from),b=graph.at(to);
+    if(sc147NetConflict(project,[...a.members,...b.members]))return {ok:false,reason:'SC147 LM35 AO/A0 sinyali 5 V veya 0 V beslemeye köprülenemez.'};
     const provisional=n=>!n.anchors.length&&n.wires.every(w=>!w.roleBound);
     if(a.anchors.length&&provisional(b)){b.roles=new Set();b.conflict=false}
     if(b.anchors.length&&provisional(a)){a.roles=new Set();a.conflict=false}
@@ -355,6 +371,7 @@
     for(const c of project.components)c._terminalLines={};
     const ordered=[...graph.nets.values()].sort((a,b)=>b.anchors.length-a.anchors.length);
     for(const n of ordered){
+      if(sc147NetConflict(project,n.members)){warnings.push(n);for(const w of n.wires)w._lineConflict=true;continue}
       const fixed=netPowerColor(project,byId,n.members);
       if(sc142LoadDriverNet(project,n)){
         // Q1/MT2 drives both the load return and a current-limited optical
@@ -375,6 +392,14 @@
       if(!n.wires.length)continue;
       if(fixed&&!isolatedFreeColor(n,byId)){
         const role=[...n.roles][0]||fixedSupplyRole(fixed);
+        if(role==='DC+'&&fixed===SC141_DC_POSITIVE&&
+          sc147Rail(project,byId,n.members.filter(({c,p})=>powerTerminalPolarity(byId[c.typeId],p)==='positive'))&&
+          project.wires.every(w=>normalizeColor(w.color)!==fixed||n.wires.includes(w))){
+          // Migrate the old saved +24V map only for the scoped 5V rail.
+          if(project.colorLocks[fixed]==='+24V')delete project.colorLocks[fixed];
+          if(project.lineColors['+24V']===fixed)delete project.lineColors['+24V'];
+          bind(project,role,fixed);
+        }
         if(!project.colorSizes[fixed])project.colorSizes[fixed]=sizeLabel(n.wires.find(w=>w.size)?.size||1.5);
         const bound=!!n.anchors.length||n.wires.some(w=>w.roleBound);
         for(const w of n.wires){delete w.freeColor;w.roleBound=bound;w.color=fixed;w.role=role;w.size=project.colorSizes[fixed];w._lineConflict=false}

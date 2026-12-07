@@ -8,8 +8,8 @@ function fixture(mode='ok',failCache=false){
   const foreignData=JSON.stringify(project('other'));
   const storage={getItem:k=>db.get(k)??null,setItem(k,v){if(failCache&&k.startsWith('dts-project:'))throw Error('quota');db.set(k,String(v))},removeItem:k=>db.delete(k)};
   const handle={name:'new.odsdevre',
-    async getFile(){return {size:content.length,lastModified:stamp,text:async()=>content}},
-    async createWritable(){return {async write(v){if(mode==='writeFail')throw Error('disk fail');content=String(v);writes++},async close(){stamp++},async abort(){}}}
+    async getFile(){const snapshot=content;return {size:Buffer.byteLength(snapshot),lastModified:stamp,text:async()=>snapshot}},
+    async createWritable(){let staged;return {async write(v){if(mode==='writeFail')throw Error('disk fail');staged=String(v);writes++},async close(){content=staged;stamp++},async abort(){}}}
   };
   const files=new Map(mode==='foreign'?[['Test.odsdevre',{
     name:'Test.odsdevre',async getFile(){return {size:foreignData.length,lastModified:1,text:async()=>foreignData}}

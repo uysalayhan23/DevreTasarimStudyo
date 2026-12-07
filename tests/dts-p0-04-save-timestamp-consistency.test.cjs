@@ -16,12 +16,12 @@ function fixture({initial=null,cancel=false,writeFails=false,metadataFails=false
     name:'test.odsdevre',
     async getFile(){
       if(metadataFails&&closed)throw Error('metadata failed');
-      return {size:disk.length,lastModified,async text(){return disk}};
+      const snapshot=disk;return {size:Buffer.byteLength(snapshot),lastModified,async text(){return snapshot}};
     },
     async createWritable(){
-      return {
-        async write(text){if(writeFails)throw Error('write failed');disk=text},
-        async close(){closed=true;lastModified++},
+      let staged;return {
+        async write(text){if(writeFails)throw Error('write failed');staged=text},
+        async close(){disk=staged;closed=true;lastModified++},
         async abort(){}
       };
     }
@@ -57,7 +57,7 @@ test('new project: disk, draft cache, memory and return have the same timestamp'
 test('existing project: successful save publishes its new timestamp',async()=>{
   const p={...project(),projectId:'old-1',updatedAt:'2001-01-01T00:00:00.000Z'};
   const f=fixture({initial:p});
-  await f.store.remember(p,f.handle,100);
+  await f.store.remember(p,f.handle,100,{revisionText:await (await f.handle.getFile()).text()});
   const result=await f.store.save(p);
   assert.equal(result.saved,true);
   assert.equal(p.updatedAt,f.disk().updatedAt);
@@ -112,7 +112,7 @@ test('Save As refuses to overwrite an existing project',async()=>{
 test('external file modification blocks save without changing timestamp',async()=>{
   const p={...project(),projectId:'a',updatedAt:'2020-01-01'},before=JSON.parse(JSON.stringify(p));
   const f=fixture({initial:p});
-  await f.store.remember(p,f.handle,100);
+  await f.store.remember(p,f.handle,100,{revisionText:await (await f.handle.getFile()).text()});
   f.touch();
   await assert.rejects(()=>f.store.save(p),/başka bir uygulamada değişmiş/);
   assert.deepEqual(p,before);

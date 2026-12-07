@@ -62,5 +62,5 @@ test('source ordering, existing sensor review evidence and unmodified locked les
  assert.ok(i>0);assert.deepEqual(Array.from(L.lessons.slice(i,i+14),x=>x.id),rows.map(x=>x[0]));
  for(const n of [2,3,4,5,6,7,8,9,10,13,14])
   assert.equal(L.byId['sensor-analog-apps-src-'+String(n).padStart(2,'0')].topicReview?.sourceQuestionPreserved,true);
- assert.deepEqual(L.byId['panel-power-systems-src-04'].project.components.map(c=>c.typeId),['mcb-1p','rcd-2p']);
+ assert.deepEqual(Array.from(L.byId['panel-power-systems-src-04'].project.components,c=>c.typeId),['mcb-1p','rcd-2p']);
 });

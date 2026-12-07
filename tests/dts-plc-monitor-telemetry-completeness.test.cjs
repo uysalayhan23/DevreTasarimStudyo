@@ -6,10 +6,12 @@ const pins=[{id:'X10:1',signalType:'POWER'},{id:'X10:2',signalType:'POWER'},
  ...Array.from({length:6},(_,i)=>({id:'X10:'+(7+i),signalType:'DI'})),
  ...Array.from({length:4},(_,i)=>({id:'X12:'+(3+i),signalType:'DO'}))];
 const d={id:'plc-hw-6es7211-1ae40-0xb0',isPLC:true,pins};
-const inputs=Object.fromEntries(pins.filter(p=>p.signalType==='DI').map(p=>[p.id,false]));
-const outputs=Object.fromEntries(pins.filter(p=>p.signalType==='DO').map(p=>[p.id,false]));
-const state={powered:true,program:'dts-ladder-v1',inputs,outputs};
-const snapshot=(model,runtime)=>Monitor.snapshot({plcProgram:'dts-ladder-v1',_plcRuntime:runtime},model,true,true);
+const PLC=require('../dist/plc-runtime.js'),Ladder=require('../dist/ladder-runtime.js');
+const signedDc=(_c,a,b)=>a==='X10:1'&&b==='X10:2'||a==='X12:1'&&b==='X12:2'?24:0;
+const c={plcProgram:'dts-ladder-v1',ladderProgram:Ladder.blank()};
+const state=PLC.evaluate(c,d,{voltage:signedDc,dcVoltage:signedDc},0);
+const {inputs,outputs}=state;
+const snapshot=(model,runtime)=>Monitor.snapshot({...c,_plcRuntime:runtime},model,true,true);
 test('complete verified I/O telemetry is live',()=>{const s=snapshot(d,state);assert.equal(s.live,true);assert.equal(s.inputs[0].value,false);});
 test('unsupported PLC does not display live telemetry',()=>assert.equal(snapshot({...d,id:'unsupported'},state).live,false));
 test('missing CPU supply terminals fail closed, even with complete digital telemetry',()=>{

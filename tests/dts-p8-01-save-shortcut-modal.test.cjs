@@ -36,4 +36,4 @@ test('Ctrl+S in Arduino IDE cannot save underlying project',()=>assert.deepEqual
 test('Ctrl+Shift+S in Arduino IDE cannot open background Save As',()=>assert.deepEqual(run({ctrl:true,shift:true,arduinoModal:true}),{saved:0,saveAs:false,prevented:true}));
 test('Ctrl+S in HC05 guide cannot save underlying project',()=>assert.deepEqual(run({ctrl:true,guideModal:true}),{saved:0,saveAs:false,prevented:true}));
 test('Hidden Arduino IDE and guide do not block normal Ctrl+S',()=>assert.deepEqual(run({ctrl:true,arduinoModal:false,guideModal:false}),{saved:1,saveAs:false,prevented:true}));
-test('Offline HTML references updated studio script revision',()=>assert.ok(html.includes('studio.js?rev=20261030-p8-01-modal-shortcut1')));
+test('Offline HTML references updated studio script revision',()=>assert.ok(html.includes('studio.js?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1')));

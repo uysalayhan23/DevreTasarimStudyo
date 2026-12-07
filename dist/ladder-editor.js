@@ -56,6 +56,42 @@
   ];
  }
  const clone=x=>JSON.parse(JSON.stringify(x));
+ // Cross reference on the validated local draft, never live or saved memory.
+ function addressReferences(program,ref,limits={}){
+  const check=L.validate(program,limits);
+  if(!check.ok)return {ok:false,error:check.error};
+  if(typeof ref!=='string'||!FBDView.contactRefs(limits).includes(ref))return {ok:false,error:'Bu PLC için geçerli bir adres seçin.'};
+  const rows=[];let readCount=0,writeCount=0;
+  program.rungs.forEach((r,i)=>{
+   const reads=[];r.paths.forEach((path,p)=>path.forEach((c,j)=>{if(c.ref===ref)reads.push({path:p+1,contact:j+1,type:c.type})}));
+   const write=r.coil.type!=='NOP'&&r.coil.ref===ref?r.coil.type:null;
+   if(reads.length||write)rows.push({id:r.id,number:i+1,comment:r.comment||'',reads,write});
+   readCount+=reads.length;writeCount+=write?1:0;
+  });
+  return {ok:true,rows,readCount,writeCount};
+ }
+ function replaceContactRefs(program,from,to,limits={}){
+  const found=addressReferences(program,from,limits);
+  if(!found.ok)return found;
+  if(typeof to!=='string'||!FBDView.contactRefs(limits).includes(to)||from===to)return {ok:false,error:'Farklı ve geçerli bir hedef adres seçin.'};
+  if(!found.readCount)return {ok:false,error:'Değiştirilecek kontak yok.'};
+  const draft=clone(program);
+  for(const r of draft.rungs)for(const path of r.paths)for(const c of path)if(c.ref===from)c.ref=to;
+  const check=L.validate(draft,limits);
+  return check.ok?{ok:true,program:draft,count:found.readCount}:{ok:false,error:check.error};
+ }
+ function rungOwnerMatches(program,position,id){
+  if(typeof id!=='string'||typeof position!=='string'||!/^(?:0|[1-9][0-9]*)(?::(?:0|[1-9][0-9]*)){0,2}$/.test(position))return false;
+  const indices=position.split(':').map(Number);
+  return indices.every(Number.isSafeInteger)&&program?.rungs?.[indices[0]]?.id===id;
+ }
+ function addressReferenceMarkup(program,from,to,limits={},choices=[],locked=false){
+  const refs=FBDView.contactRefs(limits),labels=new Map(choices.map(x=>[x.ref,x.label]));
+  const options=(value)=>'<option value="">Adres seçin</option>'+refs.map(ref=>'<option value="'+escape(ref)+'"'+(value===ref?' selected':'')+'>'+escape(labels.get(ref)||ref)+'</option>').join('');
+  const result=addressReferences(program,from,limits),canReplace=result.ok&&result.readCount>0&&refs.includes(to)&&from!==to&&!locked;
+  return '<details class="dts-ladder-xref"><summary>Adres çapraz başvuru / kontak değiştir</summary><div class="dts-ladder-xref-controls"><label>Aranan adres <select id="dtsLadderXrefFrom">'+options(from)+'</select></label><label>Yeni kontak adresi <select id="dtsLadderXrefTo">'+options(to)+'</select></label><button type="button" data-action="replace-contact-refs" '+(canReplace?'':'disabled')+'>'+escape(result.ok?result.readCount:0)+' kontak değiştir</button></div><p>Yalnız taslaktaki NO/NC kontakları değiştirilir; bobin, SET/RESET ve blok hedefleri korunur. Geri al ile tek adımda dönebilirsiniz. PLC için ayrıca Kaydet gerekir.</p>'+
+   (result.ok?'<p role="status">'+result.readCount+' kontak okuması · '+result.writeCount+' yazma komutu</p><div class="dts-ladder-xref-results">'+result.rows.map(r=>'<button type="button" data-action="address-jump" data-xref-id="'+escape(r.id)+'">Network '+r.number+' · '+escape(r.id)+' '+escape(r.comment)+' · '+escape(r.reads.map(c=>'Yol '+c.path+'/'+c.contact+' '+c.type).join(', ')||'Okuma yok')+(r.write?' · '+escape(r.write):'')+'</button>').join('')+(result.rows.length?'':'<span>Bu adres kullanılmıyor.</span>')+'</div>':'<p role="status">'+escape(from?result.error:'Önce bir adres seçin.')+'</p>')+'</details>';
+ }
  // Dataset positions are decimal strings. Number('') would target Network 0
  // when a missing/malformed drop zone should be rejected without any edit.
  const parseUiIndex=value=>typeof value==='string'&&/^(?:0|[1-9][0-9]*)$/.test(value)&&
@@ -420,6 +456,7 @@
   overlay.setAttribute('role','presentation');doc.body.appendChild(overlay);
   let active=null,monitorTimer=null,returnFocus=null,diagramMode='ladder',selectedTool=null,focusedNetwork=null,importSerial=0;
   const closedNetworks=new Set();
+  let addressFrom='',addressTo='';
   const sessions=createDraftSessions();
   // A protected example may be viewed, but no local LAD/FBD or Undo history edit is allowed.
   // Editing a stale Ladder dialog is forbidden after its project or PLC context changed.
@@ -430,14 +467,15 @@
   const canToggleLadder=()=>!!active&&(editor.running||canCommitDraft(active,editor));
   const available=()=>supported(editor);
   const limits=()=>({inputCount:active?.inputs.length||0,outputCount:active?.outputs.length||0});
-  const draw=(r,options)=>(diagramMode==='fbd'?FBDView:Diagram).render(r,options);
+  const draw=(r,options)=>(diagramMode==='fbd'?FBDView:Diagram).render(r,{...options,program:active?.draft});
   function choices(){return active?contactChoices(active.inputs,active.outputs):[];}
   const select=(value,values,attrs)=>'<select '+attrs+'>'+values.map(o=>'<option value="'+escape(o.value)+'" '+(value===o.value?'selected':'')+'>'+escape(o.label)+'</option>').join('')+'</select>';
   const asOptions=arr=>arr.map(x=>({value:x.ref,label:x.label}));
-  const refOptions=(forCoil,type)=>{
+  const refOptions=(forCoil,type,index)=>{
    const c=choices();
    if(!forCoil)return asOptions(c);
-   return coilSelectOptions(type,limits(),c);
+   const allowed=FBDView.refsForRung(active.draft,index,limits());
+   return coilSelectOptions(type,limits(),c).filter(x=>allowed.includes(x.value));
   };
   function render(preferredFocus=null){
    if(!active)return;
@@ -458,6 +496,7 @@
    const priorRungId=priorElement?.dataset?.rungId||null;
    const oldScroll=overlay.querySelector('.dts-ladder-rungs')?.scrollTop||0;
    const advancedOpen=overlay.querySelector('.dts-ladder-advanced')?.open===true;
+   const xrefOpen=overlay.querySelector('.dts-ladder-xref')?.open===true;
    const cp=available(),valid=L.validate(active.draft,limits());
    const live=!!editor.running&&active.c.plcProgram==='dts-ladder-v1'&&JSON.stringify(active.draft)===JSON.stringify(active.c.ladderProgram);
    const telemetry=Monitor.snapshot(active.c,active.d,editor.running,live);
@@ -491,10 +530,10 @@
     '<div id="dtsLadderLivePanel" class="dts-ladder-live" aria-label="Sanal PLC durumları">'+Monitor.markup(telemetry)+'</div>'+ 
     (active.recoveryWarning?'<p class="dts-ladder-hint" role="alert">Kayıtlı Ladder programı geçersiz veya eksik. Güvenli BOŞ/NOP taslak açıldı; hiçbir çıkış otomatik atanmadı. Gerekirse programınızı elle düzenleyip açıkça kaydedin.</p>':'')+
     '<div class="dts-ladder-hint">Sanal girişler I1, I2… · Sanal çıkışlar Q1, Q2… · M bellek, T zamanlayıcı, C sayaç. Kontaklar seri AND, paralel yollar OR çalışır. Gerçek tesisat güvenlik denetimi değildir.</div>'+
-    '<main class="dts-ladder-rungs"><div class="dts-ladder-networks-bar"><strong>'+active.draft.rungs.length+' Network · LAD</strong>'+(focusedNetwork?'<button type="button" data-action="all-networks">▣ Tüm Networkleri göster</button>':'<span>Her Network ayrı bir çalışma penceresidir.</span>')+'</div>'+active.draft.rungs.map((r,ri)=>{
+    '<main class="dts-ladder-rungs">'+addressReferenceMarkup(active.draft,addressFrom,addressTo,limits(),choices(),editor.running||!canCommitDraft(active,editor)||root.DTSProjects?.isProtected?.(editor.getProject())===true||root.DTSStudio?.safety?.visible===true)+'<div class="dts-ladder-networks-bar"><strong>'+active.draft.rungs.length+' Network · LAD</strong>'+(focusedNetwork?'<button type="button" data-action="all-networks">▣ Tüm Networkleri göster</button>':'<span>Her Network ayrı bir çalışma penceresidir.</span>')+'</div>'+active.draft.rungs.map((r,ri)=>{
       const monitored=views[ri];
       return '<article class="dts-ladder-rung '+(monitored?.active?'active':'')+'" '+(focusedNetwork&&focusedNetwork!==r.id?'hidden':'')+'><div class="dts-ladder-rung-title"><strong>Network '+(ri+1)+' · '+escape(r.id)+'</strong><input type="text" class="dts-ladder-comment-field" maxlength="100" placeholder="Network açıklaması…" aria-label="'+escape(r.id)+' açıklaması" data-field="rung-comment" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" value="'+escape(r.comment||'')+'"><span data-monitor="status">'+escape(monitored.status)+'</span><button type="button" data-action="toggle-network" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" aria-expanded="'+!closedNetworks.has(r.id)+'">'+(closedNetworks.has(r.id)?'▣ Aç':'▾ Daralt')+'</button><button type="button" data-action="focus-network" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'">'+(focusedNetwork===r.id?'Tümüne dön':'⛶ Tek pencere')+'</button><button type="button" data-action="copy-rung" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" '+(active.draft.rungs.length>=32?'disabled':'')+'>Kopyala</button><button type="button" data-action="move-rung-up" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" '+(ri===0?'disabled':'')+'>↑</button><button type="button" data-action="move-rung-down" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" '+(ri===active.draft.rungs.length-1?'disabled':'')+'>↓</button><button type="button" data-action="remove-rung" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" '+(active.draft.rungs.length===1?'disabled':'')+'>Satırı sil</button></div><div class="dts-ladder-network-body" '+(closedNetworks.has(r.id)?'hidden':'')+'>'+
-       '<div class="dts-ladder-diagram" data-drop-kind="network" data-r="'+ri+'" data-diagram="'+ri+'" title="Paletten öğeyi buraya bırakın">'+draw(r,{index:ri,live:!!liveBits&&Array.isArray(monitored.pathStates),values:liveBits,pathStates:monitored.pathStates,coilValue:monitored.value,limits:limits()})+'</div>'+ 
+       '<div class="dts-ladder-diagram" data-drop-kind="network" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" data-diagram="'+ri+'" title="Paletten öğeyi buraya bırakın">'+draw(r,{index:ri,live:!!liveBits&&Array.isArray(monitored.pathStates),values:liveBits,pathStates:monitored.pathStates,coilValue:monitored.value,limits:limits()})+'</div>'+ 
        '<div class="dts-ladder-branches">'+r.paths.map((path,pi)=>'<div class="dts-ladder-path"><span class="dts-path-label">'+(pi?'VEYA':'EĞER')+'</span>'+
         path.map((contact,ci)=>'<div class="dts-ladder-contact"><span>—[ '+(contact.type==='NC'?'/':'')+' ]—</span>'+
         select(contact.type,[{value:'NO',label:'NO'},{value:'NC',label:'NC'}],'data-field="contact-type" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" data-p="'+pi+'" data-c="'+ci+'"')+
@@ -507,7 +546,7 @@
        '<button type="button" data-action="add-path" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" '+(r.paths.length>=8?'disabled':'')+'>+ Paralel yol</button></div>'+
        '<div class="dts-ladder-coil"><span>SONUÇ →</span><button type="button" class="dts-ladder-dropzone" data-drop-kind="coil" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'" title="Buraya bobin, timer veya counter bırakın">⇣ Bobin / Blok bırak</button>'+
        select(r.coil.type,['NOP','OUT','SET','RESET','TON','TOF','TP','CTU','CTD'].map(v=>({value:v,label:v==='NOP'?'BOŞ (çıkış yok)':v})),'data-field="coil-type" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'"')+
-       (r.coil.type==='NOP'?'<span class="dts-ladder-empty-output">Çıkış adresi yok</span>':select(r.coil.ref,refOptions(true,r.coil.type),'data-field="coil-ref" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'"'))+
+       (r.coil.type==='NOP'?'<span class="dts-ladder-empty-output">Çıkış adresi yok</span>':select(r.coil.ref,refOptions(true,r.coil.type,ri),'data-field="coil-ref" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'"'))+
        (['TON','TOF','TP'].includes(r.coil.type)?'<label>Süre (ms) <input type="number" min="1" max="600000" value="'+escape(r.coil.presetMs||1000)+'" data-field="presetMs" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'"></label>':'')+
        (TimerGuide?.markup?.(r.coil)||'')+
        (['CTU','CTD'].includes(r.coil.type)?'<label>Hedef <input type="number" min="1" max="65535" value="'+escape(r.coil.preset||1)+'" data-field="preset" data-r="'+ri+'" data-rung-id="'+escape(r.id)+'"></label>':'')+
@@ -519,6 +558,7 @@
      '</section>';
    const newList=overlay.querySelector('.dts-ladder-rungs');if(newList)newList.scrollTop=oldScroll;
    if(advancedOpen){const more=overlay.querySelector('.dts-ladder-advanced');if(more)more.open=true}
+   if(xrefOpen){const panel=overlay.querySelector('.dts-ladder-xref');if(panel)panel.open=true}
    if(priorFocus){
     const controls=Array.from(overlay.querySelectorAll('button,select,input'));
     const next=controls.find(el=>focusableControl(el)&&
@@ -565,7 +605,7 @@
    if(firstOpen){returnFocus=doc.activeElement;diagramMode='ladder';}
    // Network IDs such as R1/R2 recur on separate PLCs. Carrying focus or
    // collapsed branches across a PLC change hides unrelated Networks.
-   if(firstOpen||active?.c!==target){selectedTool=null;focusedNetwork=null;closedNetworks.clear();}
+   if(firstOpen||active?.c!==target){selectedTool=null;focusedNetwork=null;closedNetworks.clear();addressFrom=addressTo='';}
    active=stateFor(target,editor);
    active.history=sessions.forComponent(editor.getProject(),target,active.draft);
    active.draft=active.history.current();
@@ -651,6 +691,7 @@
    if(!active||diagramMode!=='ladder')return false;
    if(editor.running){editor.toast?.('Önce simülasyonu durdurup programı düzenleyin.');return false}
    if(!canEditDraft())return false;
+   if(!rungOwnerMatches(active.draft,zone.dataset.r,zone.dataset.rungId))return false;
    const target={r:parseUiIndex(zone.dataset.r),kind:zone.dataset.dropKind};
    if(zone.dataset.p!==undefined)target.p=parseUiIndex(zone.dataset.p);
    if(zone.dataset.i!==undefined)target.i=parseUiIndex(zone.dataset.i);
@@ -677,6 +718,21 @@
    if(['undo','redo','starter','load-example','add-rung','remove-rung',
        'copy-rung','move-rung-up','move-rung-down','add-path','remove-path',
        'add-contact','remove-contact','remove-output','remove-block'].includes(type)&&!canEditDraft())return;
+   if(button.dataset.rungId!==undefined&&!rungOwnerMatches(active.draft,button.dataset.r,button.dataset.rungId))return;
+   if(type==='address-jump'){
+    const id=button.dataset.xrefId,found=addressReferences(active.draft,addressFrom,limits());
+    if(!found.ok||!found.rows.some(x=>x.id===id))return;
+    focusedNetwork=id;closedNetworks.delete(id);selectedTool=null;
+    render('action:focus-network:'+id+'::');
+    return;
+   }
+   if(type==='replace-contact-refs'){
+    if(editor.running||!canEditDraft())return;
+    const result=replaceContactRefs(active.draft,addressFrom,addressTo,limits());
+    if(!result.ok){editor.toast?.(result.error);return}
+    active.draft=result.program;active.history.push(active.draft);
+    editor.toast?.(result.count+' kontak taslakta değiştirildi; PLC kaydı değişmedi.');render('id:dtsLadderXrefFrom');return;
+   }
    if(type==='close'){close();return}
    if(type==='live-watch'){
     const id=active.c.id;
@@ -797,6 +853,7 @@
     if(diagramMode!=='fbd'||!active)return;
     if(editor.running){editor.toast?.('Önce simülasyonu durdurun.');return}
     if(!canEditDraft())return;
+    if(!rungOwnerMatches(active.draft,structure.dataset.fbdPosition,structure.dataset.rungId))return;
     const result=FBDView.editStructure(active.draft,structure.dataset.fbdStructure,structure.dataset.fbdPosition,limits());
     if(!result.ok){editor.toast?.(result.error);return}
     active.draft=result.program;active.history.push(active.draft);
@@ -808,6 +865,7 @@
     if(diagramMode!=='fbd'||!active)return;
     if(editor.running){editor.toast?.('Önce simülasyonu durdurun.');return}
     if(!canEditDraft())return;
+    if(!rungOwnerMatches(active.draft,polarity.dataset.fbdToggleContact,polarity.dataset.rungId))return;
     const result=FBDView.toggleContact(active.draft,polarity.dataset.fbdToggleContact,limits());
     if(!result.ok){editor.toast?.(result.error);return}
     active.draft=result.program;
@@ -872,9 +930,15 @@
     e.target.value='';return;
    }
    if(e.target.id==='dtsLadderTarget'){open(e.target.value);return}
+   if(e.target.id==='dtsLadderXrefFrom'||e.target.id==='dtsLadderXrefTo'){
+    if(!active||!overlay.contains(e.target))return;
+    const value=FBDView.contactRefs(limits()).includes(e.target.value)?e.target.value:'';
+    if(e.target.id==='dtsLadderXrefFrom')addressFrom=value;else addressTo=value;
+    render();return;
+   }
    if(editor.running){editor.toast?.('Önce simülasyonu durdurun.');render();return}
    const {field,r,p,c,fbdCoilField,fbdContactRef}=e.target.dataset;
-   if((field||fbdCoilField||fbdContactRef)&&!canEditDraft()){render();return}
+   if((field||fbdCoilField||fbdContactRef)&&(!canEditDraft()||!overlay.contains(e.target)||!rungOwnerMatches(active?.draft,fbdContactRef||r,e.target.dataset.rungId))){render();return}
    if(fbdContactRef){
     if(diagramMode!=='fbd'||!active)return;
     const result=FBDView.editContactRef(active.draft,fbdContactRef,e.target.value,limits());
@@ -929,7 +993,7 @@
   root.DTSLadderEditor=Object.freeze({open,close,save,supported:()=>available().length});
   return true;
  }
- const api={init,supported,starter,stateFor,monitorRows,signalText,createDraftHistory,createDraftSessions,focusKey,trapModalTab,canStartLadder,importContextMatches,coilSelectOptions,contactChoices,changeCoilType,removeFunctionBlock,removeOutput,removeContact,focusDiagramOperand,addSafeRung,addSafeContact,addSafeParallelPath,editLadderField,editNetworkOrder,removeNetwork,removeParallelPath,focusableControl,ladderShortcut,canCommitDraft,parseUiIndex,fbdStructureNextFocus,ladStructureNextFocus};
+ const api={addressReferences,replaceContactRefs,rungOwnerMatches,addressReferenceMarkup,init,supported,starter,stateFor,monitorRows,signalText,createDraftHistory,createDraftSessions,focusKey,trapModalTab,canStartLadder,importContextMatches,coilSelectOptions,contactChoices,changeCoilType,removeFunctionBlock,removeOutput,removeContact,focusDiagramOperand,addSafeRung,addSafeContact,addSafeParallelPath,editLadderField,editNetworkOrder,removeNetwork,removeParallelPath,focusableControl,ladderShortcut,canCommitDraft,parseUiIndex,fbdStructureNextFocus,ladStructureNextFocus};
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(root?.document)root.DTSLadderEditorBootstrap=api,init(root.document,root.DTSEditor);
 })(typeof window==='undefined'?globalThis:window);

@@ -10,7 +10,7 @@ function fixture(){
    let contents=JSON.stringify(project(name)),stamp=10;
    const handle={name:name+'.odsdevre',queryPermission:async()=> 'granted',
       async getFile(){return {size:Buffer.byteLength(contents),lastModified:stamp,text:async()=>{if(gate)await gate.promise;return contents}};},
-      async createWritable(){return {write:async text=>{written.push(name);contents=text;},close:async()=>{stamp++},abort:async()=>{}}}
+      async createWritable(){let staged;return {write:async text=>{staged=text;},close:async()=>{written.push(name);contents=staged;stamp++},abort:async()=>{}}}
    };return handle;
  }
  const storage=new Map(),st={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};

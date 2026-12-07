@@ -58,7 +58,7 @@ test('SC261 now has a wired 3-terminal potentiometer, SC264 Schmitt remains no-w
  assert.equal(p.pedagogyReview.physicalAcceptance,false);
  assert.equal(s.kind,'quiz');assert.equal(s.project.referenceOnly,true);
  assert.equal(s.project.wires.length,0);assert.equal(s.steps.length,0);
- assert.deepEqual(s.project.components.map(c=>c.typeId),['bd139-npn','bd139-npn','resistor']);
+ assert.deepEqual(Array.from(s.project.components,c=>c.typeId),['bd139-npn','bd139-npn','resistor']);
 });
 test('SC256 10k × 100uF source has real 100k discharge return and native scope separate from physical',()=>{
  const l=L.byId['electronic-component-basics-outline-012'],p=l.project;

@@ -70,7 +70,10 @@
     5:q=>{if(!Array.isArray(q.junctions))q.junctions=[];q.version=6;return q},
     6:q=>{normalizeWorkspace(q);q.version=7;return q}
   });
+  // Schema versions may be legacy scalar strings, never coerced arrays or objects.
+  const scalarVersion=v=>typeof v==='number'||typeof v==='string';
   function migrationPath(version){
+    if(!scalarVersion(version))return [];
     const start=Number(version);if(!Number.isInteger(start))return [];
     const path=[];for(let v=start;v<CURRENT_VERSION;v++){if(typeof migrations[v]!=='function')break;path.push(v+'→'+(v+1))}
     return path;
@@ -80,6 +83,7 @@
     if(!q||typeof q!=='object'||Array.isArray(q))return q;
     const recognizable=Array.isArray(q.components)||Array.isArray(q.wires)||!!q.panel;
     if(!recognizable)return q;
+    if(q.version!=null&&!scalarVersion(q.version))throw Error('Proje şema sürümü geçersiz.');
     let version=q.version===undefined||q.version===null?LEGACY_BASELINE_VERSION:Number(q.version);
     if(!Number.isInteger(version))throw Error('Proje şema sürümü geçersiz.');
     if(version<MIN_SUPPORTED_VERSION)throw Error('Bu proje şema sürümü artık desteklenmiyor: v'+version+'.');
@@ -128,6 +132,7 @@
       throw Error('Proje kimliği yalnız boşluk olamaz.');
     // Reopen and save must reject the same unsupported project schema versions.
     if(p?.version!=null){
+      if(!scalarVersion(p.version))throw Error('Proje şema sürümü geçersiz.');
       const version=Number(p.version);
       if(!Number.isInteger(version)||version<MIN_SUPPORTED_VERSION||version>CURRENT_VERSION)
         throw Error('Proje şema sürümü geçersiz veya desteklenmiyor.');
@@ -288,10 +293,11 @@
   // Windows text editors can prefix a valid UTF-8 .odsdevre with one BOM.
   // Preserve the original byte ceiling; strip only that leading marker.
   function parse(text){if(exceedsProjectBytes(text))throw Error('Proje dosyası 20 MB sınırını aşıyor.');return validate(migrate(JSON.parse(text.charCodeAt(0)===0xFEFF?text.slice(1):text)))}
-  async function readProjectFile(file){
-    if(file?.size>20*1024*1024)throw Error('Proje dosyası 20 MB sınırını aşıyor.');
-    return parse(await file.text());
+  async function readProjectSnapshot(file){
+    if(file?.size>MAX_PROJECT_BYTES)throw Error('Proje dosyası 20 MB sınırını aşıyor.');
+    const text=await file.text();return {project:parse(text),text};
   }
+  async function readProjectFile(file){return (await readProjectSnapshot(file)).project}
   function clean(p){return JSON.parse(JSON.stringify(p,(k,v)=>k.startsWith('_')?undefined:v))}
   const isProtected=p=>!!(p?.defaultTemplate?.id&&p.defaultTemplate.readOnly===true);
   function editableCopy(project){const p=clean(project);p.projectId=uid();if(isProtected(p)){p.sourceExample=p.defaultTemplate.id;p.name=(p.name||'Örnek')+' · Çalışma kopyam';delete p.defaultTemplate}return p}
@@ -348,10 +354,10 @@
       if(scanDirectory&&directory===scanDirectory)writeFolderIndex(entries);
       return {entries,warnings,permissionNeeded:false};
     }
-    async function remember(project,handle,lastModified,{sourceDirectory=null}={}){
+    async function remember(project,handle,lastModified,{sourceDirectory=null,revisionText=null}={}){
       if(project.projectId==null||project.projectId==='')project.projectId=uid();
       if(handle){
-        const data={handle,lastModified,...(sourceDirectory?{sourceDirectory}:{scope:'picker'})};
+        const data={handle,lastModified,revisionText,...(sourceDirectory?{sourceDirectory}:{scope:'picker'})};
         handles.set(project.projectId,data);
         // The selected directory is already persisted. Folder file handles are
         // only valid within that selection and must never outlive it in IDB.
@@ -361,7 +367,7 @@
         }
       }
     }
-    async function readEntry(entry,request=false){
+    async function readEntry(entry,request=false,{deferBinding=false}={}){
       if(!entry)throw Error('Proje kaydı bulunamadı.');
       // Direct scan results carry a folder selection too; their file handles
       // must not reopen a project after the user has switched folders.
@@ -384,13 +390,18 @@
       ensureSelection();
       const file=handle?await handle.getFile():null;
       ensureSelection();
-      const p=file?await readProjectFile(file):validate(migrate(clean(entry.project)));
+      const snapshot=file?await readProjectSnapshot(file):null;
+      const p=snapshot?snapshot.project:validate(migrate(clean(entry.project)));
       ensureSelection();
       if(entry.cached)ensureFolder();
       if(p.projectId==null||p.projectId==='')p.projectId=uid();
+      const assertCurrent=()=>{ensureSelection();if(entry.cached)ensureFolder()};
+      let published=false;
+      const bind=async()=>{
+      assertCurrent();if(published)throw Error('Dosya bağlantısı zaten kullanıldı.');published=true;
       if(handle&&(entry.cached||entry.selectionEpoch!==undefined)&&directory){
         // No asynchronous IDB write may publish an obsolete folder card.
-        remember(p,handle,file?.lastModified||entry.lastModified,{sourceDirectory:directory});
+        remember(p,handle,file?.lastModified??entry.lastModified,{sourceDirectory:directory,revisionText:snapshot.text});
       }else if(!handle){
         // A browser fallback import has no writable file handle. Its ID must
         // not revive an unrelated picker/folder handle with the same ID.
@@ -399,22 +410,29 @@
         // Also guard a restart if IndexedDB rejects the tombstone write.
         try{storage.setItem(unboundKey(p.projectId),'1')}catch{}
         try{await db('put','handle:'+p.projectId,unbound)}catch{}
-      }else await remember(p,handle,file?.lastModified||entry.lastModified);
-      ensureSelection();
-      if(entry.cached)ensureFolder();
-      return p
+      }else await remember(p,handle,file?.lastModified??entry.lastModified,{revisionText:snapshot.text});
+      assertCurrent();
+      };
+      if(deferBinding)return {project:p,assertCurrent,bind};
+      await bind();return p
     }
-    async function openFile(){
+    async function openFile({deferBinding=false}={}){
       if(!env.showOpenFilePicker)return {fallback:true};
       const request=++openFileRequest;
       try{
         const [handle]=await env.showOpenFilePicker({id:'dts-open-project',types:[{description:'Devre projesi',accept:{'application/json':['.odsdevre','.dtsproj','.json']}}]});
         if(request!==openFileRequest)return {cancelled:true};
-        const file=await handle.getFile(),p=await readProjectFile(file);
+        const file=await handle.getFile(),snapshot=await readProjectSnapshot(file),p=snapshot.project;
         // The editor already discards obsolete Open results. Do not let one
         // poison the remembered Save handle for a newer file of the same ID.
         if(request!==openFileRequest)return {cancelled:true};
-        await remember(p,handle,file.lastModified);
+        // Assign a legacy identity during preparation, before the editor clones it.
+        if(p.projectId==null||p.projectId==='')p.projectId=uid();
+        const assertCurrent=()=>{if(request!==openFileRequest)throw Error('Dosya seçimi değişti.')};
+        let published=false;
+        const bind=async()=>{assertCurrent();if(published)throw Error('Dosya bağlantısı zaten kullanıldı.');published=true;await remember(p,handle,file.lastModified,{revisionText:snapshot.text})};
+        if(deferBinding)return {project:p,assertCurrent,bind};
+        await bind();
         if(request!==openFileRequest)return {cancelled:true};
         return {project:p};
       }catch(e){if(e.name==='AbortError')return {cancelled:true};throw e}
@@ -481,6 +499,12 @@
           }catch(e){if(e.name!=='NotFoundError')throw e}
           handle=await saveAsDirectory.getFileHandle(saveAsName,{create:true});
           createdFolderFile={directory:saveAsDirectory,name:saveAsName,handle,initialLastModified:null};
+          // Source identity matters even when its remembered folder is not the
+          // current dashboard folder. Never give rollback ownership to an alias.
+          const sourceRecord=handles.get(project.projectId)||(!unbound?await db('get','handle:'+project.projectId):null);
+          const sourceHandle=sourceRecord?.handle;
+          if(sourceHandle&&(handle===sourceHandle||await handle.isSameEntry?.(sourceHandle)||await sourceHandle.isSameEntry?.(handle)))
+            throw Error(isProtected(project)?'Özgün örneğin üzerine kaydedilemez. Farklı bir dosya seçin.':'Farklı Kaydet özgün proje dosyasının üzerine yazamaz. Başka bir dosya seçin.');
           const createdMetadata=await handle.getFile();
           if(createdMetadata.size===0&&Number.isFinite(createdMetadata.lastModified))
             createdFolderFile.initialLastModified=createdMetadata.lastModified;
@@ -524,17 +548,21 @@
         if(!await permission(handle,'readwrite',true))throw Error('Dosyaya yazma izni verilmedi.');
         if(createdFolderFile)ensureSelectedFolder();
         // A copy must never replace a bundled example, even if chosen in Save As.
-        const target=await handle.getFile();let targetProject;
+        const target=await handle.getFile();let targetProject,targetText='';
         // A second tab/process may create the same filename between the free-name
         // probe and getFileHandle({create:true}). Even a valid copy carrying the
         // same project ID is not ours: do not overwrite it without a remembered handle.
         if(createdFolderFile&&target.size!==0)
           throw Error('Klasöre kayıt sırasında dosya adı başka bir işlem tarafından kullanıldı; mevcut dosyanın üzerine yazılmadı. Yeniden kaydedin.');
-        if(createdFolderFile&&target.size===0&&Number.isFinite(target.lastModified))createdFolderFile.initialLastModified=target.lastModified;
+        // Keep the first observed empty revision immutable. A later empty
+        // snapshot with a different timestamp may belong to another writer.
+        // Never promote it to our own creation or rollback authority.
+        if(createdFolderFile&&(createdFolderFile.initialLastModified===null||target.lastModified!==createdFolderFile.initialLastModified))
+          throw Error('Yeni dosya kayıt sırasında başka bir işlem tarafından değiştirildi; üzerine yazılmadı. Yeniden kaydedin.');
         // An existing invalid or oversized target is user data, never a blank new file.
         // Do not silently overwrite it after a failed parse or allocate an oversized read.
         if(target.size!==0){
-          try{targetProject=await readProjectFile(target)}
+          try{if(target.size>MAX_PROJECT_BYTES)throw Error('Proje dosyası 20 MB sınırını aşıyor.');targetText=await target.text();targetProject=parse(targetText)}
           catch(e){throw Error('Hedef proje dosyası geçersiz veya okunamadı; üzerine yazılmadı: '+e.message)}
         }
         if(isProtected(targetProject))throw Error('Bu dosya korunan bir hazır örnek. Farklı bir dosya adı veya klasör seçin.');
@@ -543,7 +571,7 @@
         if(saveAs&&target.size!==0)throw Error('Farklı Kaydet mevcut bir proje dosyasının üzerine yazamaz. Yeni bir dosya adı seçin.');
         // ID-less legacy files can be saved in place only through their remembered handle.
         // A fresh picker selection alone must never authorize overwriting someone else's file.
-        if(!saveAs&&target.size!==0&&targetProject?.projectId==null){
+        if(!saveAs&&target.size!==0&&(targetProject?.projectId==null||targetProject.projectId==='')){
           if(!existing){try{existing=await usableRecord(await db('get','handle:'+project.projectId))}catch{}}
           const known=existing?.handle;
           if(!known||!(handle===known||await handle.isSameEntry?.(known)))
@@ -551,18 +579,40 @@
         }
         // Never replace another editable project's file, even if it parses cleanly.
         // Keep legacy files without an ID openable through their remembered handle.
-        if(targetProject?.projectId!=null&&String(targetProject.projectId)!==String(project.projectId))
+        if(targetProject?.projectId!=null&&targetProject.projectId!==''&&String(targetProject.projectId)!==String(project.projectId))
           throw Error('Hedef dosya başka bir projeye ait; üzerine yazılmadı. Farklı bir dosya seçin.');
         if(saveAs){
           existing=existing||await usableRecord(await db('get','handle:'+project.projectId));
-          if(existing?.handle&&(handle===existing.handle||await handle.isSameEntry?.(existing.handle)))
+          if(existing?.handle&&(handle===existing.handle||await handle.isSameEntry?.(existing.handle))){
+            if(createdFolderFile)createdFolderFile.initialLastModified=null;
             throw Error(isProtected(project)?'Özgün örneğin üzerine kaydedilemez. Farklı bir dosya seçin.':'Farklı Kaydet özgün proje dosyasının üzerine yazamaz. Başka bir dosya seçin.');
+          }
         }
-        if(existing&&!saveAs){const current=await handle.getFile();if(current.lastModified!==existing.lastModified)throw Error('Dosya başka bir uygulamada değişmiş. Üzerine yazılmadı; Farklı kaydet ile bir kopya kaydedin.')}
+        if(existing&&!saveAs){
+          // The revision belongs to the actual Open (or our own last commit),
+          // not to a fresh snapshot taken at Save time. Old metadata-only
+          // records cannot prove what was opened; require an explicit reopen.
+          if(typeof existing.revisionText!=='string')throw Error('Dosya sürümü doğrulanamadı; dosyayı yeniden açın veya Farklı Kaydet kullanın.');
+          if(target.lastModified!==existing.lastModified||targetText!==existing.revisionText)
+            throw Error('Dosya açıldıktan sonra başka bir uygulamada değişmiş. Üzerine yazılmadı; dosyayı yeniden açın veya Farklı Kaydet kullanın.');
+        }
         if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
+        // A separate tab/process can change the target after the first guard.
+        // Compare the original file snapshot before staging and again before
+        // committing the temporary writable. This is not an atomic OS lock.
+        const ensureUnchangedTarget=async()=>{
+          const current=await handle.getFile();
+          if(current.size!==target.size||current.lastModified!==target.lastModified||
+            (current.size!==0&&await current.text()!==targetText))
+            throw Error('Dosya kayıt sırasında başka bir işlem tarafından değiştirildi. Üzerine yazılmadı; dosyayı yeniden açın veya Farklı Kaydet kullanın.');
+        };
+        const writtenText=JSON.stringify(copy,null,2);
         const writable=await handle.createWritable();try{
           if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
-          await writable.write(JSON.stringify(copy,null,2));
+          await ensureUnchangedTarget();
+          if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
+          await writable.write(writtenText);
+          await ensureUnchangedTarget();
           if(createdFolderFile||existing?.sourceDirectory)ensureSelectedFolder();
           await writable.close();
         }catch(e){try{await writable.abort()}catch{}throw e}
@@ -573,12 +623,22 @@
         // Without fresh metadata, do not cache a stale lastModified guard.
         // A Save As directory is selected independently of the dashboard
         // folder. Its new file handle must remain usable for ordinary Save.
-        if(saved)try{await remember(copy,handle,saved.lastModified,{sourceDirectory:saveAs?null:(createdFolderFile?.directory||existing?.sourceDirectory||null)})}catch{cacheWarning=true}
+        if(saved){
+          // The bytes we intended to commit are our revision. A different
+          // post-close snapshot may already belong to another writer; never
+          // adopt that content as our own. Keep the guard even on read error.
+          try{if(saved.size>MAX_PROJECT_BYTES||await saved.text()!==writtenText)cacheWarning=true}catch{cacheWarning=true}
+          try{await remember(copy,handle,saved.lastModified,{sourceDirectory:saveAs?null:(createdFolderFile?.directory||existing?.sourceDirectory||null),revisionText:writtenText})}catch{cacheWarning=true}
+        }
         else{
           // Disk write succeeded, but the old lastModified guard is now stale.
           // Forget it so the next save requires a fresh picker, not a false conflict.
-          handles.delete(copy.projectId);
-          try{await db('delete','handle:'+copy.projectId)}catch{}
+          // A failed cache deletion must not revive the stale writable handle.
+          // Retain the same in-memory and durable detachment used by imports.
+          const unbound={scope:'readonly'};
+          handles.set(copy.projectId,unbound);
+          try{storage.setItem(unboundKey(copy.projectId),'1')}catch{}
+          try{await db('put','handle:'+copy.projectId,unbound)}catch{}
         }
         try{await put(copy,{preserveUpdatedAt:true})}catch{cacheWarning=true}
         if(!saveAs){project.projectId=copy.projectId;project.updatedAt=copy.updatedAt;}

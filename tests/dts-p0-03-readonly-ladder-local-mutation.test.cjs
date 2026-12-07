@@ -51,7 +51,7 @@ function mounted(allowed=false){
  function drop(){globalThis.__dtsReadonlyCapture.setMode('ladder');const zone={dataset:{r:'0',p:'0',dropKind:'contact'},classList:{remove(){}}};
   return handlers.drop({target:{closest(q){return q==='[data-drop-kind]'?zone:null}},
    preventDefault(){},dataTransfer:{getData:()=> 'DTS-LAD:NO'}})}
- function field(){return handlers.change({target:{id:'edit-field',dataset:{field:'rung-comment',r:'0'},value:'READONLY EDIT'}})}
+ function field(){return handlers.change({target:{id:'edit-field',dataset:{field:'rung-comment',r:'0',rungId:active.draft.rungs[0].id},value:'READONLY EDIT'}})}
  function key(){return handlers.keydown({key:'z',ctrlKey:true,altKey:false,metaKey:false,shiftKey:false,
   target:{tagName:'DIV',closest:()=>null},preventDefault(){},stopPropagation(){}})}
  return {active,history,c,editor,handlers,clickAction,clickFBD,drop,field,key,edits:()=>editAttempts,

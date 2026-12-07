@@ -10,11 +10,11 @@ function fixture({metadataFailure=false,pickerForeign=false}={}){
     name:'original.odsdevre',
     async getFile(){
       reads++;
-      if(metadataFailure&&reads===3)throw Error('metadata unavailable after write');
+      if(metadataFailure&&writes===1)throw Error('metadata unavailable after write');
       return {size:content.length,lastModified:stamp,async text(){return content}};
     },
     async createWritable(){
-      return {async write(value){content=String(value)},async close(){stamp++;writes++},async abort(){}};
+      let staged;return {async write(value){staged=String(value)},async close(){content=staged;stamp++;writes++},async abort(){}};
     }
   };
   const foreign={
@@ -41,12 +41,12 @@ function fixture({metadataFailure=false,pickerForeign=false}={}){
     setTimeout:()=>{}
   };
   const store=Projects.create({storage,indexedDB:null,env});
-  return {project,store,handle,stats:()=>({reads,writes,pickers,downloads}),touch:()=>{stamp+=100}};
+  return {project,store,handle,revision:()=>content,stats:()=>({reads,writes,pickers,downloads}),touch:()=>{stamp+=100}};
 }
 
 test('P0-04: successful disk write survives missing post-write metadata',async()=>{
   const f=fixture({metadataFailure:true});
-  await f.store.remember(f.project,f.handle,10);
+  await f.store.remember(f.project,f.handle,10,{revisionText:f.revision()});
   const first=await f.store.save(f.project);
   assert.equal(first.saved,true);
   assert.equal(first.cacheWarning,true);
@@ -55,7 +55,7 @@ test('P0-04: successful disk write survives missing post-write metadata',async()
 
 test('P0-04: metadata failure invalidates stale guard and falls back to safe download',async()=>{
   const f=fixture({metadataFailure:true});
-  await f.store.remember(f.project,f.handle,10);
+  await f.store.remember(f.project,f.handle,10,{revisionText:f.revision()});
   await f.store.save(f.project);
   const second=await f.store.save(f.project);
   assert.equal(second.download,true);
@@ -66,7 +66,7 @@ test('P0-04: metadata failure invalidates stale guard and falls back to safe dow
 
 test('P0-04: valid fresh metadata retains the remembered handle',async()=>{
   const f=fixture();
-  await f.store.remember(f.project,f.handle,10);
+  await f.store.remember(f.project,f.handle,10,{revisionText:f.revision()});
   await f.store.save(f.project);
   const second=await f.store.save(f.project);
   assert.equal(second.saved,true);
@@ -76,7 +76,7 @@ test('P0-04: valid fresh metadata retains the remembered handle',async()=>{
 
 test('P0-04: external modification still blocks overwrite',async()=>{
   const f=fixture();
-  await f.store.remember(f.project,f.handle,10);
+  await f.store.remember(f.project,f.handle,10,{revisionText:f.revision()});
   await f.store.save(f.project);
   f.touch();
   await assert.rejects(f.store.save(f.project),/başka bir uygulamada değişmiş/);
@@ -85,7 +85,7 @@ test('P0-04: external modification still blocks overwrite',async()=>{
 
 test('P0-04: metadata retry cannot invoke a destructive picker or overwrite a foreign project',async()=>{
   const f=fixture({metadataFailure:true,pickerForeign:true});
-  await f.store.remember(f.project,f.handle,10);
+  await f.store.remember(f.project,f.handle,10,{revisionText:f.revision()});
   await f.store.save(f.project);
   const second=await f.store.save(f.project);
   assert.equal(second.download,true);

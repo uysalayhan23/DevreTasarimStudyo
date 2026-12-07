@@ -21,11 +21,14 @@ for(let i=0;i<list.length;i++)test('SC'+(163+i)+' canonical terminals, native an
   assert.equal(u._opampPowered,true,id+' normal power');
   const cut=clone(l.project);cut.wires=cut.wires.filter(w=>!((w.from.c===u.id&&w.from.p==='8')||(w.to.c===u.id&&w.to.p==='8')));
   assert.ok(cut.wires.length<l.project.wires.length,'negative must remove physical V+ wire');
+  // Open wiring is a legal editable simulation state, not a thrown exception.
+  const out=Sim.solve(cut,defs,{now:200});assert.ok(out.stable&&!out.shortCircuit&&!out.blocked);
+  assert.notEqual(!!cut.components.find(c=>c.id===u.id)._opampPowered,true,id+' unpowered must not simulate native PASS');
   if(id==='opamp-apps-src-15'){
-   assert.throws(()=>Sim.solve(cut,defs,{now:200}),/Scoped LM358\/1N4148 rectifier topology changed/);
-  }else{
-   const out=Sim.solve(cut,defs,{now:200});assert.ok(out.stable&&!out.shortCircuit&&!out.blocked);
-   assert.notEqual(!!cut.components.find(c=>c.id===u.id)._opampPowered,true,id+' unpowered must not simulate native PASS');
+   const broken=cut.components.find(c=>c.id===u.id);
+   assert.notEqual(broken._active,true);assert.equal(broken._nativePrecisionRectifierDc,undefined);
+   assert.equal(cut.components.find(c=>c.id==='v1')._nativePrecisionRectifierDc,undefined);
+   assert.equal(l.pedagogyReview.dcTransferAccepted,false);assert.equal(l.pedagogyReview.acWaveformAcceptance,false);
   }
  }
  assert.notEqual(l.pedagogyReview?.physicalAcceptance,true,'no real 3D acceptance');

@@ -8,9 +8,9 @@ function setup({race=false,occupied=false,differentId=false,invalid=false}={}){
  const occupant=project('Önceden Kaydedilen Proje');
  if(differentId)occupant.projectId='different-project';
  const old=invalid?'{bad json':JSON.stringify(occupant);
- const records=new Map(occupied?[[name,old]]:[]);
- const handleFor=filename=>({name:filename,async getFile(){const text=records.get(filename)||'';return {size:Buffer.byteLength(text),lastModified:100,text:async()=>text}},
-  async createWritable(){return {async write(text){writeCount++;records.set(filename,String(text))},async close(){},async abort(){}}},
+ const records=new Map(occupied?[[name,old]]:[]),stamps=new Map();
+ const handleFor=filename=>({name:filename,async getFile(){const text=records.get(filename)||'';return {size:Buffer.byteLength(text),lastModified:stamps.get(filename)||100,text:async()=>text}},
+  async createWritable(){let staged;return {async write(text){writeCount++;staged=String(text)},async close(){records.set(filename,staged);stamps.set(filename,(stamps.get(filename)||100)+1)},async abort(){}}},
   async isSameEntry(other){return other?.name===filename}});
  const directory={name:'DTS files',async getFileHandle(filename,{create=false}={}){
    if(!create&&race&&filename===name&&!collided){collided=true;records.set(filename,old);

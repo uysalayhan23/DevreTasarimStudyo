@@ -105,6 +105,14 @@ if(physical469?.id==='digital-logic-apps-outline-016'&&physical469.kind==='quiz'
     c.id==='pg4'?'Yük devresinin durumunu sanal lambayla gösterir.':
     c.id==='hold'?'START bırakılınca bobini tutan K1 yardımcı NO kontağıdır.':
     'K1 çektiğinde lambayı besleyen NO güç yolu kontağıdır.'}));
+  physical469.summary='24 V sanal START/STOP kumandası, K1 mühürleme ve H1 lamba yük yolu; fiziksel emniyet kabulü değildir.';
+  physical469.explanation='START NO butonu K1 bobinine ilk enerjiyi verir, K1 yardımcı NO kontağı START bırakılınca mühürleme yolunu tutar. STOP NC butonu açıldığında K1 enerjisi kesilir; ayrı K1 NO yük kontağı H1 lambasını söndürür. Bu 9 kablolu sanal devre gerçek fiziksel emniyet devresi kabulü değildir.';
+  physical469.learningGoal='START ile ilk enerjiyi, mühürleme ile tutmayı, STOP ile bobin ve yükün ayrılmasını sanal devrede açıklamak.';
+  physical469.beginnerSteps=['G1/24 V kaynağı ile STOP 21/22 NC yolunu bul.',
+    'START 13/14 NO butonuna bas; K1 bobini ve H1 lambası çalışır, yardımcı NO mühürleme yolunu incele.',
+    'START bırakıldığında K1 mühürleme kontağı üzerinden bobin beslemesini sürdürür.',
+    'STOP butonuna bas; K1 ve H1 kapanır. Düzenlenebilir sanal kopyada açık bağlantı etkisini karşılaştır.',
+    'Gerçek pano, fiziksel emniyet ve Windows/3D kabulü yapılmadan PASS verme.'];
   physical469.quiz={question:'START bırakıldığında lamba neden yanmaya devam eder?',
     options:['K1 yardımcı NO kontağı bobini mühürler.','STOP kendiliğinden açılır.','K1 bobini artık enerji istemez.'],
     answer:0,why:'START sadece ilk enerjiyi verir; K1 NO kontağı tutar. STOP veya kopuk hat ikisini de keser.'};

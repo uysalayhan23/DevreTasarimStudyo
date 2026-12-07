@@ -7,7 +7,7 @@ test('ACS800 connection artwork stays above its body after rotation, live update
  };
  check();const endpoints=JSON.stringify(p.wires.map(w=>[w.from,w.to]));for(const rotation of [90,180,270,0]){drive.rotation=rotation;drive.materialScale=.8;E.render();check()}assert.equal(JSON.stringify(p.wires.map(w=>[w.from,w.to])),endpoints);
  const label=component(a,drive.id).querySelector('[data-label-key="ref"]');if(label){down(a,label);check()}
- a.$('#simulateBtn').click();E.render(true);check();assert.equal(E.running,true);const port=component(a,drive.id).querySelector('[data-port="X21:3"]');down(a,port);assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/canlı uygulanıyor/i);
+ a.$('#simulateBtn').click();E.render(true);check();assert.equal(E.running,true);const port=component(a,drive.id).querySelector('[data-port="X21:3"]');const beforeTerminalTouch=JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to]));down(a,port);assert.equal(JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to])),beforeTerminalTouch);assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/Simülasyon çalışıyor\s*·\s*Kablo \/ terminal işlemi engellendi/i);
  const reopened=createApp({project:a.save(),appearance:'material'});assert.ok(reopened.$('[data-terminal-overlay="'+drive.id+'"]'));reopened.window.DTSEditor.setAppearance('iec');assert.equal(reopened.$('.terminal-wire-overlay'),null);
 });
 test('panel cable color applies immediately from the toolbar and sidebar, with independent styles and undo/save',()=>{

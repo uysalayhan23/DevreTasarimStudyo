@@ -28,7 +28,7 @@ function paint(f,appearance='material'){
   const svg=(tag,attrs={})=>({tag,attrs,children:[],innerHTML:'',appendChild(child){this.children.push(child);return child}});
   const Symbols={materialScale:()=>1,terminalPosition:(c,d,p)=>({x:c.x+p.x,y:c.y+p.y})};
   const absolutePort=r=>{const c=f.project.components.find(c=>c.id===r.c),d=byId[c.typeId],p=d.pins.find(p=>p.id===r.p);return{x:c.x+(p?.x||0),y:c.y+(p?.y||0)}};
-  const ctx={appearance,svg,project:f.project,byId,materialDefinition:(c,d)=>d,Symbols,absolutePort,roundedPath:p=>'M'+p.map(q=>q.x+','+q.y).join('L'),renderedWirePoints:f.routes,wireStyle:w=>'color:'+w.color,selectedWire:null,flowClass:()=>'',els:{scene:{appendChild:n=>roots.push(n)}},esc:x=>x};
+  const ctx={appearance,running:false,svg,project:f.project,byId,materialDefinition:(c,d)=>d,Symbols,absolutePort,roundedPath:p=>'M'+p.map(q=>q.x+','+q.y).join('L'),renderedWirePoints:f.routes,wireStyle:w=>'color:'+w.color,selectedWire:null,flowClass:()=>'',els:{scene:{appendChild:n=>roots.push(n)}},esc:x=>x};
   vm.runInNewContext(core+';renderTerminalLeads()',ctx,{timeout:5000});
   return roots[0];
 }
@@ -70,5 +70,5 @@ test('400 devices and 1600 cables do not invoke quadratic wires.filter scans',()
 test('schematic view does not add physical overlay',()=>assert.equal(paint(fixture(2,6),'iec'),undefined));
 test('measurement layer still paints after terminal overlay and offline app revision is current',()=>{
   const a=app.indexOf('    renderTerminalLeads();'),b=app.indexOf('    renderMeasurementOverlay();',a);
-  assert.ok(a>0&&b>a);assert.ok(html.includes('app.js?rev=20261128-manufacturer-nc-readonly1'));
+  assert.ok(a>0&&b>a);assert.ok(html.includes('app.js?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1'));
 });

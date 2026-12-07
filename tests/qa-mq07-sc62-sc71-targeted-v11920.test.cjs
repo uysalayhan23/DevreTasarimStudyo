@@ -32,15 +32,21 @@ test('SC65 wired LM358 Schmitt responds to DC input sweep while hysteresis remai
   const p=structuredClone(lesson.project),meter=p.components.find(c=>c.id==='v1');
   const readings=[];
   let now=0;
-  for(const percent of [20,30,40,60,40,30,20]){
+  // Potentiometer percentage increases while its wiper voltage decreases.
+  for(const percent of [20,30,40,60,61,50,40,37,36,30,20]){
     p.components.find(c=>c.id==='in').potentiometer=percent;
     const s=Simulation.solve(p,catalog,{now:now+=250});
     assert.ok(s.stable&&!s.blocked&&!s.shortCircuit,'SC65 at '+percent);
     assert.ok(Number.isFinite(meter._voltageValue),'SC65 output at '+percent);
     readings.push(meter._voltageValue);
   }
-  assert.ok(readings[0]>20&&readings[1]>20&&readings[2]<1&&readings[3]<1);
-  assert.ok(readings[4]<1&&readings[5]>20&&readings[6]>20);
+  assert.ok(readings.slice(0,4).every(v=>v>20));
+  assert.ok(readings.slice(4,8).every(v=>v<1));
+  assert.ok(readings.slice(8).every(v=>v>20));
+  const broken=structuredClone(lesson.project);
+  const i=broken.wires.findIndex(w=>w.from.c==='r2'&&w.from.p==='2'&&w.to.c==='u1'&&w.to.p==='3');assert.ok(i>=0);broken.wires.splice(i,1);
+  const sample=(pct,now)=>{broken.components.find(c=>c.id==='in').potentiometer=pct;const r=Simulation.solve(broken,catalog,{now});assert.ok(r.stable&&!r.blocked&&!r.shortCircuit);return broken.components.find(c=>c.id==='v1')._voltageValue;};
+  sample(20,250);const a=sample(50,500);sample(100,750);const b=sample(50,1000);assert.ok(Math.abs(a-b)<1,'broken positive feedback must not imitate hysteresis');
   assert.equal(lesson.pedagogyReview.dynamicHysteresisAccepted,false);
   assert.equal(lesson.pedagogyReview.physicalAcceptance,false);
 });

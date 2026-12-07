@@ -274,3 +274,38 @@ body.label-dragging,body.label-dragging *{cursor:grabbing!important;user-select:
 .search-key-hint{flex:none;padding:2px 5px;border:1px solid #d2dce5;border-radius:4px;background:#f4f7fa;color:#66788a;font:600 10px/1.35 "Segoe UI",sans-serif;pointer-events:none;white-space:nowrap}
 @media(max-width:720px){.search-key-hint{display:none}}
 @media(prefers-reduced-motion:reduce){.library-filter-scroll .search{transition:none}}
+
+/* Signed current is independent of the potential glow: return conductors also carry current. */
+.wire.flow-forward:not(.energized),.wire.flow-reverse:not(.energized),.wire.flow-ac:not(.energized){stroke-dasharray:12 7;filter:drop-shadow(0 0 1px #fff)}
+.wire.flow-forward:not(.energized){animation:wire-energy-forward .72s linear infinite}
+.wire.flow-reverse:not(.energized){animation:wire-energy-reverse .72s linear infinite}
+.wire.flow-ac:not(.energized){animation:wire-energy-ac .72s ease-in-out infinite alternate}
+.wire.flow-fault,.wire.energized.flow-fault{stroke:#dc2626!important;stroke-dasharray:4 4;animation:none!important;filter:drop-shadow(0 0 2px #dc2626)}
+@media(prefers-reduced-motion:reduce){.wire.flow-forward:not(.energized),.wire.flow-reverse:not(.energized),.wire.flow-ac:not(.energized){animation:none}}
+.dts-wire-flow-info{margin:7px 10px;padding:9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.dts-wire-flow-info strong{display:block;color:#24415b;margin-bottom:4px}.dts-wire-flow-info [data-state="fault"]{color:#a71926;font-weight:700}.dts-wire-flow-info details{margin-top:5px;color:#526579}.dts-wire-flow-info p{margin:5px 0 0}
+
+/* Energy10: exact AC observer, no hit-testing or route changes. */
+.dts-ac-live{margin:8px;padding:10px;border-radius:8px;background:#102331;color:#e9f5ff;font-size:12px}.dts-ac-live[hidden],.dts-ac-live a[hidden]{display:none!important}.dts-ac-live h3{font-size:14px;margin:0 0 6px}.dts-ac-live p{margin:6px 0}.dts-ac-live p strong{display:block;font-variant-numeric:tabular-nums}.dts-ac-live svg{width:100%;background:#091923;border-radius:4px;display:block}.dts-ac-live .dts-ac-controls{display:flex;gap:8px;align-items:center}.dts-ac-live .dts-ac-controls label{min-width:0;flex:1}.dts-ac-live input[type=range]{width:100%}.dts-ac-live .dts-ac-legend{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.dts-ac-legend span:first-child{color:#63c6ff}.dts-ac-legend span:last-child{color:#ffb66b}.dts-ac-live a{display:block;color:#9ddfff;margin:8px 0}.dts-ac-live small{display:block;color:#b4c8d8}.wire.dts-ac-exact{animation:none!important;stroke-dasharray:none!important}.dts-ac-arrow{fill:#fbbf24;stroke:#512f00;stroke-width:.6;pointer-events:none}
+
+.dts-ac-gauges{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}.dts-ac-gauges svg{min-width:0}
+
+/* Energy11: virtual scope, physical units and selected element energy view. */
+.dts-scope{margin-top:10px;padding-top:8px;border-top:1px solid #3d596a;min-width:0}.dts-scope h4{font-size:13px;margin:8px 0}.dts-scope label{display:block;min-width:0;font-size:11px;color:#c4d8e6}.dts-scope select{display:block;width:100%;max-width:100%;min-width:0;background:#203c4e;color:#f0f8ff;border:1px solid #5a798b;border-radius:4px;padding:6px;font-size:12px;margin:3px 0 5px}.dts-scope-knobs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.scope-ch1{color:#a3ef70!important}.scope-ch2{color:#50d4fc!important}.dts-scope svg{margin:5px 0}.dts-energy-bar{height:7px;border-radius:4px;background:#091923;overflow:hidden}.dts-energy-bar>div{height:100%;background:#65d6ff;width:0}.dts-scope-field{pointer-events:none!important}.dts-scope b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* Energy12: explicit one-shot read-only probe selection, independent scales and cursors. */
+.dts-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0}.dts-pick button{font:inherit;color:#e9f5ff;background:#203c4e;border:1px solid #5a798b;border-radius:4px;padding:6px;min-width:0;cursor:pointer}.dts-pick button[aria-pressed=true]{background:#e5c35b;color:#102331;border-color:#ffe28b}.dts-pick-active .port-group{cursor:crosshair}.dts-pick-active .port-group:hover .port{stroke:#fbbf24!important;stroke-width:4!important}.dts-cursor-read{font-variant-numeric:tabular-nums;padding:6px;border:1px solid #3d596a;border-radius:4px;overflow-wrap:anywhere;line-height:1.6}.dts-scope-knobs output{display:block;color:#c4d8e6;font-variant-numeric:tabular-nums}
+
+/* Energy13: nonconductive measurement lead overlays and independent channel pairs. */
+.dts-scope-leads,.dts-scope-leads *{pointer-events:none!important}.dts-scope-ports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dts-pair{border:1px solid currentColor;border-radius:6px;padding:6px;min-width:0}.dts-pair strong{display:block;font-size:11px;margin-bottom:4px}.dts-pair button{display:block;width:100%;font:inherit;font-size:11px;margin-top:4px;color:#e9f5ff;background:#203c4e;border:1px solid #5a798b;border-radius:4px;padding:5px;cursor:pointer}.dts-lead-toggle{grid-column:1/-1}.dts-scope-ports>small{grid-column:1/-1}.dts-pick button:nth-child(1),.dts-pick button:nth-child(3){border-color:#a3ef70}.dts-pick button:nth-child(2),.dts-pick button:nth-child(4){border-color:#50d4fc}
+
+/* Energy14: independent smart channel controls and readable polarity labels. */
+.dts-smart-buttons{display:grid;grid-template-columns:1fr 1fr;gap:4px}.dts-smart-buttons button{overflow-wrap:anywhere}.dts-pair-read{margin-top:6px;overflow-wrap:anywhere;line-height:1.45}.dts-scope-leads [data-lead-label]{font-family:system-ui,sans-serif}
+
+/* Energy15: circuit-local measurement session */
+.dts-session{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;padding:8px;border:1px solid #496779;border-radius:6px;background:#142d3e;color:#dceaf4}.dts-session small{flex:1;min-width:110px}.dts-session button{font-size:11px;max-width:100%;white-space:normal}
+
+/* Energy16: the real properties panel has higher-specificity light input styles.
+   Keep the dark scope controls readable without affecting other property fields. */
+#propertiesPanel #dtsSceneACLive select{background:#203c4e!important;color:#f0f8ff!important;-webkit-text-fill-color:#f0f8ff!important;border-color:#6b8ca0!important;color-scheme:dark}
+#propertiesPanel #dtsSceneACLive select option{background:#203c4e;color:#f0f8ff}
+#propertiesPanel #dtsSceneACLive .dts-pick button[aria-pressed=true]{background:#e5c35b!important;color:#102331!important;-webkit-text-fill-color:#102331!important;border-color:#ffe28b!important}

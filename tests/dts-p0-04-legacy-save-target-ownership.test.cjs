@@ -8,8 +8,8 @@ async function attempt({target=legacy(),empty=false,remember=false,saveAs=false}
   let raw=empty?'':JSON.stringify(target),writes=0,after=raw;
   const handle={name:'legacy.odsdevre',
     queryPermission:async()=> 'granted',
-    getFile:async()=>({size:after.length,text:async()=>after,lastModified:1}),
-    createWritable:async()=>({write:async s=>{writes++;after=s},close:async()=>{},abort:async()=>{}})
+    getFile:async()=>{const snapshot=after;return {size:Buffer.byteLength(snapshot),text:async()=>snapshot,lastModified:1}},
+    createWritable:async()=>{let staged;return {write:async s=>{writes++;staged=s},close:async()=>{after=staged},abort:async()=>{}}}
   };
   const cache=new Map();
   const storage={getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v)};
@@ -19,7 +19,7 @@ async function attempt({target=legacy(),empty=false,remember=false,saveAs=false}
     env.showDirectoryPicker=async()=>({name:'Test',getFileHandle:async()=>handle});
   }
   const store=Projects.create({storage,indexedDB:null,env});
-  if(remember)await store.remember(project(),handle,1);
+  if(remember)await store.remember(project(),handle,1,{revisionText:raw});
   let result,error;
   try{result=await store.save(project(),{saveAs})}catch(e){error=e}
   return {writes,before:raw,after,result,error};

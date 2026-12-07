@@ -34,5 +34,5 @@ test('19: material pin and wire endpoints share normalized port geometry in sour
 test('offline app imports updated guarded UI',()=>{
  const h=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
  assert.match(h,/component-brief\.js\?rev=20261028-sensor-card1/);
- assert.match(h,/app\.js\?rev=20261028-canonical-obstacles2/);
+ assert.match(h,/app\.js\?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1/);
 });

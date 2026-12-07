@@ -23,8 +23,8 @@ function observable(project,controlled){
   Number.isFinite(Number(c._motorRPM))?Math.round(Number(c._motorRPM)*10)/10:null
  ]));
 }
-function audit({L=Core.curriculum(),defs=Core.catalog(),engine=Simulation}={}){
- const report={qa:'MQ-12 native virtual sequential-state electrical coverage',
+function audit({L=Core.legacyCurriculum(),defs=Core.catalog(),engine=Simulation}={}){
+ const report={circuitLessonIds:[],source:'legacy-or-explicit-fixture',qa:'MQ-12 native virtual sequential-state electrical coverage',
   expected:1655,total:L.lessons.length,scope:Scope.summarize(L.lessons),wired:0,referenceOnly:0,
   projectsWithControls:0,projectsWithoutControls:0,controlsExercised:0,
   solves:0,observableChanges:0,noObservableChanges:0,
@@ -32,7 +32,7 @@ function audit({L=Core.curriculum(),defs=Core.catalog(),engine=Simulation}={}){
   note:'State transitions are source simulator probes. Sensor physical detection, motor dynamics, physical product behavior and every lesson learning outcome need independent tests.'};
  for(const lesson of L.lessons){
   const source=lesson.project;if(!Scope.isCircuitLesson(lesson)){report.referenceOnly++;continue}
-  report.wired++;
+  report.wired++;report.circuitLessonIds.push(lesson.id);
   const p=clone(source),controls=controlCandidates(p,defs),controlled=new Set(controls.map(c=>c.id));
   if(controls.length)report.projectsWithControls++;else report.projectsWithoutControls++;
   const run=(phase,now)=>{
@@ -84,15 +84,20 @@ function audit({L=Core.curriculum(),defs=Core.catalog(),engine=Simulation}={}){
    ?'SOURCE_SEQUENCES_CHECKED_BEHAVIOR_ACCEPTANCE_OPEN':'FAIL_OR_INCOMPLETE';
  return report;
 }
-function main(){
- const report=audit(),dir=path.join(ROOT,'build');fs.mkdirSync(dir,{recursive:true});
+async function runtimeAudit(options={}){
+ return require('./qa-runtime-curriculum-v11920.cjs').auditRuntimeWith(L=>audit({L}),options);
+}
+async function main(){
+ let report;try{report=await runtimeAudit()}catch(e){report={source:'actual-index-bootstrap',status:'FAIL_OR_INCOMPLETE',loadError:String(e.message||e)}}
+ const dir=path.join(ROOT,'build');fs.mkdirSync(dir,{recursive:true});
  const f=path.join(dir,'qa-tutorial-sequential-report.json');
  fs.writeFileSync(f,JSON.stringify(report,null,2)+'\n');
+ if(report.loadError){console.error(report.loadError);process.exitCode=1;return report}
  process.stdout.write(JSON.stringify({file:f,total:report.total,wired:report.wired,controls:report.controlsExercised,
   solves:report.solves,changed:report.observableChanges,notChanged:report.noObservableChanges,
   faults:report.faults.length,unstable:report.unstable.length,oscillating:report.oscillating.length,errors:report.errors.length,status:report.status})+'\n');
  if(report.status==='FAIL_OR_INCOMPLETE')process.exitCode=1;
  return report;
 }
-if(require.main===module)main();
-module.exports={audit,main,controlCandidates,observable};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={runtimeAudit,audit,main,controlCandidates,observable};

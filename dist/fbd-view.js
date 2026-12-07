@@ -91,6 +91,14 @@
   if(['CTU','CTD','RESET'].includes(type))for(let i=1;i<=16;i++)names.push('C'+i);
   return names;
  }
+ // Only list valid choices for this owner. RESET may intentionally target an existing writer.
+ function refsForRung(program,index,limits={}){
+  if(!Number.isSafeInteger(index)||index<0||!Ladder.validate(program,limits).ok)return [];
+  const coil=program.rungs[index]?.coil;if(!coil)return [];
+  const kinds=['OUT','SET'].includes(coil.type)?['OUT','SET']:['TON','TOF','TP','CTU','CTD'].includes(coil.type)?['TON','TOF','TP','CTU','CTD']:[];
+  const busy=new Set(program.rungs.filter((r,i)=>i!==index&&kinds.includes(r.coil.type)).map(r=>r.coil.ref));
+  return refsFor(coil.type,limits).filter(ref=>!busy.has(ref));
+ }
  function editCoil(program,index,patch,limits={}){
   if(!Number.isInteger(index)||index<0||!program?.rungs?.[index])
    return {ok:false,error:'FBD blok konumu artık bulunamıyor.'};
@@ -149,12 +157,12 @@
   const valid=Ladder.validate(draft,limits);
   return valid.ok?{ok:true,program:draft}:{ok:false,error:valid.error};
  }
- function blockControls(coil,index,limits={},rungId=''){
+ function blockControls(coil,index,limits={},rungId='',program=null){
   const stable=' data-rung-id="'+escape(rungId)+'"';
   const options=items=>items.map(value=>'<option value="'+escape(value)+'"'+(value===coil.ref||value===coil.type?' selected':'')+'>'+escape(value)+'</option>').join('');
   const typeSelect='<label>Komut <select'+stable+' data-fbd-coil-field="type" data-r="'+index+'" aria-label="FBD çıkış komutu">'+options(blockTypes)+'</select></label>';
   const refSelect=coil.type==='NOP'?'<span class="dts-fbd-empty-output">BOŞ · Çıkış yok</span>':
-   '<label>Adres <select'+stable+' data-fbd-coil-field="ref" data-r="'+index+'" aria-label="FBD çıkış adresi">'+options(refsFor(coil.type,limits))+'</select></label>';
+   '<label>Adres <select'+stable+' data-fbd-coil-field="ref" data-r="'+index+'" aria-label="FBD çıkış adresi">'+options(program?refsForRung(program,index,limits):refsFor(coil.type,limits))+'</select></label>';
   let preset='';
   if(['TON','TOF','TP'].includes(coil.type))
    preset='<label>Süre (ms) <input'+stable+' data-fbd-coil-field="presetMs" data-r="'+index+'" aria-label="FBD zamanlayıcı süresi ms" type="number" min="1" max="600000" step="1" value="'+escape(coil.presetMs)+'"></label>';
@@ -194,8 +202,8 @@
   }).join('');
   const coil=rung?.coil||{},out=live&&opts.coilValue===true;
   return '<section class="dts-fbd-view" role="group" aria-label="'+escape('FBD Network '+(id+1))+'"><header>FBD Network '+(id+1)+' · '+escape(rung?.comment||rung?.id||'')+'</header>'+lines+
-   '<div class="dts-fbd-output"><span class="dts-fbd-gate">'+(paths.length>1?'OR':'DOĞRUDAN')+'</span><span class="dts-fbd-link">━</span><span class="dts-fbd-coil'+(out?' dts-fbd-on':'')+'" role="button" tabindex="0" data-ladder-coil="'+id+'" aria-label="'+escape((coil.ref||'?')+' bloğunu düzenle')+'">'+escape(coil.type==='NOP'?'BOŞ · çıkış yok':(coil.type||'OUT')+' · '+(coil.ref||'?'))+'</span>'+blockControls(coil,id,opts.limits,rung.id)+(coil.type!=='NOP'?'<button type="button"'+stable+' data-action="remove-output" data-r="'+id+'" title="Bobini ya da bloğu güvenle kaldır">Çıkışı kaldır</button>':'')+'</div></section>';
+   '<div class="dts-fbd-output"><span class="dts-fbd-gate">'+(paths.length>1?'OR':'DOĞRUDAN')+'</span><span class="dts-fbd-link">━</span><span class="dts-fbd-coil'+(out?' dts-fbd-on':'')+'" role="button" tabindex="0" data-ladder-coil="'+id+'" aria-label="'+escape((coil.ref||'?')+' bloğunu düzenle')+'">'+escape(coil.type==='NOP'?'BOŞ · çıkış yok':(coil.type||'OUT')+' · '+(coil.ref||'?'))+'</span>'+blockControls(coil,id,opts.limits,rung.id,opts.program)+(coil.type!=='NOP'?'<button type="button"'+stable+' data-action="remove-output" data-r="'+id+'" title="Bobini ya da bloğu güvenle kaldır">Çıkışı kaldır</button>':'')+'</div></section>';
  }
- const api=Object.freeze({render,toggleContact,editCoil,editStructure,refsFor,contactRefs,editContactRef});
+ const api=Object.freeze({render,toggleContact,editCoil,editStructure,refsFor,refsForRung,contactRefs,editContactRef});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.DTSFBDView=api;
 })(typeof window==='undefined'?globalThis:window);

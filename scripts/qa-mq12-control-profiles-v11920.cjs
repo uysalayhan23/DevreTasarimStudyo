@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const QA=require('./qa-tutorial-1655-simulation-v11920.cjs');
 const Solver=require('../dist/simulation.js');
 const Legacy=require('./qa-tutorial-722-sequential-v11920.cjs');
-const toggles=new Set(['push-no','push-nc','wall-switch','wall-vavien','wall-commutator','wall-intermediate','bell-push','bell-light-push','limit-nc','limit-no','switch-no','switch-nc','proximity','autonics-pr12-npn']);
+const toggles=new Set(['push-no','push-nc','selector-no','wall-switch','wall-vavien','wall-commutator','wall-intermediate','bell-push','bell-light-push','limit-nc','limit-no','switch-no','switch-nc','proximity','autonics-pr12-npn']);
 const sensorTypes=new Set(['proximity','autonics-pr12-npn']);
 const observedKinds=new Set(['lamp','led','buzzer','siren','flasher','coil','coil-valve','relay-protection','contactor3','motor','motor3','motor-yd','motor-1p','meter-v','meter-a','multimeter']);
 const clone=x=>JSON.parse(JSON.stringify(x));

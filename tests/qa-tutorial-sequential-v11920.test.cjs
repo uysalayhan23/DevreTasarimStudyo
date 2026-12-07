@@ -2,18 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const QA=require('../scripts/qa-tutorial-sequential-v11920.cjs');
 const Core=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs');
-test('sequenced electrical QA probes genuine curriculum through native simulator',()=>{
- const report=QA.main();
+test('sequenced electrical QA probes genuine curriculum through native simulator',async()=>{
+ const report=await QA.main();
  assert.equal(report.total,1655);
- assert.equal(report.wired,733);
- assert.equal(report.referenceOnly,922);
- assert.equal(report.scope.wiring,717);
- assert.equal(report.scope.explore,16);
- assert.equal(report.scope.referenceWithWires,68);
- assert.equal(report.scope.rawWireCount,801);
- assert.equal(report.scope.wiringGoal,722);
- assert.equal(report.scope.wiringGap,5);
- assert.equal(report.scope.wiringGoalStatus,'PENDING');
+ await require('./helpers/a22-runtime-scope.cjs').assertCurrentScope(report);
  assert.equal(report.coverage,true);
  assert.ok(report.projectsWithControls>0);
  assert.ok(report.controlsExercised>=report.projectsWithControls);

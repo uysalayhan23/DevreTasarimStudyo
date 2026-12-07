@@ -4,7 +4,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/studio
 const start=source.indexOf('async function openStarter(id){');
 const end=source.indexOf("$('#saveExampleCopy').onclick",start);
 assert.ok(start>=0&&end>start,'Quick Start and example handler are present');
-const snippet=source.slice(start,end);
+const snippet=source.slice(source.indexOf('  let fileOperation=null;'),source.indexOf('  const protectedProject='))+source.slice(start,end);
 function setup(){
  let current=0,home=true,visible=false,notices=0;
  const loaded=[],toasts=[],waiting=[],buttons={quickStartProject:{},exampleA:{dataset:{example:'control'}},exampleB:{dataset:{example:'building'}},missing:{dataset:{example:'missing'}},prototype:{dataset:{example:'__proto__'}}};

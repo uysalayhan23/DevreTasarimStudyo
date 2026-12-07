@@ -13,11 +13,15 @@ const cpu={id:'plc-hw-6es7211-1ae40-0xb0',isPLC:true,pins:[
  ...Array.from({length:6},(_,i)=>({id:'X10:'+(7+i),signalType:'DI'})),
  ...Array.from({length:4},(_,i)=>({id:'X12:'+(3+i),signalType:'DO'}))
 ]};
+const PLC=require('../dist/plc-runtime.js');
+const signedDc=(_c,a,b)=>[['X10:1','X10:2'],['X12:1','X12:2'],['X10:7','X10:6']].some(([p,m])=>a===p&&b===m)?24:0;
+const poweredNet={voltage:signedDc,dcVoltage:signedDc};
 function state(p,traces){
- const inputs=Object.fromEntries(cpu.pins.filter(p=>p.signalType==='DI').map(p=>[p.id,p.id==='X10:7'?traces[0]?.pathStates?.[0]===true:p.id==='X10:8'&&traces[1]?.pathStates?.[0]===true]));
- const outputs=Object.fromEntries(cpu.pins.filter(p=>p.signalType==='DO').map(p=>[p.id,p.id==='X12:3'&&traces[2]?.value===true]));
- return {plcProgram:'dts-ladder-v1',ladderProgram:p,_dtsLadderTraces:traces,
-  _plcRuntime:{powered:true,program:'dts-ladder-v1',inputs,outputs}};
+ const c={plcProgram:'dts-ladder-v1',ladderProgram:p};
+ PLC.evaluate(c,cpu,poweredNet,10);
+ // Only the deliberate trace mutation under test is substituted.
+ c._dtsLadderTraces=traces;
+ return c;
 }
 const sample=(p=def(),input={I1:true,I2:false})=>L.scan(p,input,{},10,lim);
 test('RESET rung must not claim to be a live counter or show count',()=>{

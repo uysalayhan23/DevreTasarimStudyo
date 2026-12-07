@@ -14,8 +14,14 @@ function indexedDBWith(getResult,fail=false){
   });return request}};
 }
 test('invalid primitive and array wire endpoints rejected; valid endpoints retained',()=>{
-  for(const from of ['component-id',['component-id']])assert.throws(()=>Projects.parse(JSON.stringify({...project(),wires:[{from,to:{c:'b',p:'1'}}]})),/geçerli/);
-  assert.equal(Projects.parse(JSON.stringify({...project(),wires:[{from:{c:'a',p:'1'},to:{c:'b',p:'1'}}]})).wires.length,1);
+  const real={...project(),components:[{id:'a',typeId:'resistor'},{id:'b',typeId:'resistor'}]};
+  const to={c:'b',p:'1'};
+  for(const from of ['component-id',['component-id']])
+    assert.throws(()=>Projects.parse(JSON.stringify({...real,wires:[{from,to}]})),/geçerli bir Devre Tasarım Stüdyosu projesi değil/);
+  for(const from of [{c:'missing',p:'1'},{j:'missing'},{c:'a',p:''},{c:'a',p:'1',j:'missing'}])
+    assert.throws(()=>Projects.parse(JSON.stringify({...real,wires:[{from,to}]})),/kablo uç referansı geçersiz/);
+  // Valid references must actually belong to the saved project.
+  assert.equal(Projects.parse(JSON.stringify({...real,wires:[{from:{c:'a',p:'1'},to}]})).wires.length,1);
 });
 test('malformed draft index entries cannot break dashboard listing',()=>{
   const storage=memory();storage.setItem('dts-project-index',JSON.stringify([null,{},7,{id:'p1',name:'Valid'},{id:2,name:'Legacy'}]));

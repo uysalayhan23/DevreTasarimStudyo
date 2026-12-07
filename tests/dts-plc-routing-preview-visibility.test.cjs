@@ -19,7 +19,7 @@ test('provisional PLC cable is visible immediately and replaced in place',()=>{
       replaceWith(next){const i=children.indexOf(this);if(i<0)throw Error('old cable missing');children[i]=next;next.parentNode=scene;this.parentNode=null}
     });
     const els={scene},project={colorVoltages:{}},Lines={voltageLabel(){return''}};
-    const colorNames={},selectedWire=null,reconnecting=null;
+    const colorNames={},selectedWire=null,reconnecting=null,running=false;
     let renderedWirePoints={},renderedWireNodes=new Map(),routingPreviewIds=new Set(),marks=0;
     const routePoints=()=>[],roundedPath=points=>JSON.stringify(points),wireLabelPoint=()=>({x:0,y:0});
     const wireStyle=()=>'',roleName=x=>x,flowClass=()=>'',esc=x=>String(x),markRoute=()=>{marks++};
@@ -50,5 +50,5 @@ test('unverified provisional paths cannot become final cached wire geometry',()=
 });
 test('panel switch cancels old cable routing and Edge loads updated code',()=>{
   assert.ok(app.includes("if(pendingScenePaint){cancelAnimationFrame(pendingScenePaint);pendingScenePaint=0}++scenePaintGeneration;running=false"));
-  assert.ok(html.includes('app.js?rev=20261030-small-project-cooperative1'));
+  assert.ok(html.includes('app.js?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1'));
 });

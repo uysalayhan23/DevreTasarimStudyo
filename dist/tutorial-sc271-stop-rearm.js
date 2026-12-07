@@ -10,12 +10,42 @@ if(!l||l.sc263Sc282Story!=='20261024-sc263-sc282-1'||
  l.project.components.some(c=>c.id==='armCoil'))
  throw Error('SC271 protected original limit-return circuit changed');
 const clone=x=>JSON.parse(JSON.stringify(x)),p=clone(l.project);
-const required=[['g1','supply-3p'],['stop','push-nc'],['startF','push-no'],
- ['startR','push-no'],['coilF','coil-contactor'],['coilR','coil-contactor'],
- ['ls1','limit-nc'],['ls2','limit-nc'],['senseF','coil-relay'],['senseR','coil-relay'],
- ['autoR','contact-nc'],['autoF','contact-nc'],['motor','motor-3p']];
-if(!required.every(([id,type])=>p.components.some(c=>c.id===id&&c.typeId===type)))
+// Validate the entire retained, protected predecessor before copying any
+// automatic-return branch. A valid count alone cannot exclude STOP bypass,
+// an inverted contactor reference, phase swapping or forged acceptance.
+const required=[['g1','supply-3p','G1'],['stop','push-nc','S0'],['startF','push-no','S1'],
+ ['holdF','contact-no','K1'],['lockR','contact-nc','K2'],['coilF','coil-contactor','K1'],
+ ['startR','push-no','S2'],['holdR','contact-no','K2'],['lockF','contact-nc','K1'],
+ ['coilR','coil-contactor','K2'],['mainF','main-contact','K1'],['mainR','main-contact','K2'],
+ ['motor','motor-3p','M1'],['ls1','limit-nc','LS1'],['ls2','limit-nc','LS2'],
+ ['senseF','coil-relay','KR1'],['senseR','coil-relay','KR2'],['passF','contact-no','KR1'],
+ ['passR','contact-no','KR2'],['autoR','contact-nc','KR1'],['autoF','contact-nc','KR2']];
+const expectedWires=[
+ 'g1.L1>stop.21','stop.22>lockR.21','lockR.22>startF.13','lockR.22>holdF.13',
+ 'startF.14>passF.13','holdF.14>passF.13','stop.22>lockF.21','lockF.22>startR.13',
+ 'lockF.22>holdR.13','startR.14>passR.13','holdR.14>passR.13','coilF.A2>g1.N',
+ 'coilR.A2>g1.N','g1.L1>mainF.1','g1.L1>mainR.1','g1.L2>mainF.3','g1.L2>mainR.3',
+ 'g1.L3>mainF.5','g1.L3>mainR.5','mainF.2>motor.U','mainF.4>motor.V','mainF.6>motor.W',
+ 'mainR.2>motor.W','mainR.4>motor.V','mainR.6>motor.U','g1.PE>motor.PE','g1.L1>ls1.21',
+ 'ls1.22>senseF.A1','senseF.A2>g1.N','g1.L1>ls2.21','ls2.22>senseR.A1',
+ 'senseR.A2>g1.N','passF.14>coilF.A1','passR.14>coilR.A1','lockF.22>autoR.21',
+ 'autoR.22>passR.13','lockR.22>autoF.21','autoF.22>passF.13'];
+const edge=w=>`${w.from?.c}.${w.from?.p}>${w.to?.c}.${w.to?.p}`;
+const actualIds=new Set(p.components.map(c=>c.id));
+if(actualIds.size!==required.length||!required.every(([id,type,ref])=>
+ p.components.some(c=>c.id===id&&c.typeId===type&&c.ref===ref&&c.state===false)))
  throw Error('SC271 real motor component identity mismatch');
+if(!Array.isArray(p.junctions)||p.junctions.length!==0||
+ new Set(p.wires.map(w=>w.id)).size!==expectedWires.length||
+ !expectedWires.every((w,i)=>edge(p.wires[i])===w)||
+ !Array.isArray(l.steps)||l.steps.length!==expectedWires.length||
+ !expectedWires.every((w,i)=>edge(l.steps[i])===w)||
+ !Array.isArray(l.materials)||l.materials.length!==required.length||
+ !required.every(([id,type])=>l.materials.filter(m=>m.componentId===id&&m.typeId===type).length===1)||
+ l.pedagogyReview.titleTopologyStatus!=='REVIEW'||
+ !['physicalAcceptance','windowsVisualAcceptance','independentPedagogicalAcceptance'].every(k=>l.pedagogyReview[k]===false)||
+ l.pedagogyReview.nativeDynamicAcceptance===true)
+ throw Error('SC271 protected original graph, guided material or review state changed');
 const erase=(a,ap,b,bp)=>{
  const i=p.wires.findIndex(w=>w.from?.c===a&&w.from?.p===ap&&w.to?.c===b&&w.to?.p===bp);
  if(i<0)throw Error('SC271 old automatic branch missing: '+a+'→'+b);

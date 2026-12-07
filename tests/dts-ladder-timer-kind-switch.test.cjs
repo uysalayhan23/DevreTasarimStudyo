@@ -58,12 +58,13 @@ test('real catalogue CPU 1211C virtual PLC outputs drop after timer kind change'
  const c={id:'plc',plcProgram:'dts-ladder-v1',ladderProgram:program('TON')};
  const sp=PLC.supplyPair(d),di=d.pins.find(p=>p.signalType==='DI'),anchor=PLC.inputAnchor(d,di);
  let input=true,power=true,bankPower=true;
- const net={voltage:(_c,a,b)=>{
+ const signedDc=(_c,a,b)=>{
   if(a===sp.a.id&&b===sp.b.id)return power?24:0;
   if(a==='X12:1'&&b==='X12:2')return bankPower?24:0;
   if(a===di.id&&b===anchor.id)return input?24:0;
   return 0;
- }};
+ };
+ const net={voltage:signedDc,dcVoltage:signedDc};
  const at=now=>PLC.evaluate(c,d,net,now);
  assert.equal(at(0).outputs['X12:3'],false);
  assert.equal(at(100).outputs['X12:3'],true);

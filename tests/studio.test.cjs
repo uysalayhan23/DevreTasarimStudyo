@@ -42,7 +42,7 @@ test('structural edits stay live during simulation and conductor touches show a 
   const a=createApp({project:example('control')}),E=a.window.DTSEditor;
   a.$('#simulateBtn').click();assert.equal(E.running,true);
   const before=a.save().components.length;a.drop('lamp-green',900,500);assert.equal(E.running,true);assert.equal(a.save().components.length,before+1);assert.equal(a.$('#safetyModal').hidden,true);
-  const source=node(a,'source');down(a,source.querySelector('[data-port="L"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/canlı uygulanıyor/i);a.document.emit('keydown',{key:'Escape'});
+  const wireSnapshot=JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to]));const source=node(a,'source');down(a,source.querySelector('[data-port="L"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/Simülasyon çalışıyor\s*·\s*Kablo \/ terminal işlemi engellendi/i);assert.equal(JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to])),wireSnapshot);a.document.emit('keydown',{key:'Escape'});
   down(a,source.querySelector('.body'));a.document.emit('keydown',{key:'Delete'});assert.equal(E.running,true);assert.equal(a.save().components.some(c=>c.id==='source'),false);
 });
 test('normal start/stop interaction still animates before current flows and latching holds after release',()=>{
@@ -53,7 +53,7 @@ test('normal start/stop interaction still animates before current flows and latc
 });
 test('400% zoom keeps wire geometry byte-identical',()=>{
   const a=createApp({project:example('building')}),routes=()=>a.document.querySelectorAll('.wire').map(n=>n.getAttribute('d'));
-  const before=routes();for(let i=0;i<40;i++)a.$('#zoomIn').click();assert.equal(a.$('#zoomLabel').textContent,'400%');assert.deepEqual(routes(),before);
+  const before=routes();assert.equal(a.$('#zoomLabel').textContent,'100%');for(let i=0;i<30;i++)a.$('#zoomIn').click();assert.equal(a.$('#zoomLabel').textContent,'400%');assert.deepEqual(routes(),before);for(let i=0;i<10;i++)a.$('#zoomIn').click();assert.equal(a.$('#zoomLabel').textContent,'500%');assert.deepEqual(routes(),before);for(let i=0;i<40;i++)a.$('#zoomIn').click();assert.equal(a.$('#zoomLabel').textContent,'800%');assert.deepEqual(routes(),before);
   a.$('#viewport').emit('wheel',{deltaY:1500});assert.deepEqual(routes(),before);
 });
 test('panel interface moves mounted devices with their rail, opens/closes the door, saves and reloads the same layout',()=>{

@@ -40,11 +40,14 @@
    return `<g class="material-layer" data-material="energy-training-load-vector">${art}</g>`;
   }
   if(d.kind==='energy-analyzer'){
-   const a=c._energyAnalyzer||{},v=Number(a.voltageV||0),i=Number(a.currentA||0),p=Number(a.activePowerW||0),q=Number(a.reactivePowerVar||0),va=Number(a.apparentPowerVA||0),pf=Number(a.powerFactor||0),hz=Number(a.frequencyHz||0),wh=Number(a.energyWh||0);
-   const sign=q>1?'L':q<-1?'C':'R';
-   let art=`<rect x="8" y="8" width="214" height="264" rx="12" fill="#e9ecef" stroke="#48545c" stroke-width="4"/><rect x="25" y="28" width="180" height="150" rx="8" fill="#24342f" stroke="#111" stroke-width="3"/><rect x="36" y="40" width="158" height="126" rx="4" fill="#b7d9b9"/>`;
-   art+=text(115,61,'DTS EA-1P',10,'#173025')+text(72,87,'U '+v.toFixed(1)+' V',12,'#10251c')+text(158,87,'I '+i.toFixed(3)+' A',12,'#10251c')+text(72,111,'P '+p.toFixed(1)+' W',12,'#10251c')+text(158,111,'PF '+pf.toFixed(2),12,'#10251c')+text(72,135,'Q '+q.toFixed(1)+' var',10,'#10251c')+text(158,135,'S '+va.toFixed(1)+' VA',10,'#10251c')+text(72,157,'f '+hz.toFixed(2)+' Hz',9,'#10251c')+text(158,157,sign+' · '+wh.toFixed(3)+' Wh',9,'#10251c');
-   art+=`<rect x="32" y="194" width="36" height="26" rx="5" fill="#42515a"/><rect x="78" y="194" width="36" height="26" rx="5" fill="#42515a"/><rect x="124" y="194" width="36" height="26" rx="5" fill="#42515a"/><rect x="170" y="194" width="28" height="26" rx="5" fill="#42515a"/>`+text(50,211,'V/I',7,'#fff')+text(96,211,'P/Q',7,'#fff')+text(142,211,'PF',7,'#fff')+text(184,211,'E',7,'#fff')+text(115,245,a.warning||'L-N + CT',8,a.warning?'#b3261e':'#43545e');
+   const UI=typeof module==='object'&&module.exports?require('./instrument-ui.js'):root.DTSInstrumentUI,m=UI.energyPresentation(c);
+   // Rotate the entire virtual display layout, never individual glyphs.
+   // Quarter-turn fits the upright layout inside the rotated physical housing.
+   const rotation=((Number(c.rotation)||0)%360+360)%360,quarter=rotation===90||rotation===270,fit=quarter?.76:1;
+   let art=`<rect x="8" y="8" width="214" height="264" rx="12" fill="#e9ecef" stroke="#48545c" stroke-width="4"/><g data-energy-scene="1" transform="translate(115 140) rotate(${-rotation}) scale(${fit}) translate(-115 -140)"><rect x="25" y="28" width="180" height="164" rx="8" fill="#24342f" stroke="#111" stroke-width="3"/><rect x="36" y="40" width="158" height="140" rx="4" fill="#b7d9b9"/>`;
+   art+=text(115,52,'DTS EA-1P',9,'#173025');
+   art+=m.values.map((v,j)=>`<text x="45" y="${66+j*15}" font-size="10" fill="#10251c" stroke="none">${esc(v.label)}</text><text x="185" y="${66+j*15}" text-anchor="end" font-size="10" fill="#10251c" stroke="none" data-energy-scene-field="${v.key}">${esc(v.value)}</text>`).join('');
+   art+=`<text x="115" y="212" text-anchor="middle" font-size="10" stroke="none" fill="${m.valid?'#234a5d':'#b3261e'}" data-energy-scene-status="1">${esc(m.status)}</text><text x="115" y="230" text-anchor="middle" font-size="10" stroke="none" fill="#43545e" data-energy-scene-character="1">${esc(m.character||'L-N + CT')}</text>`+text(115,254,'SANAL · İTHAL Wh',9,'#43545e')+'</g>';
    return `<g class="material-layer" data-material="energy-analyzer-1p-vector">${art}</g>`;
   }
   if(d.kind==='multimeter'&&d.id==='unit-ut61e-plus'){

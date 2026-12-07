@@ -17,7 +17,7 @@
    for(const path of r.paths){
     if(!Array.isArray(path)||path.length>12)return {ok:false,error:'Seri yol en fazla 12 kontak içermeli.'};
     for(const c of path){
-     if(!c||!['NO','NC'].includes(c.type)||!address.test(c.ref))return {ok:false,error:'Geçersiz kontak/operand.'};
+     if(!c||!['NO','NC'].includes(c.type)||typeof c.ref!=='string'||!address.test(c.ref))return {ok:false,error:'Geçersiz kontak/operand.'};
      if(c.ref[0]==='I'&&Number(c.ref.slice(1))>inputs)return {ok:false,error:'PLC giriş sınırı aşıldı: '+c.ref};
      if(c.ref[0]==='Q'&&Number(c.ref.slice(1))>outputs)return {ok:false,error:'PLC çıkış sınırı aşıldı: '+c.ref};
     }
@@ -27,7 +27,7 @@
    if(r.coil.type==='NOP'){
     if(r.coil.ref!==''||Object.keys(r.coil).some(k=>k!=='type'&&k!=='ref'))
      return {ok:false,error:'Boş Network çıkışına adres veya hedef atanamaz.'};
-   }else if(!output.test(r.coil.ref))return {ok:false,error:'Geçersiz bobin/komut.'};
+   }else if(typeof r.coil.ref!=='string'||!output.test(r.coil.ref))return {ok:false,error:'Geçersiz bobin/komut.'};
    if(r.coil.ref[0]==='Q'&&Number(r.coil.ref.slice(1))>outputs)return {ok:false,error:'PLC çıkış sınırı aşıldı: '+r.coil.ref};
    if(['TON','TOF','TP'].includes(r.coil.type)&&(!/^T/.test(r.coil.ref)||!Number.isInteger(r.coil.presetMs)||r.coil.presetMs<1||r.coil.presetMs>600000))return {ok:false,error:'Zamanlayıcı adresi veya süresi geçersiz.'};
    if(['CTU','CTD'].includes(r.coil.type)&&(!/^C/.test(r.coil.ref)||!Number.isInteger(r.coil.preset)||r.coil.preset<1||r.coil.preset>65535))return {ok:false,error:'Sayaç adresi veya hedefi geçersiz.'};

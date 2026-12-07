@@ -275,6 +275,23 @@
     }else if(k==='arrow'){
       m=connect(pins[0],cx,cy-20)+connect(pins[1],cx,cy+20)+line(cx,cy-20,cx,cy+20)+path(`M${cx-9} ${cy+10}l9 10 9-10`);
       if(id==='rotative-direction')m=path(`M${cx-17} ${cy+12}a21 21 0 1 1 33 2m0-11v11h-11`);
+    }else if(k==='energy37r5-voltage'){
+      m=connect(p('+'),cx-24,cy-23)+connect(p('-'),cx-24,cy+23)+rect(18,10,w-36,h-20,'stroke-dasharray="4 3"')+circle(cx-24,cy,21);
+      text('voltage','V',cx-24,cy+4);text('virtual',id.endsWith('source')?'Sanal AO':'Sanal AI',cx+24,cy-8);text('range','0–10 V',cx+24,cy+10,'subtitle');
+    }else if(k==='energy37r4-loop'){
+      m=connect(p('+'),cx-28,cy-23)+connect(p('-'),cx-28,cy+23)+rect(18,10,w-36,h-20,'stroke-dasharray="4 3"');
+      if(id.includes('supply')){m+=circle(cx-20,cy,20)+path(`M${cx-26} ${cy-8}h12m-6-6v12m-6 16h12`);text('virtual','DC',cx+30,cy-8);text('mode','Haricî',cx+30,cy+10,'subtitle');}
+      else if(id.includes('-ai')){m+=rect(cx-28,cy-23,14,46);text('virtual',id.includes('active')?'Aktif AI':'Pasif AI',cx+24,cy-8);text('mode',id.includes('active')?'DC + şönt':'Şönt',cx+24,cy+10,'subtitle');}
+      else {m+=circle(cx-20,cy,20)+path(`M${cx-20} ${cy+12}v-24m-5 7l5-7 5 7`);text('virtual',id.includes('-tx')?'2 telli TX':id.includes('passive')?'Pasif AO':'Aktif AO',cx+24,cy-8);text('mode','4–20 mA',cx+24,cy+10,'subtitle');}
+    }else if(k==='energy37r3-loop'){
+      // Explicit educational current-source / shunt symbols, not manufacturer geometry.
+      if(id==='virtual-e37-ai-receiver'){
+        m=connect(p('IN+'),cx-27,cy-22)+connect(p('IN-'),cx-27,cy+22)+rect(cx-34,cy-22,14,44)+rect(18,10,w-36,h-20,'stroke-dasharray="4 3"');
+        text('virtual','Sanal AI',cx+22,cy-10);text('burden','250 Ω',cx+22,cy+10,'subtitle');
+      }else{
+        m=connect(p('OUT'),cx+20,cy-20)+connect(p('RET'),cx+20,cy+20)+circle(cx+20,cy,20)+path(`M${cx+20} ${cy+13}V${cy-13}m-5 7l5-7 5 7`)+rect(18,10,w-36,h-20,'stroke-dasharray="4 3"');
+        text('virtual',id==='virtual-e37-current-transmitter'?'Sanal TX':'Sanal AO',cx-30,cy-10);text('range','4–20 mA',cx-30,cy+10,'subtitle');
+      }
     }else if(k==='plc-io'){
       m=boxLeads(18,24,w-36,h-48)+rect(18,24,w-36,h-48);text('function','PLC I/O',cx,cy+4);
     }else{

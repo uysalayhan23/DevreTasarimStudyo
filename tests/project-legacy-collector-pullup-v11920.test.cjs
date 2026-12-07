@@ -59,13 +59,13 @@ test('studio warns on project load without silently changing connections or bypa
 
 test('file launcher has fresh revisions for the compatibility checker and warning UI',()=>{
  const html=fs.readFileSync(path.resolve(__dirname,'../dist/index.html'),'utf8');
- assert.match(html,/project-store\.js\?rev=20261011-collector-legacy-warning1/);
- assert.match(html,/studio\.js\?rev=20261011-collector-legacy-warning1/);
+ assert.match(html,/project-store\.js\?rev=20261205-energy20-save-revalidate1-energy21-open-revision1-energy23-postcommit-detach1-energy24-staged-open1-energy26-created-target1-energy27-legacy-id1/);
+ assert.match(html,/studio\.js\?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1-energy25-download-status1-energy27-legacy-id1/);
  assert.doesNotMatch(html,/src="project-store\.js\?rev=20261004-wp014"/);
 });
 
 
 test('resuming a browser draft also displays compatibility notice',()=>{
  const studio=fs.readFileSync(path.resolve(__dirname,'../dist/studio.js'),'utf8');
- assert.match(studio,/\$\('#resumeProject'\)\.onclick=\(\)=>\{showEditor\(\);showLegacyCircuitWarning\(E\.getProject\(\)\)\}/);
+ assert.match(studio,/\$\('#resumeProject'\)\.onclick=\(\)=>\{if\(fileBusy\(\)\)return;showEditor\(\);showLegacyCircuitWarning\(E\.getProject\(\)\)\}/);
 });

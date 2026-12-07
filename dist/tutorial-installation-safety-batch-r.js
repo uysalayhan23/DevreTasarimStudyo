@@ -64,7 +64,26 @@ const protectedCards=Object.entries(knownProtected).every(([n,types])=>{
  p.wires?.length===(n==='10'?2:0)&&
  JSON.stringify(p.components.map(c=>c.typeId).sort())===JSON.stringify([...types].sort());
 });
-if(protectedCards){L._installationSafetyBatchR=true;L._installationSafetyBatchRProtected=true;return;}
+// The later authored SC106–111 cards use exact no-wire reference symbols;
+// SC111 is a four-symbol RCD reference, not the earlier meter experiment.
+const authoredReferences=[
+ [['pg0','tutorial-conductor-cable','X1'],['pg1','terminal-2','X2']],
+ [['pg0','socket-power','X1'],['pg1','terminal-pe','X2'],['pg2','ground','X3']],
+ [['pg0','tutorial-earth-tester','X1'],['pg1','ground','X2']],
+ [['pg0','tutorial-insulation-tester','X1'],['pg1','terminal-2','X2'],['pg2','ground','X3']],
+ [['pg0','tutorial-conductor-cable','X1'],['pg1','terminal-2','X2']],
+ [['pg0','supply-1p','G1'],['pg1','rcd-2p','F1'],['pg2','socket-power','X1'],['pg3','ground','PE']]
+];
+const authoredCards=authoredReferences.every((parts,i)=>{
+ const l=L.byId[specs[i].id],p=l?.project,r=l?.pedagogyReview;
+ return l?.kind==='quiz'&&p?.referenceOnly===true&&p.wires?.length===0&&p.junctions?.length===0&&l.steps?.length===0&&
+  r?.noSubstitute===true&&r.titleTopologyStatus==='REVIEW'&&r.titleTopologyIssue==='NO_WIRED_CIRCUIT'&&
+  r.physicalAcceptance===false&&r.windowsVisualAcceptance===false&&r.independentPedagogicalAcceptance===false&&
+  r.simulationAcceptance!==true&&r.visualAcceptance!==true&&l.beginnerSteps?.length===4&&
+  JSON.stringify(p.components?.map(c=>[c.id,c.typeId,c.ref]))===JSON.stringify(parts)&&
+  l.materials?.length===parts.length&&parts.every(([id,type],j)=>l.materials[j]?.componentId===id&&l.materials[j]?.typeId===type);
+});
+if(protectedCards||authoredCards){L._installationSafetyBatchR=true;L._installationSafetyBatchRProtected=true;return;}
 for(const spec of specs){
  const l=L.byId[spec.id],old=l?.project;
  if(!old||old.components?.length!==6||old.wires?.length!==6||!['push-no','coil-relay','contact-no','lamp-red'].every(t=>old.components.some(c=>c.typeId===t)))

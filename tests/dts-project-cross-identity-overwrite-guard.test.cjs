@@ -7,8 +7,8 @@ const project=(projectId,name)=>({projectId,name,version:7,workspaceMode:'contro
 function fileHandle(initial){
   let data=initial,writes=0,modified=1;
   const handle={name:'existing.odsdevre',kind:'file',
-    getFile:async()=>({size:Buffer.byteLength(data),lastModified:modified,text:async()=>data}),
-    createWritable:async()=>({write:async text=>{data=String(text);writes++;modified++},close:async()=>{},abort:async()=>{}}),
+    getFile:async()=>{const snapshot=data;return {size:Buffer.byteLength(snapshot),lastModified:modified,text:async()=>snapshot}},
+    createWritable:async()=>{let staged;return {write:async text=>{staged=String(text);writes++},close:async()=>{data=staged;modified++},abort:async()=>{}}},
     isSameEntry:async other=>other===handle,
     get data(){return data},get writes(){return writes}};
   return handle;
@@ -51,7 +51,7 @@ test('P0-04 Save As accepts a newly created empty target',async()=>{
 test('P0-04 ordinary Save keeps legacy files without projectId editable',async()=>{
   const source=project('a','A'),target={version:7,workspaceMode:'control',name:'Legacy',components:[],wires:[]};
   const handle=fileHandle(JSON.stringify(target)),instance=store(handle);
-  await instance.remember(source,handle,1);
+  await instance.remember(source,handle,1,{revisionText:await (await handle.getFile()).text()});
   const result=await instance.save(source);
   assert.equal(result.saved,true);assert.equal(JSON.parse(handle.data).projectId,'a');
 });

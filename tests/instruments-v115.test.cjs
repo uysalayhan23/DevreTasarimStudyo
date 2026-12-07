@@ -64,19 +64,17 @@ test('UT61E+ reads generator frequency without adding fake Hz mode to UT33D+',()
   {from:{c:'m',p:'V'},to:{c:'m-red',p:'PLUG'}},
   {from:{c:'m',p:'COM'},to:{c:'m-black',p:'PLUG'}}
  ]};
- const byId={
-  'unit-ut61e-plus':{id:'unit-ut61e-plus',kind:'multimeter',multimeterModel:'UT61E+'},
-  'arduino-signal-generator':{id:'arduino-signal-generator',arduinoRole:'signal-generator',generatorFrequency:1000},
-  'test-probe-red':{id:'test-probe-red'},'test-probe-black':{id:'test-probe-black'}
- };
- const pin=(c,p)=>c.id+':'+p;
- M.measure(meter,byId[meter.typeId],{branches:[],fixed:new Map(),voltages:new Map(),solveGraph:()=>new Map(),acNodes:new Set(),dcNodes:new Set(),pin,project,byId});
+ const byId=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs').catalog();
+ project.junctions=[];
+ const measure=()=>{const result=S.solve(project,byId);assert.equal(result.stable,true);};
+ measure();
  assert.equal(meter._meter.warning,'');
  assert.equal(meter._meter.value,1000);
  assert.equal(meter._meter.display,'1.000');
  assert.equal(meter._meter.unit,'kHz');
  fg.generatorFrequency=10000;
- M.measure(meter,byId[meter.typeId],{branches:[],fixed:new Map(),voltages:new Map(),solveGraph:()=>new Map(),acNodes:new Set(),dcNodes:new Set(),pin,project,byId});
+ measure();
  assert.equal(meter._meter.display,'10.00');
  assert.equal(meter._meter.unit,'kHz');
+ delete red.probeTarget;measure();assert.equal(meter._meter.display,'OL');assert.equal(meter._meter.value,null);
 });

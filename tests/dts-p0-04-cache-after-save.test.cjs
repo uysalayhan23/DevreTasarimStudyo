@@ -11,11 +11,11 @@ async function scenario({saveAs=false,storageFails=false,diskFails=false,existin
   const handle={
     name:'sample.odsdevre',
     getFile:async()=>({size:raw.length,lastModified:modified,text:async()=>raw}),
-    createWritable:async()=>({
-      write:async s=>{if(diskFails)throw Error('disk failed');raw=s;writes++},
-      close:async()=>{modified++;closed=true},
+    createWritable:async()=>{let staged;return {
+      write:async s=>{if(diskFails)throw Error('disk failed');staged=s;writes++},
+      close:async()=>{raw=staged;modified++;closed=true},
       abort:async()=>{}
-    })
+    }}
   };
   const folder={name:'Project folder',async getFileHandle(name,options={}){
     assert.equal(name,handle.name);
@@ -35,7 +35,7 @@ async function scenario({saveAs=false,storageFails=false,diskFails=false,existin
     version:7,projectId:'p',name:'Project',components:[],wires:[],junctions:[],
     ...(protectedProject?{defaultTemplate:{id:'starter:control',readOnly:true}}:{})
   };
-  if(!noPicker&&!saveAs)await store.remember(project,handle,modified);
+  if(!noPicker&&!saveAs)await store.remember(project,handle,modified,{revisionText:raw});
   try{return {result:await store.save(project,{saveAs}),writes,closed,clicks}}
   catch(e){return {error:String(e),writes,closed,clicks}}
 }
@@ -90,19 +90,19 @@ async function postCloseMetadataScenario({failBefore=false,failAfter=false,failC
     name:'verified.odsdevre',
     getFile:async()=>{
       reads++;
-      if((failBefore&&reads===1)||(failAfter&&reads>2))throw Error('metadata unavailable');
+      if((failBefore&&reads===1)||(failAfter&&closed))throw Error('metadata unavailable');
       return {size:data.length,lastModified,text:async()=>data};
     },
-    createWritable:async()=>({
-      write:async value=>{data=value;writes++},
-      close:async()=>{if(failClose)throw Error('close failed');closed=true;lastModified++},
+    createWritable:async()=>{let staged;return {
+      write:async value=>{staged=value;writes++},
+      close:async()=>{if(failClose)throw Error('close failed');data=staged;closed=true;lastModified++},
       abort:async()=>{}
-    })
+    }}
   };
   const storage={getItem:key=>map.get(key)||null,setItem:(key,value)=>map.set(key,value)};
   const store=Projects.create({storage,indexedDB:null,env:{showSaveFilePicker:async()=>{throw Error('Unsafe native Save picker must not be called')}}});
   const project={version:7,projectId:'p',name:'Verified',components:[],wires:[],junctions:[]};
-  await store.remember(project,handle,1);
+  await store.remember(project,handle,1,{revisionText:data});
   try{
     const result=await store.save(project);
     return {result,writes,reads,closed,recovered:(await store.get('p'))?.projectId};

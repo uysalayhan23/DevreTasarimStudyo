@@ -40,19 +40,34 @@
     if(count)project.wires=project.wires.filter(w=>!removed.has(w));return count;
   }
   function movePlug(project,byId,meterId,pin){
-    if(!['V','10A'].includes(pin))return {ok:false,reason:'Geçersiz ölçüm yuvası.'};
-    const w=project.wires.find(w=>[w.from,w.to].some(r=>r.c===meterId&&['V','10A'].includes(r.p)));
+    const meter=project.components.find(c=>c.id===meterId),def=meter&&byId[meter.typeId];
+    const redJack=p=>['V','10A'].includes(p)&&def?.kind==='multimeter'&&Array.isArray(def.pins)&&def.pins.some(q=>q?.id===p);
+    if(!redJack(pin))return {ok:false,reason:'Geçersiz veya bu ölçü aletinde bulunmayan ölçüm yuvası.'};
+    const w=project.wires.find(w=>[w.from,w.to].some(r=>r?.c===meterId&&redJack(r.p)));
     if(!w)return {ok:false,reason:'Önce kırmızı prob kablosunu ölçü aletine bağlayın.'};
     const end=w.from.c===meterId?'from':'to',from=end==='from'?{c:meterId,p:pin}:w.from,to=end==='to'?{c:meterId,p:pin}:w.to;
     if(w[end].p===pin)return {ok:true};const result=check(project,byId,from,to,w.id);if(!result.ok)return result;
     w[end]={c:meterId,p:pin};return {ok:true};
   }
   // A probe contact is a temporary electrical reference, never a split wire.
+  function electricalEndpoint(project,byId,target){
+    if(target?.j)return (project.junctions||[]).filter(j=>j.id===target.j).length===1?{j:target.j}:null;
+    if(!target?.c||!target?.p)return null;
+    const matches=project.components.filter(c=>c.id===target.c);
+    if(matches.length!==1)return null;
+    const c=matches[0],pins=(byId[c.typeId]?.pins||[]).filter(p=>p.id===target.p);
+    return pins.length===1&&!pins[0].mechanical?{c:c.id,p:target.p}:null;
+  }
   function resolve(project,byId,target){
-    if(target?.w){const w=project.wires.find(w=>w.id===target.w);return w&&!info(project,byId,w)?w.from:null}
-    if(target?.j)return project.junctions?.some(j=>j.id===target.j)?{j:target.j}:null;
-    const c=project.components.find(c=>c.id===target?.c),d=c&&byId[c.typeId];
-    return d?.pins.some(p=>p.id===target.p)?{c:c.id,p:target.p}:null;
+    if(target?.w){
+      const matches=project.wires.filter(w=>w.id===target.w);
+      if(matches.length!==1)return null;
+      const w=matches[0];
+      if(w.mechanical||w.role==='MECHANICAL'||w.probeLead||w.role==='MEASURE')return null;
+      const from=electricalEndpoint(project,byId,w.from),to=electricalEndpoint(project,byId,w.to);
+      return from&&to&&!info(project,byId,w)?from:null;
+    }
+    return electricalEndpoint(project,byId,target);
   }
   function prepare(project,byId,componentIndex=null){
     if(!componentIndex){componentIndex=new Map();for(const c of project.components)if(!componentIndex.has(c.id))componentIndex.set(c.id,c)}

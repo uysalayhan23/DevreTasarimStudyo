@@ -90,12 +90,12 @@
     d=Assemblies.definition(d,c,options.mode);
     const rotation=c.rotation||0,quarter=((rotation%180)+180)%180===90,material=options.mode==='material',wireBodyOnly=!!options.wireBodyOnly,wireOverlayOnly=!!options.wireOverlayOnly,norm=Norms.normalize(options.norm);
     const h=quarter?d.w:d.h,cx=d.w/2,cy=d.h/2;
-    let pins='',annotations=(typeof module==='object'&&module.exports?require('./instrument-ui.js'):root.DTSInstrumentUI).readout(d,c)+Devices.markup(c,d,options.mode)+(c._damaging?'<g class="sensor-burn"><text x="0" y="70" font-size="65">🔥💥</text></g>':'');
+    let pins='',annotations=(typeof module==='object'&&module.exports?require('./instrument-ui.js'):root.DTSInstrumentUI).readout(d,c,options.mode)+Devices.markup(c,d,options.mode)+(c._damaging?'<g class="sensor-burn"><text x="0" y="70" font-size="65">🔥💥</text></g>':'');
     const label=(...args)=>labelMarkup(c,...args);
     let art;
     if(material){
       art=wireOverlayOnly?'':d._auxOnly?'':d.realPackage?Materials.markup(d,c):d.productVisualUrl?'<g class="real-product-photo"><image href="'+esc(d.productVisualUrl)+'" x="2" y="2" width="'+(d.w-4)+'" height="'+(d.h-4)+'" preserveAspectRatio="xMidYMid meet"/></g>':(d.hcfaDrive||d.hcfaServoMotor||d.hcfaPulseSource||d.hcfaModbusMaster)?HCFAUI.markup(c,d):(d.doldSafety||d.doldNe5021)?DoldSafety.materialMarkup(c,d):d.incrementalEncoder38mm?IncrementalEncoder.markup(c,d):Materials.markup(d,c);
-      if(rotation&&!d.materialSymbol&&!d.designMaterial)art=art.replace(/<text\b([^>]*)>/g,(all,attrs)=>'<text'+attrs+' transform="rotate('+(-rotation)+' '+(attrs.match(/\bx="([^"]*)"/)?.[1]||0)+' '+(attrs.match(/\by="([^"]*)"/)?.[1]||0)+')">');
+      if(rotation&&d.kind!=='energy-analyzer'&&!d.materialSymbol&&!d.designMaterial)art=art.replace(/<text\b([^>]*)>/g,(all,attrs)=>'<text'+attrs+' transform="rotate('+(-rotation)+' '+(attrs.match(/\bx="([^"]*)"/)?.[1]||0)+' '+(attrs.match(/\by="([^"]*)"/)?.[1]||0)+')">');
     }
     else{
       const drawing=Norms.drawing(d,c,norm);art=drawing.body;if(!['sinamics-v20-1p','abb-acs800-r5'].includes(d.id))drawing.texts.forEach(t=>annotations+=label('symbol:'+t.key,t.value,rotatedPoint(t,d,rotation),t.cls));
@@ -185,7 +185,7 @@
   }
   function preview(d,mode='iec',norm='IEC'){
     const c={ref:referencePrefix(d)+'1',label:d.name,state:mode!=='material'&&!!d.previewState,rotation:0,_active:false};
-    return '<svg class="preview-svg" viewBox="'+(d.instrument?Math.min(-16,(d.w-262)/2):-16)+' -16 '+(d.instrument?Math.max(262,d.w+32):d.w+(d.reedSensor?210:Devices.analog(d)?90:32))+' '+(d.h+(d.instrument?150:d.reedSensor?90:Devices.analog(d)?145:60))+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="'+classes(d,c,mode)+'">'+markup(d,c,{mode,norm})+'</g></svg>';
+    return '<svg class="preview-svg" viewBox="'+(d.instrument?Math.min(-16,(d.w-262)/2):-16)+' -16 '+(d.instrument?Math.max(262,d.w+32):d.w+(d.reedSensor?210:Devices.analog(d)?90:32))+' '+(d.h+(d.instrument||d.kind==='energy-analyzer'&&mode!=='material'?150:d.reedSensor?90:Devices.analog(d)?145:60))+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="'+classes(d,c,mode)+'">'+markup(d,c,{mode,norm})+'</g></svg>';
   }
   const api={prepareLibrary,markup,noteMarkup,preview,classes,rotatedPoint,rotatedSide,materialScale,terminalPosition,materialBounds,referencePrefix,motionMarkup,directionText};
   if(typeof module==='object'&&module.exports)module.exports=api;

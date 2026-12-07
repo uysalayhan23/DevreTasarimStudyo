@@ -274,5 +274,5 @@ test('tutorial runtime loads outline first, then the final pedagogy pass, and re
  assert.ok(outline>=0&&ped>outline,'pedagogy must run after source outline');
  assert.match(mode,/Ders sonunda ne bileceksin/);assert.match(mode,/Bu derste kullandığımız elemanlar/);assert.match(mode,/Sıfırdan öğrenme sırası/);
  assert.match(css,/tutorial-learning-goal/);assert.match(css,/tutorial-materials/);assert.match(css,/tutorial-beginner-steps/);
- assert.match(app,/!d\.tutorialOnly/);assert.match(html,/tutorial-components\.js/);assert.match(bootstrap,/tutorial-lessons\.js\?v=1\.19\.1-dashboard3/);
+ assert.match(app,/!d\.tutorialOnly/);assert.match(html,/tutorial-components\.js/);assert.match(bootstrap,/tutorial-lessons\.js\?v=20261025-illuminated-bell1/);
 });

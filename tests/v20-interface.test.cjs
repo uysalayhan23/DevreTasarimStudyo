@@ -12,8 +12,8 @@ test('sidebar parameter window works live in both views; bodies stay selectable,
   a.$('[data-v20-tab="parameters"]').click();a.$('#v20Search').value='P1120';a.$('#v20Search').emit('input');const value=a.$('[data-v20-param="P1120"]');value.value='2';value.emit('change');assert.equal(E.getProject().components.find(c=>c.id==='v').v20.params.P1120,2);assert.equal(E.running,true);
   a.$('#v20Search').value='P0700';a.$('#v20Search').emit('input');const source=a.$('[data-v20-param="P0700"]');source.value='2';source.emit('change');assert.equal(source.value,'1');assert.equal(a.$('#v20Error').hidden,false);
   a.$('#v20Close').click();assert.equal(a.$('#v20Modal').hidden,true);down(a,comp(a,'v').querySelector('[data-v20-action="stop"]'));a.tick(10000);assert.equal(E.running,true);
-  const topology=E.getProject().wires.length;down(a,comp(a,'v').querySelector('[data-port="8"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.equal(E.getProject().wires.length,topology);assert.match(a.$('#statusText').textContent,/canlı uygulanıyor/i);
-  down(a,a.$('[data-wire="w0"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/canlı uygulanıyor/i);
+  const wireSnapshot=JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to]));const topology=E.getProject().wires.length;down(a,comp(a,'v').querySelector('[data-port="8"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.equal(E.getProject().wires.length,topology);assert.match(a.$('#statusText').textContent,/Simülasyon çalışıyor\s*·\s*Kablo \/ terminal işlemi engellendi/i);assert.equal(JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to])),wireSnapshot);
+  down(a,a.$('[data-wire="w0"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/Simülasyon çalışıyor\s*·\s*Kablo \/ terminal işlemi engellendi/i);assert.equal(JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to])),wireSnapshot);
  }
 });
 test('new V20 BOP buttons, parameter shortcut and keyboard action share the same controller',()=>{
@@ -68,4 +68,31 @@ test('Physical.get exposes the V20 wireOverBody contract used by the renderer',(
   assert.ok(physical);
   assert.equal(physical.wireOverBody,true);
   assert.ok(a.$('#scene').querySelector('[data-component-backdrop="v"]'));
+});
+
+test('V20 split body/control order is retained from provisional routing to final cable, with meter on top',()=>{
+  const p=project();p.components.push({id:'meter',typeId:'unit-ut33d-plus',x:1600,y:100,ref:'P1'});
+  const a=createApp({project:p,appearance:'material'}),scene=a.$('#scene');
+  const check=()=>{
+    const children=[...scene.children],body=scene.querySelector('[data-component-backdrop="v"]'),wire=children.find(n=>n.dataset.wire==='w0'),overlay=comp(a,'v'),ordinary=comp(a,'m'),measure=scene.querySelector('.measurement-overlay');
+    assert.ok(body&&wire&&overlay&&ordinary);
+    assert.ok(children.indexOf(body)<children.indexOf(wire),'body below cable');
+    assert.ok(children.indexOf(ordinary)<children.indexOf(wire),'ordinary device below cable');
+    assert.ok(children.indexOf(wire)<children.indexOf(overlay),'controls above cable');
+    if(measure)assert.ok(children.indexOf(overlay)<children.indexOf(measure),'meter above controls');
+  };
+  check();for(let i=0;i<5;i++)a.tick(16);check();
+  assert.ok(scene.querySelector('.measurement-overlay [data-id="meter"]'));
+  assert.equal(a.save().wires.filter(w=>!w.probeLead).length,p.wires.length);
+});
+
+test('switching IEC/material view keeps V20 control layering without changing the circuit',()=>{
+  const a=createApp({project:project(),appearance:'iec'}),E=a.window.DTSEditor,scene=a.$('#scene');
+  const topology=()=>a.save().wires.filter(w=>!w.probeLead).map(w=>[w.id,w.from,w.to]);
+  const before=topology();
+  E.setAppearance('material');
+  const children=[...scene.children],wire=children.find(n=>n.dataset.wire==='w0'),body=scene.querySelector('[data-component-backdrop="v"]'),overlay=comp(a,'v');
+  assert.ok(body&&wire&&overlay);
+  assert.ok(children.indexOf(body)<children.indexOf(wire)&&children.indexOf(wire)<children.indexOf(overlay));
+  E.setAppearance('iec');assert.equal(scene.querySelector('[data-component-backdrop="v"]'),null);assert.deepEqual(topology(),before);
 });

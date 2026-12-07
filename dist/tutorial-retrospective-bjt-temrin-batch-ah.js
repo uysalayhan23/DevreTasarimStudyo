@@ -5,9 +5,21 @@
 const L=root.DTSTutorialLessons;if(!L||L._retrospectiveBjtTemrinBatchAH)return;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const rows=[["065","040","06","SOURCE_WIRED_MONOSTABLE_NATIVE_IDEAL",13,21,"mq07StandaloneBjtMonostable","Tek kararlı iki-BD139 devresinde S1 tetiklendiğinde ne olur?",["Q1 kısa süreli iletime geçer, ideal RC süresi sonunda Q2 kararlı duruma döner.","Devre iki SET/RESET durumunu sürekli saklar.","Herhangi bir tetik olmadan periyodik salınım sürer."],"S1 tetik yolu, C1 ve RB2 zamanlamasıyla sanal yaklaşık 693 ms tek darbe verir. Fiziksel BD139 zaman eğrisi ölçülmemiştir."],["066","041","07","SOURCE_WIRED_BISTABLE_NATIVE_IDEAL",13,20,"mq07StandaloneBjtBistable","Çift kararlı iki-BD139 devresinde SET bırakıldığında ne olur?",["Çapraz bağlı Q1/Q2 son durumu RESET gelinceye kadar saklar.","Her 693 ms de çıkış kendiliğinden tersine döner.","SET düğmesi bırakılınca iki transistör de kaybolur."],"İki ayrı S1 SET/S2 RESET yolu, çapraz C-B dirençli iki BD139 kolu üzerinden ideal sanal durum belleği üretir. Gerçek metastabilite kabulü yoktur."],["067","042","08","SOURCE_WIRED_CROSS_RC_NATIVE_IDEAL",9,14,"mq07StandaloneBjtAstable","Kararsız iki-BD139 devresinde Q1 ve Q2 nasıl çalışır?",["Çapraz C1/C2 ile dönüşümlü iletime geçerler.","Sadece SET düğmesine basılınca iki kalıcı durum saklarlar.","Tek direnç kesin 100 kHz salınım üretir."],"5 V sanal RC modelde Q1/Q2 dönüşümlü iletime geçer, örnek 10 kΩ ve 100 µF için 0,721 Hz ideal hız görülür. Fiziksel SPICE kabulü değildir."]];
+// The newer N layer already repaired these exact targets. AE owns the strict
+// canonical guard; rerun it on live data, before any retrospective rewrite.
+const preserved=new Set();
+for(const [suffix] of rows){
+ const id='oscillator-filter-apps-outline-'+suffix,target=L.byId[id];
+ if(target?.pedagogyReview?.scBjtRcRealCircuitRepair!==undefined){
+  if(typeof L._verifyNLockedBjtSource!=='function'||L._verifyNLockedBjtSource(id)!==true)
+   throw Error('Locked repaired BJT source not verified '+id);
+  preserved.add(id);
+ }
+}
 const updated=[];
 for(const [suffix,ss,sc,status,parts,wires,flag,question,options,why] of rows){
  const id='oscillator-filter-apps-outline-'+suffix,srcId='oscillator-filter-apps-outline-'+ss;
+ if(preserved.has(id))continue;
  const target=L.byId[id],src=L.byId[srcId],old=target?.project,p0=src?.project;
  if(!target||!src||target.topicId!=='oscillator-filter-apps'||
     target.kind!=='wiring'||old?.referenceOnly===true||
@@ -55,7 +67,7 @@ for(const [suffix,ss,sc,status,parts,wires,flag,question,options,why] of rows){
   throw Error('Source graph not preserved '+id);
  updated.push(id);
 }
-if(Array.isArray(L.mq07Batch200?.reviewIds)){
+if(updated.length&&Array.isArray(L.mq07Batch200?.reviewIds)){
  L.mq07Batch200.reviewIds=L.mq07Batch200.reviewIds.filter(x=>!updated.includes(x.id));
  L.mq07Batch200.circuitRepairs=[...new Set([...(L.mq07Batch200.circuitRepairs||[]),...updated])];
 }

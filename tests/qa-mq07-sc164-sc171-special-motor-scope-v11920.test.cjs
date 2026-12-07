@@ -35,7 +35,7 @@ for(let n=1;n<=8;n++)test('SC'+(163+n)+' actual motor products and honest suppor
   'windowsVisualAcceptance','independentPedagogicalAcceptance'])
   assert.equal(item.pedagogyReview[name],false);
  assert.ok(item.beginnerSteps.some(x=>x.includes('PASS verme')));
- const types=p.components.map(x=>x.typeId);
+ const types=Array.from(p.components,x=>x.typeId);
  if(live){
   assert.ok(types.includes('supply-1p'));
   assert.ok(types.includes('motor-1p'));

@@ -11,10 +11,11 @@ const swap=(d,a,b)=>{
  [next.pins[i],next.pins[j]]=[next.pins[j],next.pins[i]];
  return next;
 };
-const net={voltage(c,a,b){
+const signedDc=(c,a,b)=>{
  return (a==='X10:1'&&b==='X10:2')||(a==='X10:7'&&b==='X10:6')||
   (a==='X12:1'&&b==='X12:2')?24:0;
-}};
+};
+ const net={voltage:signedDc,dcVoltage:signedDc};
 const plc=()=>({plcProgram:'dts-ladder-v1',ladderProgram:Ladder.blank()});
 test('canonical selectable CPU 1211C retains its exact six DI and four DO order',()=>{
  assert.ok(def);assert.equal(Ladder.supportedPLC(def),true);

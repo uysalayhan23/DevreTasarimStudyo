@@ -2,6 +2,20 @@
 (function(root){'use strict';const L=root.DTSTutorialLessons;if(!L||L._next50Guidance)return;
 const ids=["installation-systems-src-11","installation-systems-src-12","electronic-switching-src-01","electronic-switching-src-02","electronic-switching-src-03","electronic-switching-src-04","electronic-switching-src-05","electronic-switching-src-06","electronic-switching-src-07","electronic-switching-src-08","electronic-switching-src-09","electronic-switching-src-10","electronic-switching-src-11","electronic-switching-src-12","electronic-switching-src-13","electronic-switching-src-14","electronic-switching-src-15","electronic-switching-src-16","electronic-switching-src-17","electronic-switching-src-18","electronic-switching-src-19","sensor-analog-apps-src-01","sensor-analog-apps-src-02","sensor-analog-apps-src-03","sensor-analog-apps-src-04","sensor-analog-apps-src-05","sensor-analog-apps-src-06","sensor-analog-apps-src-07","sensor-analog-apps-src-08","sensor-analog-apps-src-09","sensor-analog-apps-src-10","sensor-analog-apps-src-11","sensor-analog-apps-src-12","sensor-analog-apps-src-13","sensor-analog-apps-src-14","sensor-analog-apps-src-15","sensor-analog-apps-src-16","sensor-analog-apps-src-17","sensor-analog-apps-src-18","sensor-analog-apps-src-19","sensor-analog-apps-src-20","sensor-analog-apps-src-21","sensor-analog-apps-src-22","opamp-apps-src-01","opamp-apps-src-02","opamp-apps-src-03","opamp-apps-src-04","opamp-apps-src-05","opamp-apps-src-06","opamp-apps-src-07"];
 const titles=["Anten tesisatı temel bağlantısı","Akıllı ev aydınlatma ve güneşlik kontrolü","Röle uçlarının bulunması","Röle ile mühürleme","Röle ile motor yönü değiştirme","Transistörün anahtar olarak kullanımı","Transistörün potansiyometre ile anahtarlanması","Zaman gecikmeli çalışan transistör devresi","Zaman gecikmeli duran transistör devresi","Transistörlü Schmitt Trigger","FET’li zaman gecikmeli duran devre","MOSFET sağlamlık kontrolü","MOSFET ile DC motor hız kontrolü","IGBT ile dimmer","Tristörün DC’de tetiklenmesi","Tristörün durdurulması","Tristörün AC’de çalışması","Triyakın DC’de çalışması","Triyaklı dimmer","Optokuplör sağlamlık kontrolü","Opto-triyak ile flaşör","NTC ile sıcaklıkta çalışan devre","PTC ile sıcaklıkta çalışan devre","Termokupl uygulaması","PT100 uygulaması","LM35 sıcaklık uygulaması","Reed röle uygulaması","Hall sensörü uygulaması","Piezo sensörlü devre","Ağırlık sensörü / load cell","LDR ile karanlıkta çalışan devre","LDR kontrollü dimmer","IR alıcı-verici","Sensör kumanda test devresi","IR alıcıyla yük kontrolü","Güneş pili uygulaması","Alkışla çalışan devre","Sensörlerde enerji dönüşümü","Otomobillerde kullanılan sensörler","Sıcaklık ölçümünde sensör seçimi","Hall etkili sensör yapımı","Güneş pilli bahçe aydınlatma ve şarj sensörü","Optik sensör yapımı","Eviren yükselteç AC giriş","Eviren yükselteç DC giriş","Evirmeyen yükselteç AC giriş","Evirmeyen yükselteç DC giriş","Gerilim izleyici","İşlemsel yükselteçli karşılaştırıcı","LDR’li karşılaştırıcı"];
+// Production V/W overlays precede this source-exact final guide. Accept only
+// their exact authored quiz + steps, or the older original pair used by QA.
+// All electrical, material and acceptance predicates below still apply.
+const earlierTeaching={"electronic-switching-src-12":{"quiz":{"question":"Bu dersin sanal ışık kısması neyi değiştiriyor?","options":["12 V DC yükün PWM ile açık kaldığı zaman payını","230 V AC faz açısını doğrudan","IGBT yerine röle bobininin direncini"],"answer":0,"why":"Bu modelde PWM1, IGBT gate sürmesini örnekler. Parlaklık oranı sanaldır; AC faz dimmeri değildir."},"steps":["Sanal G1, PWM1, Q1 (G/C/E) ve H1 yükünü bul.","Duty %0 ve %100 durumlarını, ardından %50 değerini karşılaştır.","Yalnız uygulamanın gösterdiği normalize parlaklığı yorumla; gerçek ürün performansı sayma."]},"electronic-switching-src-13":{"quiz":{"question":"SCR gate butonunu bıraktıktan sonra yük neden çalışmaya devam edebilir?","options":["Anot akımı tutma eşiğinin üzerinde kalabildiği için","Gate ve anot her zaman aynı terminal olduğu için","Röle kontağı kendiliğinden kapandığı için"],"answer":0,"why":"SCR için gate tetiklemesi ile anot–katot üzerinden devam eden ana akım farklı işlevlerdir."},"steps":["S1 gate butonunu, Q1/G ve Q1/A–K yolunu ayırt et.","Sanal S1 basılı ve serbest hallerinde SCR/lamba durumunu izle.","Gözlemi sanal tutma davranışı olarak yorumla, gerçek üretici eşiği kabul etme."]},"electronic-switching-src-14":{"quiz":{"question":"SCR tetiklendikten sonra sanal SP STOP ne yapar?","options":["Yükün anot akım yolunu keserek SCR tutmasını sonlandırır","Yalnız gate butonunun etiketini değiştirir","SCR’yi enerji vermeden yeniden tetikler"],"answer":0,"why":"SP ana akım yolunu açar; tekrar kapanması tek başına SCR’ye yeni gate tetiklemesi vermez."},"steps":["SG gate ile SP STOP’un farklı görevlerini ayırt et.","Sanal SG bas/bırak → SP durdur → SP bırak sırasını karşılaştır.","Yeniden iletim için ayrıca gate komutu gerekip gerekmediğini gözlemle."]},"electronic-switching-src-15":{"quiz":{"question":"Bu sanal AC SCR deneyinde hangi yarım periyot iletim gösterebilir?","options":["Tetiklemeden sonraki uygun pozitif yarım periyot","Her zaman negatif yarım periyot","Gate verilmeden her iki yarım periyot"],"answer":0,"why":"Model tek yönlü SCR ve sıfır geçişini gösterir; sanal AC1 yalnız yalıtılmış 12 V RMS kaynaktır."},"steps":["Sanal AC1, tetikleyici TRG1 ve Q1 SCR uçlarını tanı.","Pozitif/negatif yarım periyot ve sıfır geçişini karşılaştır.","RMS sonucunu yalnız mevcut sanal dalga modeli için kullan."]},"electronic-switching-src-16":{"quiz":{"question":"DC triyak gate butonu bırakıldığında neden iletim sürebilir?","options":["Ana akım tutma eşiğinin üzerinde kaldığı ve doğal sıfır geçişi olmadığı için","Triyakın güç uçları röle bobinine dönüştüğü için","DC kaynak her yarım periyotta sıfırdan geçtiği için"],"answer":0,"why":"Bu 12 V sanal DC örneğinde SG tetikler; SP ana akımı kesince triyak söner ve tekrar gate gerekir."},"steps":["Q1/MT1–MT2 güç yolunu ve Q1/G gate yolunu ayır.","SG bas/bırak, SP durdur ve yeniden tetikleme durumlarını gözlemle.","Üretici tutma akımı veya gerçek cihaz sağlamlık sonucu çıkarma."]},"electronic-switching-src-17":{"quiz":{"question":"Sanal triyaklı AC dimmer SCR deneyinden hangi yönüyle ayrılır?","options":["Uygun tetiklemeyle iki AC yarım periyodunda da iletim gösterebilir","Yalnız tek pozitif yarım periyotta çalışır","Gate yerine fiziksel PE iletkenini kullanır"],"answer":0,"why":"BTA16 sanal modeli pozitif ve negatif yarım periyotları içerir; üretici dört çeyrek kalibrasyonu değildir."},"steps":["Sanal AC1, TRG1, Q1/MT1–MT2–G ve H1’i bul.","Tetikleme açısını değiştirip her iki yarım periyodu gözlemle.","Değişen RMS değerini sanal modelin sonucu olarak yorumla."]},"electronic-switching-src-18":{"quiz":{"question":"Sanal TLP521-1 dersinde giriş ve çıkış neden ayrı kaynaklara bağlı?","options":["LED giriş devresiyle fototransistör çıkış devresi ayrı alanlar olduğu için","İki kaynağın nötrleri mutlaka kısa devre edilmek zorunda olduğu için","Röle bobinini iki parçaya bölmek için"],"answer":0,"why":"G1 giriş LED’ini, G2 çıkış kolektör direncini besler. Yazılımsal ayrım gerçek izolasyon testinin yerine geçmez."},"steps":["U1’in 1/2 LED ve 4/3 fototransistör uçlarını tanı.","Sanal SG bas/bırak durumlarında kolektör gerilimi değişimini izle.","Bu gözlemi fiziksel izolasyon veya cihaz sağlamlık belgesi sayma."]},"electronic-switching-src-19":{"quiz":{"question":"Bu sanal flaşör devresinde MOC3021’in görevi nedir?","options":["5 V kontrol sinyalini optik anahtarlamayla ayrı 12 V AC tetikleme tarafına aktarmak","AC yükün güç kaynağını tek başına oluşturmak","Flaşörün yerine mekanik röle takmak"],"answer":0,"why":"MOC3021 sanal opto-triyak kontrolüdür; BTA16 ayrı AC yük yolunu anahtarlar. Gerçek yalıtım performansı test edilmemiştir."},"steps":["T1/RIN/U1 kontrol yoluyla AC1/H1/Q1 yük yolunu ayrı ayrı bul.","Duty %0 ve %50 durumlarını; artı/eksi yarım periyotları karşılaştır.","Sanal flaşör sonucunu gerçek izolasyon ya da ürün uygunluğu sayma."]},"sensor-analog-apps-src-01":{"quiz":{"question":"B1 NTC ısınırken hangi sanal değişimi gözlemlemeyi beklersin?","options":["NTC direnci düşer, LM358P eşik geçildiğinde H1 yanabilir.","NTC otomatik olarak PNP üç telli sensöre dönüşür.","Sensör direnci ile referans gerilimi her koşulda aynı kalır."],"answer":0,"why":"Bu dersin yazılımsal modeli NTC ve R1 bölücüsünü 12 V referansla karşılaştırır. 15 °C ile 35 °C sanal durumlarını karşılaştır; değerler gerçek cihaz garantisi değildir."},"steps":["Önce B1 NTC ile R1 direncinin giriş bölücüsünü, R2/R3 ile oluşturulan referansı ayırt et.","Sanal sıcaklık 15 °C iken H1 gözlemini not et; ardından 35 °C için karşılaştır.","U1 çıkışı ile Q1 yük yolunun ayrı işlevlerini açıkla.","Gerçek LM358P/IRF540N sıcaklık ve akım sınırlarının bu deneyle doğrulanmadığını unutma."]}};
+const sameTeaching=(l,steps,quiz)=>JSON.stringify(l.beginnerSteps)===JSON.stringify(steps)&&
+ l.quiz&&Object.keys(l.quiz).length===4&&l.quiz.question===quiz.question&&l.quiz.answer===0&&
+ l.quiz.why===quiz.why&&JSON.stringify(l.quiz.options)===JSON.stringify(quiz.options);
+function matchesEarlierTeaching(id,l,steps,quiz){
+ const prev=earlierTeaching[id],r=l.pedagogyReview||{};
+ const v=id.startsWith('electronic-switching-src-'),flag=v?r.sourceSpecificQuizVersion:r.specificQuizVersion;
+ if(flag===undefined)return sameTeaching(l,steps,quiz);
+ return !!(prev&&flag===(v?'v1.19.20-semiconductor-batch-v':'v1.19.20-sensor-source-batch-w')&&
+  (v?L._switchingSemiconductorsBatchV===true:L._sensorSourceBatchW===true)&&r.sourceCircuitPreserved===true&&sameTeaching(l,prev.steps,prev.quiz));
+}
 for(let i=0;i<50;i++){
  const id=ids[i],l=L.byId[id];if(!l||l.title!==titles[i])throw Error('SC'+(122+i)+' lesson identity mismatch '+id);
  const category=i<2?'Tesisat':i<21?'Elektronik anahtarlama':i<43?'Sensör':'İşlemsel yükselteç';
@@ -1005,7 +1019,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===9&&
    p.junctions?.length===0&&l.steps?.length===9&&l.materials?.length===6&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&
    p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
    p.colorRoles?.['#808080']==='CONTROL'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
@@ -1016,9 +1030,7 @@ for(let i=0;i<50;i++){
     step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz?.answer===0&&l.quiz?.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('AC faz dimmeri değildir')&&
    l.explanation?.includes('FGA25N120ANTD IGBT')&&
    l.explanation?.includes('ölçülmüş lümen')&&
@@ -1106,7 +1118,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===6&&
    p.junctions?.length===0&&l.steps?.length===6&&l.materials?.length===5&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&
    p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
    p.colorRoles?.['#808080']==='CONTROL'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
@@ -1118,9 +1130,7 @@ for(let i=0;i<50;i++){
     step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((step,j)=>step===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('DC SCR tetikleme/tutma')&&
    l.explanation?.includes('TYN612RG')&&l.explanation?.includes('12 V/120 Ω')&&
    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
@@ -1212,7 +1222,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
    p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&
    p.colorRoles?.['#8b5cf6']==='SIGNAL'&&p.colorRoles?.['#111827']==='0V'&&
    p.colorRoles?.['#808080']==='CONTROL'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
@@ -1224,9 +1234,7 @@ for(let i=0;i<50;i++){
     step.hint===p.wires[j].tutorialHint&&step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('SCR DC durdurma')&&
    l.explanation?.includes('TYN612RG')&&l.explanation?.includes('SP/21–22')&&
    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
@@ -1325,7 +1333,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===7&&
    p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===5&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#e53935']==='L1'&&
+   p.colorRoles?.['#e53935']==='L1'&&
    p.colorRoles?.['#1e88e5']==='N'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
    p.components[0].rmsVoltage===12&&p.components[0].frequencyHz===50&&
@@ -1337,9 +1345,7 @@ for(let i=0;i<50;i++){
     step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('Yalıtılmış 12 V RMS/50 Hz')&&
    l.explanation?.includes('TYN612RG')&&l.explanation?.includes('0°–170°')&&
    l.learningGoal?.includes('sıfır geçişinde')&&
@@ -1436,7 +1442,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
    p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
-   l.beginnerSteps?.length===4&&
+   
    p.colorRoles?.['#8b5a2b']==='DC+'&&p.colorRoles?.['#8b5cf6']==='SIGNAL'&&
    p.colorRoles?.['#808080']==='CONTROL'&&p.colorRoles?.['#111827']==='0V'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
@@ -1449,9 +1455,7 @@ for(let i=0;i<50;i++){
     step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('12 V sanal DC')&&
    l.explanation?.includes('BTA16')&&l.explanation?.includes('SP STOP')&&
    l.learningGoal?.includes('AC çift yönlü')&&
@@ -1547,7 +1551,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===5&&p.wires?.length===7&&
    p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===5&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#e53935']==='L1'&&
+   p.colorRoles?.['#e53935']==='L1'&&
    p.colorRoles?.['#1e88e5']==='N'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
    p.components[0].rmsVoltage===12&&p.components[0].frequencyHz===50&&
@@ -1560,9 +1564,7 @@ for(let i=0;i<50;i++){
     step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('yalıtılmış sanal 12 V AC')&&
    l.explanation?.includes('BTA16')&&l.explanation?.includes('360°')&&
    l.learningGoal?.includes('RMS faz açısı')&&
@@ -1662,7 +1664,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===6&&p.wires?.length===7&&
    p.junctions?.length===0&&l.steps?.length===7&&l.materials?.length===6&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
    p.components[0].dcVoltage===5&&p.components[1].state===false&&
    p.components[2].resistance===1000&&p.components[3].mq07OptoVirtual===true&&
@@ -1674,9 +1676,7 @@ for(let i=0;i<50;i++){
     step.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&l.quiz.why===oldQuiz.why&&
-   l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
    l.safety===safety&&l.summary?.includes('OFF/ON/OFF')&&
    l.explanation?.includes('G1/M ile G2/M')&&l.learningGoal?.includes('TLP521-1')&&
    review.noSubstitute===true&&review.mq07Batch==='001_200'&&
@@ -1782,7 +1782,7 @@ for(let i=0;i<50;i++){
    p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
    p.referenceOnly!==true&&p.components?.length===10&&p.wires?.length===14&&
    p.junctions?.length===0&&l.steps?.length===14&&l.materials?.length===10&&
-   l.beginnerSteps?.length===4&&p.colorRoles?.['#8b5a2b']==='DC+'&&
+   p.colorRoles?.['#8b5a2b']==='DC+'&&
    p.colorRoles?.['#8b5cf6']==='SIGNAL'&&
    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
    p.components[0].dcVoltage===5&&p.components[1].frequencyHz===2&&
@@ -1800,10 +1800,8 @@ for(let i=0;i<50;i++){
     s.why===p.wires[j].tutorialWhy)&&
    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
     m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>15)&&
-   l.beginnerSteps.every((s,j)=>s===originalSteps[j])&&
-   l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&
-   l.quiz.why===oldQuiz.why&&l.quiz.options?.length===3&&
-   l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&l.safety===safety&&
+   matchesEarlierTeaching(id,l,originalSteps,oldQuiz)&&
+   l.safety===safety&&
    l.summary?.includes('yalıtılmış 12 V AC')&&
    l.explanation?.includes('G1/M ile AC1/RET')&&
    l.learningGoal?.includes('MOC3021')&&
@@ -1923,7 +1921,7 @@ for(let i=0;i<50;i++){
     p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&
     p.referenceOnly!==true&&p.components?.length===13&&p.wires?.length===19&&
     p.junctions?.length===0&&l.steps?.length===19&&l.materials?.length===13&&
-    l.beginnerSteps?.length===8&&p.colorRoles?.['#8b5cf6']==='LOAD'&&
+    p.colorRoles?.['#8b5cf6']==='LOAD'&&
     p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
     p.components[0].dcVoltage===24&&
     [2,4,5,9,10].every(j=>p.components[j].resistance===10000)&&
@@ -1934,10 +1932,8 @@ for(let i=0;i<50;i++){
      s.color===colors[j]&&s.hint===p.wires[j].tutorialHint&&s.why===p.wires[j].tutorialWhy)&&
     l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&
      m.label===p.components[j].label&&typeof m.why==='string'&&m.why.length>12)&&
-    l.beginnerSteps.every((s,j)=>s===originals[j])&&
-    l.quiz?.question===oldQuiz.question&&l.quiz.answer===0&&
-    l.quiz.options?.length===3&&l.quiz.options.every((s,j)=>s===oldQuiz.options[j])&&
-    l.quiz.why===oldQuiz.why&&l.safety===safety&&
+    matchesEarlierTeaching(id,l,originals,oldQuiz)&&
+   l.safety===safety&&
     review.noSubstitute===true&&review.mq07Batch==='001_200'&&
     review.componentIds?.length===9&&
     review.componentIds.every((v,j)=>v===[
@@ -2378,6 +2374,34 @@ for(let i=0;i<50;i++){
   l.learningSupport={...l.learningSupport,nonWorkingDiagramWarning:false,
    nativeAcceptanceRequired:true,
    nativeReviewReason:'SC146_VIRTUAL_PT100_3WIRE_NO_LEAD_COMPENSATION_PHYSICAL_WINDOWS_ACCEPTANCE'};
+ }
+ // SC147: only the authored LM35 source, never the old conceptual outline.
+ if(i===25&&(l.project?.projectId==='tutorial-session-source-'+id||
+    review.titleTopologyStatus==='LM35_5V_ANALOG_ADC_SOURCE_ALIGNED'||
+    l.project?.components?.some(c=>c.id==='s1'&&c.mq07Lm35Model===true)||
+    l.kind==='wiring'&&l.project?.tutorialLesson?.id===id)){
+  const p=l.project,parts=[['ps','arduino-bench-supply','G1'],['s1','arduino-lm35','B1'],['u1','arduino-uno','ARD1']],
+   routes=['ps/P>s1/VCC','ps/M>s1/GND','ps/P>u1/5V','ps/M>u1/GND','s1/AO>u1/A0'],
+   roles=['DC+','0V','DC+','0V','SIGNAL'],colors=['#8b5a2b','#111827','#8b5a2b','#111827','#43a047'],
+   pair=w=>w?.from?.c+'/'+w?.from?.p+'>'+w?.to?.c+'/'+w?.to?.p,
+   model=review.mq07Lm35Arduino,sketch='int adc=0;float voltage=0;float tempC=0;void setup(){}void loop(){adc=analogRead(A0);voltage=adc*5.0/1023.0;tempC=voltage*100.0;delay(1);}',
+   flags=['physicalAcceptance','simulationAcceptance','visualAcceptance','windowsVisualAcceptance','independentPedagogicalAcceptance','manufacturerCalibrationVerified','physicalSafetyAccepted','nativeDynamicAcceptance','manufacturerGeometryAccepted'],
+   canonicalTeaching=["Yalnız sanal 5 V LM35 sıcaklık ölçümü: sensör 10 mV/°C analog gerilim üretir ve Arduino UNO A0 üzerinde 10-bit analogRead ile sıcaklık hesaplanır.","Sadece sanal Arduino laboratuvarı: G1 5 VDC masa kaynağı P/+ ucu LM35 VCC ve UNO 5V ucuna, G1 M/0 V ucu LM35 GND ve UNO GND ucuna bağlanır. Sensör AO/OUT terminali UNO A0 analog girişine ayrı bir kabloyla bağlıdır. Yalnız bu dersteki MQ07 LM35 sayısal modelinde çıkış gerilimi Vout=temperature(°C)×0,010 V olarak hesaplanır; eğitim aralığı 0–125 °C, ADC referansı 5,00 V, beklenen ADC kodu round(Vout/5×1023). 0 °C→0 V→0, 25 °C→0,25 V→51, 50 °C→0,50 V→102, 100 °C→1,00 V→205, 125 °C→1,25 V→256. UNO sketch analogRead(A0) değerini adc değişkeninde tutar; voltage=adc×5/1023, tempC=voltage×100 ile yaklaşık sıcaklığı hesaplar. Arduino kodu A0 ADC kuantalaması nedeniyle hesaplanan sıcaklık ideal sensör ayarından biraz farklı olabilir. G1 sanal 5 V besleme, VCC ya da GND bağlantısı hatalıysa LM35 analog sıcaklık modeli enerjisiz sayılır ve ADC 0 okur; AO–A0 kablosu koparsa A0 kaynaktan veri alamaz. Sensor arayüzündeki arduinoValue değeri bu ders için °C sıcaklıktır, ham ADC kodu DEĞİLDİR. Başka Arduino temperature sensörleri veya normal analog modül ADC davranışları değiştirilmez. Sensörün gerçek akım sınırlaması, ADC gürültüsü, besleme toleransı, üretici sıcaklık doğruluğu, uç termal kayıpları ve donanım kalibrasyonu modellenmemiştir. Bu yalnız bilgisayar simülasyonudur; fiziksel elektrik devresi kurulum yönergesi değildir.","Sanal LM35 sıcaklığının 10 mV/°C gerilimine ve UNO 10 bit A0 ADC sayısına dönüşmesini, ortak 5 V referansın zorunluluğunu ve açık AO/VCC/GND kablosundaki sıfır ölçümünü ayırmak.",["Sanal 5 VDC G1 kaynağının +/0 V hatlarını LM35 VCC/GND ve UNO 5V/GND ile karşılaştır.","LM35 AO/OUT kablosunun gerçek UNO A0 girişine bağlı olduğunu göster.","Arduino sketch içinde analogRead(A0), adc, voltage ve tempC değişkenlerini incele.","LM35 arduinoValue ayarını 0 °C seç ve 0 V / ADC 0 okunduğunu gözle.","25 °C seç, 0,25 V ve ADC yaklaşık 51 değerini karşılaştır.","50 °C seç, 0,50 V ve ADC yaklaşık 102 değerini karşılaştır.","100 °C seç, 1,00 V ve ADC yaklaşık 205 değerini karşılaştır.","Yalnız yazılım içinde AO, VCC ya da GND kablosunu ayır; ADC’nin ölçümü neden kaybettiğini ve bunun gerçek ürün kalibrasyonu olmadığını açıkla."],"Sanal LM35 25 °C ve UNO 5 V ADC referansındayken doğru A0 okuması nedir?",["Yaklaşık 0,25 V ve ADC kodu 51.","Yaklaşık 25 V ve ADC kodu 1023.","Sıcaklık direnç gibi 25 Ω olur."],0,"LM35 sanal modeli 10 mV/°C, UNO A0 5 V / 1023 kod ölçeklemesi kullanır.","Yalnız yazılım sanal 5 V Arduino/LM35 deneyi. Gerçek donanım, üretici kalibrasyonu veya fiziksel güvenlik kabulü yapılmadı.",[["ps","arduino-bench-supply","5 VDC kaynak","Devrenin çalışması için gerekli elektrik enerjisini sağlar."],["s1","arduino-lm35","LM35","Başlığın anlattığı gerçek eleman veya kavramı başka bir cihazla karıştırmadan doğrudan temsil eder."],["u1","arduino-uno","Arduino UNO R3","Başlığın anlattığı gerçek eleman veya kavramı başka bir cihazla karıştırmadan doğrudan temsil eder."]],[["+5 V → LM35 VCC","LM35 sensör beslemesidir.","1.5"],["0 V → LM35 GND","Sensör referansıdır.","1.5"],["+5 V → UNO 5V","UNO ve sensör aynı 5 V kaynağı paylaşır.","1.5"],["0 V → UNO GND","Ortak analog referanstır.","1.5"],["LM35 OUT → A0","10 mV/°C analog sıcaklık sinyali A0 girişinde okunur.","1.5"]],["5 VDC kaynak","LM35","Arduino UNO R3"]],
+   teachingMatches=JSON.stringify([l.summary,l.explanation,l.learningGoal,l.beginnerSteps,l.quiz?.question,l.quiz?.options,l.quiz?.answer,l.quiz?.why,l.safety,l.materials?.map(m=>[m.componentId,m.typeId,m.label,m.why]),p?.wires?.map(w=>[w.tutorialHint,w.tutorialWhy,w.size]),p?.components?.map(c=>c.label)])===JSON.stringify(canonicalTeaching),
+   valid=teachingMatches&&l.kind==='wiring'&&l.workspaceMode==='arduino'&&p?.workspaceMode==='arduino'&&p.projectId==='tutorial-session-source-'+id&&p.tutorialLesson?.id===id&&p.referenceOnly!==true&&p.components?.length===3&&p.wires?.length===5&&p.junctions?.length===0&&l.steps?.length===5&&l.materials?.length===3&&l.beginnerSteps?.length===8&&
+    p.components.every((c,j)=>c.id===parts[j][0]&&c.typeId===parts[j][1]&&c.ref===parts[j][2])&&
+    p.components[0].dcVoltage===5&&p.components[1].mq07Lm35Model===true&&p.components[1].arduinoValue===25&&p.components[2].arduinoSketch===sketch&&
+    p.colorRoles?.['#8b5a2b']==='DC+'&&p.wires.every((w,j)=>pair(w)===routes[j]&&w.role===roles[j]&&w.color===colors[j]&&!w.mechanical&&!w.probeLead)&&
+    l.steps.every((w,j)=>pair(w)===routes[j]&&w.role===roles[j]&&w.color===colors[j]&&w.hint===p.wires[j].tutorialHint&&w.why===p.wires[j].tutorialWhy)&&
+    l.materials.every((m,j)=>m.componentId===parts[j][0]&&m.typeId===parts[j][1]&&m.label===p.components[j].label)&&
+    review.noSubstitute===true&&review.mq07Batch==='001_200'&&review.titleTopologyStatus==='LM35_5V_ANALOG_ADC_SOURCE_ALIGNED'&&review.titleTopologyIssue===null&&review.componentIds?.length===3&&review.componentIds.every((v,j)=>v===parts[j][1])&&
+    model?.supplyV===5&&model.referenceV===5&&model.millivoltPerC===10&&model.adcBits===10&&model.temperatureMinC===0&&model.temperatureMaxC===125&&model.physicalCalibrated===false&&model.fullNodeSuiteExecuted===false&&model.voltageAndGndWiresChecked===true&&model.sourceV8ScenariosPassed===10&&
+    flags.every(k=>review[k]===undefined||review[k]===false)&&l.practiceGuide?.virtualOnly===true&&l.practiceGuide.fullyRich===false&&l.practiceGuide.physicalTestAccepted===false&&l.practiceGuide.pedagogicalAcceptance===false&&l.topicReview?.simulationAcceptance===false&&l.topicReview?.visualAcceptance===false&&l.quiz?.answer===0;
+  if(!valid)throw Error('SC147 canonical LM35 three-part five-wire source or acceptance changed; review required');
+  l.beginnerSteps=[...l.beginnerSteps,'125 °C sanal üst sınırda 1,25 V ve ADC 256 gözle.','AO/A0 ile 5 V veya 0 V hatlarını birleştirme; sanal ölçüm geçersiz olur.','Beş ayrı hattı tek tek aç; ADC 0 ile geçerli 0 °C ölçümünü geçerlilik uyarısından ayır.','Bu ideal yazılım modeli gerçek sensör ve ADC kalibrasyonu, Windows/Edge veya fiziksel güvenlik kabulü değildir.'];
+  l.practiceGuide={...l.practiceGuide,fullyRich:true,steps:[...l.steps.map((s,j)=>'Kaynak bağlantısı '+(j+1)+': '+pair(s).replace('>',' → ')+' ('+s.role+'). '+s.why),'0/25/50/100/125 °C: ADC 0/51/102/205/256.','AO/A0 şöntü veya beş kablodan biri açık ise ADC geçersiz; 0 °C ile aynı değildir.','Farklı Kaydet ile düzenlenebilir kopyada dene; fiziksel kabul yok.']};
+  l.pedagogyReview={...review,version:'20261202-sc147-lm35-virtual1',...Object.fromEntries(flags.map(k=>[k,false]))};
+  l.learningSupport={...l.learningSupport,nativeAcceptanceRequired:true,visualAcceptanceRequired:true,nativeReviewReason:'SC147_VIRTUAL_LM35_NO_PHYSICAL_WINDOWS_ACCEPTANCE'};
  }
 }
 L._next50Guidance=true;

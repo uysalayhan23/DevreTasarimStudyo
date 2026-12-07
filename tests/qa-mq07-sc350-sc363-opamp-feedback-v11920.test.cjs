@@ -153,7 +153,9 @@ test('SC355/357 series input feed makes noninverting DC sweep measurable without
  for(const id of ['opamp-apps-outline-026','opamp-apps-outline-028']){
   const l=L.byId[id],p=l.project,rs=p.components.find(c=>c.id==='rs');
   assert.equal(rs?.typeId,'resistor');assert.equal(rs.resistance,47000);
-  assert.equal(p.wires.length,12);assert.equal(l.steps.length,12);
+  assert.equal(p.wires.length,14);assert.equal(l.steps.length,14);
+  assert.ok(edge(p,'u1','5','g1','M')&&edge(p,'u1','7','u1','6'));
+  assert.equal(l.pedagogyReview.nativeIdealOpampDcTargetedPass,true);
   assert.equal(l.pedagogyReview.titleTopologyStatus,'REVIEW');
   assert.equal(l.pedagogyReview.nativeDynamicAcceptance,false);
   assert.ok(edge(p,'g1','P','rs','1')&&edge(p,'in','1','rs','2'));

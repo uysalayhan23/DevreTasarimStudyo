@@ -39,12 +39,17 @@ const specs=[
   'Kartta C1 ve C2 artık ayrı 10 nF örnek bileşenlerdir. Gerçek Colpitts salınımı için aktif kutuplama, kapalı geri besleme, besleme ve ölçüm gerekir; hiçbir terminal henüz bağlanmamıştır.',
   ['Bobinin rezonans ağındaki görevini, C1/C2 kapasitif bölücü görevinden ayır.','İki kondansatörü ayrı malzeme olarak bul; 10 nF yalnız eğitsel örnektir.','Bu kartın kablosu olmadığından hesaplanmış salınım veya fiziksel BD139 kabulü çıkarma.']]
 ];
-for(const [suffix,issue,types,question,options,why,steps] of specs){
+// Production Batch N owns these exact prior quizzes; AD may specialize only these known inputs.
+const batchN={"054":["Demodülasyonun amacı nedir?","Taşıyıcıdaki bilgiyi geri elde etmek","Besleme gerilimini sıfırlamak","Her sinyali yalnız DC yapmak"],"055":["FM vericisi bilgiyi nasıl kodlar?","Taşıyıcının frekansını değiştirerek","Her zaman yalnız genliği artırarak","Sinyal üretecini kapatarak"],"056":["FM verici denemesinde hangi sonuç doğrulanmalıdır?","Bilginin taşıyıcı frekansı etkilemesi","Yalnız LED renginin değişmesi","Her frekansın sıfır olması"],"057":["FM alıcısında bilgi hangi değişimden çıkarılır?","Frekans değişiminden","Kablo renginden","Direnç gövdesinin boyasından"],"058":["FM alıcıda demodülasyon hangi amaçla yapılır?","Frekans değişimindeki bilgiyi elde etmek","Antenin boyunu ölçmek","Taşıyıcıyı sürekli sıfırlamak"]};
+const genericOptions=['Osilatör üretimi ve filtrenin frekansa bağlı aktarımı farklı işlevlerdir.','Her filtre kendi başına osilatördür.','Filtre davranışı frekansa bağlı değildir.'];
+const exactQuiz=(q,question,options,why)=>q&&Object.keys(q).length===4&&q.question===question&&q.answer===0&&JSON.stringify(q.options)===JSON.stringify(options)&&q.why===why;
+function verify(suffix,issue,types){
  const id='oscillator-filter-apps-outline-'+suffix,l=L.byId[id];
- if(!l||l.topicId!=='oscillator-filter-apps'||l.kind!=='quiz'||l.project?.referenceOnly!==true||
-    l.project?.components?.length!==types.length||l.project?.wires?.length!==0||l.steps?.length!==0)
+ if(!l||l.id!==id||l.topicId!=='oscillator-filter-apps'||l.kind!=='quiz'||l.project?.referenceOnly!==true||
+    l.project?.components?.length!==types.length||l.project?.wires?.length!==0||l.project?.junctions?.length!==0||l.steps?.length!==0||l.materials?.length!==types.length||
+    l.project.projectId!=='tutorial-session-source-'+id||l.project.tutorialLesson?.id!==id)
    throw Error('Concept card topology changed '+id);
- if(l.project.components.some((c,i)=>c.typeId!==types[i]))throw Error('Concept material source changed '+id);
+ if(l.project.components.some((c,i)=>c.typeId!==types[i]||c.id!=='pg'+i||c.ref!=='X'+(i+1)||l.materials[i]?.componentId!==c.id||l.materials[i]?.typeId!==c.typeId))throw Error('Concept material source changed '+id);
  if(issue){
    if(l.pedagogyReview?.titleTopologyIssue!==issue||l.pedagogyReview?.titleTopologyStatus!=='REVIEW')
      throw Error('Previously open modulation issue unexpectedly resolved '+id);
@@ -53,8 +58,19 @@ for(const [suffix,issue,types,question,options,why,steps] of specs){
  }else if(l.pedagogyReview?.independentPedagogicalAcceptance===true||l.pedagogyReview?.physicalAcceptance===true)
    throw Error('Reference-only acceptance unexpectedly changed '+id);
  const oldQuestion='“'+l.title+'” konusunda hangi temel teknik ilke doğrudur?';
- if(l.quiz?.question!==oldQuestion||l.quiz?.answer!==0||l.quiz?.options?.length!==3)
+ for(const record of [l.pedagogyReview,l.topicReview,l.practiceGuide])
+   if(Object.entries(record||{}).some(([k,v])=>/(Acceptance|Accepted)$/.test(k)&&v===true))throw Error('Protected acceptance differs '+id);
+ const prior=batchN[suffix],guide=l.practiceGuide;
+ const known=prior&&L._practiceGuideBatchN===true&&guide?.version==='practice-n1'&&guide.method==='reference-only'&&guide.virtualOnly===true&&guide.physicalTestAccepted===false&&guide.pedagogicalAcceptance===false&&
+   exactQuiz(l.quiz,prior[0],prior.slice(1),prior[1]+'. Kartın sorusu teoriyi yoklar; elektriksel native veya fiziksel kabul kanıtı değildir.');
+ if(!known&&!exactQuiz(l.quiz,oldQuestion,genericOptions,'İlgili temel ilke: '+genericOptions[0]+' Bu soru bir fiziksel testin veya özgün kaynak ayrıntılarının yerine geçmez.'))
    throw Error('Previously specialized concept question - preserve '+id);
+ if(suffix==='060'&&(l.project.components[2]?.typeId!=='capacitor'||l.project.components.some(c=>c.id==='colpitts-c2')||l.materials.length!==3||!l.materials.some(m=>m.componentId===l.project.components[2].id)))
+   throw Error('Colpitts concept source cannot be repaired safely: '+id);
+}
+for(const [suffix,issue,types] of specs)verify(suffix,issue,types);
+for(const [suffix,issue,types,question,options,why,steps] of specs){
+ const id='oscillator-filter-apps-outline-'+suffix,l=L.byId[id];
  if(suffix==='060'){
    const oldCap=l.project.components[2],p=l.project;
    if(oldCap?.typeId!=='capacitor'||p.components.some(c=>c.id==='colpitts-c2')||

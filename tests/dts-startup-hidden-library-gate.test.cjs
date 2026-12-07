@@ -33,11 +33,11 @@ test('appearance/norm changes still rebuild current card thumbnails and filters'
  assert.match(s,/libraryPreviews\.render\(els\.library,byId,previewSvg\)/);
 });
 test('dashboard resume uses showEditor and therefore hydrates any deferred catalog',()=>{
- assert.match(studio(),/\$\('#resumeProject'\)\.onclick=\(\)=>\{showEditor\(\)/);
+ assert.match(studio(),/\$\('#resumeProject'\)\.onclick=\(\)=>\{if\(fileBusy\(\)\)return;showEditor\(\)/);
 });
 test('offline cache revisions cover both startup files',()=>{
- const h=html();assert.ok(h.includes('app.js?rev=20261029-hidden-catalog1'));
- assert.ok(h.includes('studio.js?rev=20261029-hidden-catalog1'));
+ const h=html();assert.ok(h.includes('app.js?rev=20261205-energy17-energy22-merge1'));
+ assert.ok(h.includes('studio.js?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1'));
 });
 test('unmodified electrical catalog remains a full set of 703 entries',()=>{
  const before=global.window;global.window=global;require('../dist/library.js');

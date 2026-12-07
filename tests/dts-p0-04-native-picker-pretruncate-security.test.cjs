@@ -7,12 +7,12 @@ const project=(id='source',name='Test Tesisat Devrem')=>({version:7,projectId:id
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 function fixture({files={},requested='DTS_P004_YENI_DENEME_01.odsdevre',race=null,permission='granted'}={}){
   const contents=new Map(Object.entries(files));
-  const handles=new Map();let pickerCalls=0,writes=0;
+  const handles=new Map(),stamps=new Map();let pickerCalls=0,writes=0;
   const fileHandle=name=>{
     if(handles.has(name))return handles.get(name);
     const handle={name,kind:'file',
-      async getFile(){const data=contents.get(name)||'';return {size:Buffer.byteLength(data),lastModified:1,text:async()=>data}},
-      async createWritable(){return {write:async value=>{writes++;contents.set(name,value)},close:async()=>{},abort:async()=>{}}},
+      async getFile(){const data=contents.get(name)||'';return {size:Buffer.byteLength(data),lastModified:stamps.get(name)||1,text:async()=>data}},
+      async createWritable(){let staged;return {write:async value=>{writes++;staged=value},close:async()=>{contents.set(name,staged);stamps.set(name,(stamps.get(name)||1)+1)},abort:async()=>{}}},
       async isSameEntry(other){return this===other}
     };
     handles.set(name,handle);return handle;

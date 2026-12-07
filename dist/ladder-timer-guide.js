@@ -26,8 +26,10 @@
   })
  });
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+ const validType=type=>typeof type==='string'&&Object.prototype.hasOwnProperty.call(DATA,type);
  function describe(type,presetMs){
-  const entry=DATA[type];if(!entry)return null;
+  if(!validType(type))return null;
+  const entry=DATA[type];
   const ms=Number.isInteger(presetMs)&&presetMs>=1&&presetMs<=600000?presetMs:null;
   return {...entry,type,ms};
  }
@@ -65,7 +67,8 @@
   return points.map(([t,v],i)=>(i?'L':'M')+timeX(t)+' '+Math.round((low-(low-high)*v)*10)/10).join(' ');
  }
  function timingDiagram(type,presetMs){
-  const sample=TIME_LINES[type];if(!sample)return '';
+  if(!validType(type))return '';
+  const sample=TIME_LINES[type];
   const pt=Number.isInteger(presetMs)&&presetMs>0&&presetMs<=600000?
    'PT = '+presetMs+' ms':'PT = ayarlanan süre';
   const a=timeX(sample.start),b=timeX(sample.end),center=Math.round((a+b)/2);

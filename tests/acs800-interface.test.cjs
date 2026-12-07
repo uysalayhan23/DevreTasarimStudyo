@@ -8,7 +8,7 @@ test('ACS800 sidebar opens a working parameter window; live body/panel touches w
   a.$('[data-acs800-tab="parameters"]').click();a.$('#acs800Search').value='22.02';a.$('#acs800Search').emit('input');const input=a.$('[data-acs800-param="22.02"]');input.value='5';input.emit('change');assert.equal(E.getProject().components.find(c=>c.id==='v').acs800.params['22.02'],5);
   a.$('#acs800Search').value='99.06';a.$('#acs800Search').emit('input');const locked=a.$('[data-acs800-param="99.06"]');locked.value='100';locked.emit('change');assert.equal(locked.value,'141');assert.equal(a.$('#acs800Error').hidden,false);
   a.$('#acs800Close').click();down(a,comp(a,'v').querySelector('[data-acs800-action="stop"]'));assert.equal(E.running,true);assert.equal(E.getProject().components.find(c=>c.id==='v')._acs800.hz,0);
-  down(a,comp(a,'v').querySelector('[data-port="X21:3"]'));assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/canlı uygulanıyor/i);
+  const beforeTerminalTouch=JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to]));down(a,comp(a,'v').querySelector('[data-port="X21:3"]'));assert.equal(JSON.stringify(E.getProject().wires.map(w=>[w.id,w.from,w.to])),beforeTerminalTouch);assert.equal(E.running,true);assert.equal(a.$('#safetyModal').hidden,true);assert.match(a.$('#statusText').textContent,/Simülasyon çalışıyor\s*·\s*Kablo \/ terminal işlemi engellendi/i);
  }
 });
 test('native CDP parameter button, keyboard controls and hardware jumper edits retain editor safety',()=>{

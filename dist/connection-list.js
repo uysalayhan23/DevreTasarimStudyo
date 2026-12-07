@@ -62,11 +62,12 @@
    // A duplicated terminal identity is ambiguous and must not be exported as
    // if it identified one unique physical/electrical connection.
    const matching=Array.isArray(def?.pins)?def.pins.filter(q=>q&&String(q.id)===p):[];
-   if(matching.length!==1)return null;
+   if(matching.length!==1||matching[0].mechanical)return null;
    return {id:c,ref:text(item.ref),pin:p,key:JSON.stringify(['c',c,p])};
   }
   for(const wire of wires){
-   if(wire?.probeLead)continue;
+   // Measurement leads and mechanical shaft couplings are not electrical conductors.
+   if(wire?.probeLead||wire?.role==='MEASURE'||wire?.mechanical||wire?.role==='MECHANICAL')continue;
    const id=identity(wire?.id);
    if(!id||seenWires.has(id)){errors.push('Eksik veya tekrarlı kablo kimliği.');continue}
    seenWires.add(id);

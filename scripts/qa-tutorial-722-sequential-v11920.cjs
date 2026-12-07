@@ -20,9 +20,9 @@ const state=(p,defs)=>JSON.stringify(p.components.filter(c=>{
 }).map(c=>[c.id,!!c._active,!!c._powered,
  Number(c._currentValue)||0,!!c._lampActive,c._spin||0,
  c._meter?.value??null,c._meter?.display??null,c._voltageValue??null]));
-function audit({L=QA.curriculum(),defs=QA.catalog(),solver=Simulation}={}){
+function audit({L=QA.legacyCurriculum(),defs=QA.catalog(),solver=Simulation}={}){
  const scope=Scope.summarize(L.lessons);
- const report={qa:'MQ-12 native electrical candidate sequential stability',source:'current repo source',scope,rawWireCount:scope.rawWireCount,
+ const report={qa:'MQ-12 native electrical candidate sequential stability',source:'legacy-or-explicit-fixture',scope,rawWireCount:scope.rawWireCount,
   lessonCount:L.lessons.length,withWires:0,checkedInitial:0,checkedChanged:0,checkedRestored:0,
   stableInitial:0,stableChanged:0,stableRestored:0,controls:0,observedOutputChanges:0,
   noControl:0,noControlLessons:[],missingDefinitionLessons:[],unsupportedActuatorLessons:[],passiveLessons:[],unresponsiveControls:[],solverFailures:[],restorationChecked:0,restorationFailures:[],missingDefinitions:[],failures:[],
@@ -120,11 +120,16 @@ function audit({L=QA.curriculum(),defs=QA.catalog(),solver=Simulation}={}){
  report.behaviorStatus=report.classificationComplete&&report.stabilityStatus==='PASS'&&report.responseStatus==='PASS'&&report.restorationStatus==='PASS'&&report.noControl===0?'PASS':'REVIEW';
  return report;
 }
-function main(){
- const r=audit(),folder=path.join(ROOT,'build');
+async function runtimeAudit(options={}){
+ return require('./qa-runtime-curriculum-v11920.cjs').auditRuntimeWith(L=>audit({L}),options);
+}
+async function main(){
+ let r;try{r=await runtimeAudit()}catch(e){r={source:'actual-index-bootstrap',stabilityStatus:'FAIL',loadError:String(e.message||e)}}
+ const folder=path.join(ROOT,'build');
  fs.mkdirSync(folder,{recursive:true});
  const file=path.join(folder,'qa-tutorial-722-sequential-report.json');
  fs.writeFileSync(file,JSON.stringify(r,null,2)+'\n','utf8');
+ if(r.loadError){console.error(r.loadError);process.exitCode=1;return r}
  console.log(JSON.stringify({file,stability:r.stabilityStatus,behavior:r.behaviorStatus,
   lessons:r.withWires,phases:r.checkedInitial+r.checkedChanged+r.checkedRestored,
   outputs:r.behaviorCoverage,classificationCoverage:r.classificationCoverage,classificationComplete:r.classificationComplete,actuationCoverage:r.actuationCoverage,noControl:r.noControl,noControlLessons:r.noControlLessons,missingDefinitionLessons:r.missingDefinitionLessons,unsupportedActuatorLessons:r.unsupportedActuatorLessons,passiveLessons:r.passiveLessons,solverFailures:r.solverFailures.length,responseStatus:r.responseStatus,restorationStatus:r.restorationStatus,restorationCoverage:r.restorationCoverage,restorationChecked:r.restorationChecked,restorationFailures:r.restorationFailures.length,failures:r.failures.length,unresponsive:r.unresponsiveControls}));
@@ -132,5 +137,5 @@ function main(){
  if(r.behaviorStatus!=='PASS')process.exitCode=1;
  return r;
 }
-if(require.main===module)main();
-module.exports={audit,main};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={runtimeAudit,audit,main};

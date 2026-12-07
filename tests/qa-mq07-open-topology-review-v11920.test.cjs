@@ -34,9 +34,12 @@ test('MQ-07 review ledger has exactly 47 still-open title/topology defects',()=>
 });
 test('remaining review-only lesson cannot be accidentally accepted as functional wiring',()=>{
  const {api,notices}=browserContract();
- const r=review.find(x=>x.reason==='NO_WIRED_CIRCUIT'&&L.byId[x.id].project.wires.length>0);
- assert.ok(r,'expected one probe/reference-only wired review');
- const l=L.byId[r.id],p=JSON.parse(JSON.stringify(l.project)),wires=JSON.stringify(p.wires);
+ // The historical review ledger still contains repaired lessons. Use an exact live
+ // reference-only source, and assert the active review reason before exercising the guard.
+ const l=L.byId['sensor-analog-apps-src-15'];
+ assert.equal(l.pedagogyReview.titleTopologyIssue,'NO_WIRED_CIRCUIT');
+ assert.equal(l.kind,'quiz');assert.ok(l.project.wires.length>0,'expected reference/probe wires');
+ const p=JSON.parse(JSON.stringify(l.project)),wires=JSON.stringify(p.wires);
  p.tutorialLesson={id:l.id,phase:'rebuild',step:0,lastFeedback:''};
  assert.equal(api.allowsGuidedWiring(p),false);
  api.startRebuild(p);

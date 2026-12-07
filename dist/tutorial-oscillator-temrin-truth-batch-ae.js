@@ -40,8 +40,31 @@ const rows=[
   'Kaynakta tek BD139, bir buton ve iki direnç bulunur: periyodik iki-BJT osilatör veya ölçülmüş dalga yoktur. Kilitli sanal iki-BD139 kararsız model başka derstedir.',
   ['Q1 anahtarlama davranışıyla iki transistörün dönüşümlü anahtarlamasını ayır.','İkinci BD139 ve çapraz zamanlama kondansatörünün eksikliğini belirle.','Önceden doğrulanmış ideal iki-BD139 frekansını bu farklı kaynağın ölçümü gibi sunma.']]
 ];
-for(const [suffix,types,question,options,why,guide] of rows){
+// N already installed the locked SC725–727 two-transistor models. Verify the
+// exact authored electrical graph and acceptance limits, and never rewrite them.
+const locked={"065":{"n":725,"type":"mono","lines":[["g","P","rc1","1"],["rc1","2","q1","C"],["g","P","rc2","1"],["rc2","2","q2","C"],["q1","E","g","M"],["q2","E","g","M"],["g","P","rb2","1"],["rb2","2","q2","B"],["q2","C","rfb","1"],["rfb","2","q1","B"],["q1","C","c1","1"],["c1","2","q2","B"],["g","P","s1","13"],["s1","14","rtr","1"],["rtr","2","q1","B"],["q1","B","rpd","1"],["rpd","2","g","M"]],"quiz":{"question":"Tek kararlı devrede tetiklemeden sonra ne olur?","options":["Kısa süre sonra başlangıç durumuna döner.","Sürekli iki yönde sayar.","Giriş olmadan motoru hızlandırır."],"answer":0,"why":"Bu üç farklı devrede buton tetiklemesi, bellek ve sürekli salınım aynı şey değildir."},"guide":{"version":"practice-n1","method":"virtual-circuit-check","heading":"Tek kararlı: butona basınca kısa süreli darbe","virtualOnly":true,"canonicalGraphUnchanged":false,"physicalTestAccepted":false,"pedagogicalAcceptance":false,"fullyRich":false,"steps":["5 V kaynak ve iki BD139 transistörün B/C/E terminallerini bul.","Kollektör dirençlerini, C1 kondansatörünü ve geri besleme kolunu sırayla bağla.","S1 butonuna bas: Q1 etkin, Q2 pasif olur.","Yaklaşık 0,693 saniye sonra Q1 söner, Q2 etkinleşir. Kablo koparsa darbe geçersiz olur."],"observations":["SET düğmesi Q1 iletimini yaklaşık 0,693 saniye sürdürür; süre dolunca iki BD139 başlangıç durumuna döner.","Native model, yalnız doğru 5 V kaynak ve eksiksiz RC grafiğinde davranış üretir.","Kopuk kablo, gerçek donanım ve 3D görsel kabulü bağımsız takip edilir."],"repairModel":"SC725-TWO-BD139-MONO-RC-V1"}},"066":{"n":726,"type":"bistable","lines":[["g","P","rc1","1"],["rc1","2","q1","C"],["g","P","rc2","1"],["rc2","2","q2","C"],["q1","E","g","M"],["q2","E","g","M"],["q1","C","rfb1","1"],["rfb1","2","q2","B"],["q2","C","rfb2","1"],["rfb2","2","q1","B"],["g","P","sset","13"],["sset","14","rset","1"],["rset","2","q1","B"],["g","P","sreset","13"],["sreset","14","rreset","1"],["rreset","2","q2","B"]],"quiz":{"question":"Çift kararlı devre SET butonu bırakılınca ne yapar?","options":["Son durumu korur.","Her zaman hemen sıfıra döner.","Sürekli frekans üretir."],"answer":0,"why":"Bu üç farklı devrede buton tetiklemesi, bellek ve sürekli salınım aynı şey değildir."},"guide":{"version":"practice-n1","method":"virtual-circuit-check","heading":"Çift kararlı: SET ve RESET ile durumu sakla","virtualOnly":true,"canonicalGraphUnchanged":false,"physicalTestAccepted":false,"pedagogicalAcceptance":false,"fullyRich":false,"steps":["5 V beslemeyi ve iki BD139 kollektör direncini bağla.","Kollektörleri çapraz geri besleme dirençleriyle karşı transistörlerin beyzine bağla.","SET tuşuna basıp bırak: Q1 durumu korunur.","RESET tuşuna bas: Q2 etkinleşir. Aynı anda SET ve RESET basılması geçerli komut değildir."],"observations":["Çapraz kolektör-beyz geri beslemesi iki BD139 ile iki kararlı durumu oluşturur. SET ve RESET ayrı butonlardır.","Native model, yalnız doğru 5 V kaynak ve eksiksiz RC grafiğinde davranış üretir.","Kopuk kablo, gerçek donanım ve 3D görsel kabulü bağımsız takip edilir."],"repairModel":"SC726-TWO-BD139-BISTABLE-RC-V1"}},"067":{"n":727,"type":"astable","lines":[["g","P","rc1","1"],["rc1","2","q1","C"],["g","P","rc2","1"],["rc2","2","q2","C"],["q1","E","g","M"],["q2","E","g","M"],["g","P","rb1","1"],["rb1","2","q1","B"],["g","P","rb2","1"],["rb2","2","q2","B"],["q1","C","c1","1"],["c1","2","q2","B"],["q2","C","c2","1"],["c2","2","q1","B"]],"quiz":{"question":"Kararsız multivibratörde hangi davranış beklenir?","options":["İki transistör dönüşümlü iletime geçer.","SET olmadan durum değişmez.","Sadece bir kez darbe verir."],"answer":0,"why":"Bu üç farklı devrede buton tetiklemesi, bellek ve sürekli salınım aynı şey değildir."},"guide":{"version":"practice-n1","method":"virtual-circuit-check","heading":"Kararsız: iki transistör sırayla çalışır","virtualOnly":true,"canonicalGraphUnchanged":false,"physicalTestAccepted":false,"pedagogicalAcceptance":false,"fullyRich":false,"steps":["İki BD139, iki kondansatör ve dört direnci yerleştir.","Q1 kollektöründen C1 ile Q2 beyzine; Q2 kollektöründen C2 ile Q1 beyzine bağla.","Sanal zamanı ilerlet: yaklaşık 0,693 saniyede etkin transistör değişir.","Bir RC kolunu kopar: periyodik geçiş kaybolur."],"observations":["İki çapraz RC kolu BD139 transistörlerini yaklaşık 0,72 Hz ile dönüşümlü sürer; ayrı bir buton gerekmez.","Native model, yalnız doğru 5 V kaynak ve eksiksiz RC grafiğinde davranış üretir.","Kopuk kablo, gerçek donanım ve 3D görsel kabulü bağımsız takip edilir."],"repairModel":"SC727-TWO-BD139-ASTABLE-RC-V1"}}};
+function verifyRepaired(l,id,s){
+ const p=l.project,r=l.pedagogyReview,g=l.practiceGuide,marker='SC'+s.n+'-TWO-BD139-'+s.type.toUpperCase()+'-RC-V1';
+ const reject=()=>{throw Error('Previously repaired two-BD139 source changed '+id)};
+ if(L._practiceGuideBatchN!==true||l.id!==id||l.topicId!=='oscillator-filter-apps'||l.kind!=='wiring'||p?.referenceOnly===true||p?.tutorialLesson?.id!==id||p.junctions?.length!==0||r.scBjtRcRealCircuitRepair!==marker||r.titleTopologyStatus!=='REVIEW'||r.titleTopologyIssue!=='WINDOWS_3D_AND_PHYSICAL_RC_ACCEPTANCE_PENDING'||r.realWiredCircuit!==true||!['nativeDynamicAcceptance','physicalAcceptance','windowsVisualAcceptance','independentPedagogicalAcceptance'].every(k=>r[k]===false))reject();
+ for(const record of [r,l.topicReview,g])if(Object.entries(record||{}).some(([k,v])=>/(Acceptance|Accepted)$/.test(k)&&v===true))reject();
+ const ids=[...new Set(s.lines.flatMap(w=>[w[0],w[2]]))];
+ if(p.components?.length!==ids.length||p.wires?.length!==s.lines.length||l.steps?.length!==s.lines.length||l.materials?.length!==ids.length)reject();
+ for(let i=0;i<ids.length;i++){
+  const part=ids[i],c=p.components[i],type=part==='g'?'arduino-bench-supply':part==='q1'||part==='q2'?'bd139-npn':part.startsWith('c')?'capacitor':part.startsWith('s')?'push-no':'resistor';
+  if(c.id!==part||c.ref!==part.toUpperCase()||c.typeId!==type||l.materials[i]?.id!==part)reject();
+  if(type==='arduino-bench-supply'&&c.dcVoltage!==5||type==='resistor'&&c.resistance!==(part.startsWith('rc')?1000:10000)||type==='capacitor'&&c.capacitance!==0.0001)reject();
+  if(type==='bd139-npn'&&(c.mq07StandaloneBjtMonostable!==(s.type==='mono')||c.mq07StandaloneBjtBistable!==(s.type==='bistable')||c.mq07StandaloneBjtAstable!==(s.type==='astable')))reject();
+ }
+ for(let i=0;i<s.lines.length;i++){
+  const [a,ap,b,bp]=s.lines[i],w=p.wires[i],step=l.steps[i];
+  if(w.id!=='sc'+s.n+'-rc-'+(i+1)||w.role!=='SIGNAL'||w.color!=='#43857f'||w.size!=='1.5'||w.points?.length!==0||w.from?.c!==a||w.from?.p!==ap||w.to?.c!==b||w.to?.p!==bp||step.from?.c!==a||step.from?.p!==ap||step.to?.c!==b||step.to?.p!==bp||step.role!==w.role||step.color!==w.color||step.size!==w.size)reject();
+ }
+ if(JSON.stringify(l.quiz)!==JSON.stringify(s.quiz)||JSON.stringify(g)!==JSON.stringify(s.guide))reject();
+}
+function verify(suffix,types){
  const id='oscillator-filter-apps-outline-'+suffix,l=L.byId[id];
+ if(locked[suffix]&&l?.pedagogyReview?.scBjtRcRealCircuitRepair!==undefined){verifyRepaired(l,id,locked[suffix]);return true;}
  if(!l||l.topicId!=='oscillator-filter-apps'||!l.project||l.project.components.length!==types.length||
     l.project.components.some((c,i)=>c.typeId!==types[i]))throw Error('Oscillator source changed '+id);
  const concept=Number(suffix)<=64,wires=concept?0:8;
@@ -59,6 +82,13 @@ for(const [suffix,types,question,options,why,guide] of rows){
    throw Error('Source quiz already customized '+id);
  if(l.pedagogyReview?.nativeDynamicAcceptance===true||l.pedagogyReview?.physicalAcceptance===true||
     l.pedagogyReview?.independentPedagogicalAcceptance===true)throw Error('Accepted source: preserve '+id);
+ return false;
+}
+const preserved=new Set();
+for(const [suffix,types] of rows)if(verify(suffix,types))preserved.add(suffix);
+for(const [suffix,types,question,options,why,guide] of rows){
+ if(preserved.has(suffix))continue;
+ const id='oscillator-filter-apps-outline-'+suffix,l=L.byId[id],concept=Number(suffix)<=64;
  const protectedData=JSON.stringify([l.project,l.steps,l.materials,l.kind,l.title,l.topicId]);
  l.quiz={question,options:[...options],answer:0,why};
  l.beginnerSteps=[...guide];
@@ -75,5 +105,13 @@ for(const [suffix,types,question,options,why,guide] of rows){
  if(protectedData!==JSON.stringify([l.project,l.steps,l.materials,l.kind,l.title,l.topicId]))
   throw Error('Oscillator graph/locked resource modified '+id);
 }
+// AH also encounters these same repaired lessons later in the loader. Reuse
+// the exact live verification (not a flag or a stale snapshot) at that boundary.
+Object.defineProperty(L,'_verifyNLockedBjtSource',{enumerable:false,configurable:false,writable:false,value:id=>{
+ const suffix=id.slice(-3),spec=locked[suffix];
+ if(!spec||id!=='oscillator-filter-apps-outline-'+suffix)throw Error('Unknown repaired two-BD139 source '+id);
+ verifyRepaired(L.byId[id],id,spec);
+ return true;
+}});
 L._oscillatorTemrinTruthBatchAE=true;
 })(typeof window==='undefined'?globalThis:window);

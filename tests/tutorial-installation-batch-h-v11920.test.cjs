@@ -47,7 +47,7 @@ test('source switch and button circuits retain expected distinct wiring',()=>{
  }
 });
 test('tutorial loader loads Batch H after canonical Batch G',()=>{
- const m=read('tutorial-mode.js'),h=read('tutorial-installation-batch-h.js'),a=m.indexOf("tutorial-timer-batch-g.js?v=1.19.20-timer-batch-g1"),b=m.indexOf("tutorial-installation-batch-h.js?v=1.19.20-installation-batch-h1");
+ const m=read('tutorial-mode.js'),h=read('tutorial-installation-batch-h.js'),a=m.indexOf("tutorial-timer-batch-g.js?v=1.19.20-timer-batch-g1-pedagogy1"),b=m.indexOf("tutorial-installation-batch-h.js?v=20261021-pedagogy-installation2");
  assert.ok(a>=0&&b>a);
  assert.match(m,/measurementUpgradeCard\(l,s,project\)\+noteHtml/);
  assert.doesNotMatch(h,/\.innerHTML|#viewport|#tutorialCoach|\.push\(W\(/);

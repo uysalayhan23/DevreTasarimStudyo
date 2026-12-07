@@ -178,6 +178,12 @@
     if(!row.simulation||!['component-runtime-mapped','unverified'].includes(row.simulation.status))return {ok:false,reason:'simulation'};
     if(!row.panel||!['ready','staged'].includes(row.panel.geometryStatus))return {ok:false,reason:'panel'};
     if(!row.quality||!Array.isArray(row.quality.blockers))return {ok:false,reason:'quality'};
+    // A structurally valid record must not certify contradictory evidence.
+    if(row.visual.promotionReady!==(row.visual.promotionBlockers.length===0))return {ok:false,reason:'visualReadiness'};
+    if(row.terminals.activeAnchorVisualEligible!==(row.visual.promotionReady&&row.terminals.geometryStatus==='verified'))return {ok:false,reason:'terminalReadiness'};
+    if(typeof row.panel.eligible!=='boolean'||typeof row.panel.geometryGateReady!=='boolean'||typeof row.panel.promoted!=='boolean')return {ok:false,reason:'panelReadinessType'};
+    if(row.panel.geometryStatus==='ready'&&!row.panel.geometryGateReady||row.panel.promoted&&(!row.panel.eligible||!row.panel.geometryGateReady||row.panel.geometryStatus!=='ready'))return {ok:false,reason:'panelReadiness'};
+    if(row.quality.physicalSourceVerified!==(row.physical.sourceStatus==='verified')||row.quality.visualPromotionReady!==row.visual.promotionReady||row.quality.terminalGeometryVerified!==(row.terminals.geometryStatus==='verified')||row.quality.panelGateReady!==row.panel.geometryGateReady)return {ok:false,reason:'qualityReadiness'};
     return {ok:true};
   }
 

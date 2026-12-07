@@ -6,13 +6,14 @@ const PLC=require('../dist/plc-runtime.js'),Ladder=require('../dist/ladder-runti
 const defs=QA.catalog(),id='plc-hw-6es7211-1ae40-0xb0',model=defs[id];
 function evaluate(cpu=24,bank=24,di=24,diToM=0){
  const c={plcProgram:'dts-ladder-v1',ladderProgram:Ladder.blank()};
- const net={voltage(_c,a,b){
+ const signedDc=(_c,a,b)=>{
   if(a==='X10:1'&&b==='X10:2')return cpu;
   if(a==='X12:1'&&b==='X12:2')return bank;
   if(a==='X10:7'&&b==='X10:6')return di;
   if(a==='X10:7'&&b==='X10:2')return diToM;
   return 0;
- }};
+ };
+ const net={voltage:signedDc,dcVoltage:signedDc};
  const state=PLC.evaluate(c,model,net,1000);
  return {state,links:PLC.links(c,model)};
 }

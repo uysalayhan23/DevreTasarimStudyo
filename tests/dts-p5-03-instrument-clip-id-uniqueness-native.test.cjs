@@ -10,22 +10,23 @@ const clipRef=svg=>{const match=svg.match(/clip-path="url\(#([^\)]+)\)"/);assert
 const render=(d,id)=>Materials.markup(d,{id});
 test('P5-03: visually distinct WAZ5 and TX11 must not share clipPath IDs for distinct imported component IDs',()=>{
  const wz=render(WAZ5,'cabinet:1'),tx=render(TX11,'cabinet_1');
- assert.notEqual(clipId(wz),clipId(tx),'otherwise the second clipped product inherits the first product silhouette');
- assert.equal(clipRef(wz),clipId(wz));assert.equal(clipRef(tx),clipId(tx));
+ assert.doesNotMatch(wz,/<clipPath|clip-path=/,'alpha photo must not introduce shared mask IDs');
+ assert.match(wz,/waz5-front-transparent\.webp/);
+ assert.equal(clipRef(tx),clipId(tx));
 });
 test('P5-03: ASCII punctuation and Turkish Unicode ID escapes remain injective',()=>{
  const ids=['a:b','a_b','a.b','a.3a.b','çıkış:1','çıkış_1','ölçüm 1','ölçüm_1','🚦:1','_:1'];
- const clips=ids.map(id=>clipId(render(WAZ5,id)));
+ const clips=ids.map(id=>{const svg=render(TX11,id);assert.equal(clipRef(svg),clipId(svg));return clipId(svg)});
  assert.equal(new Set(clips).size,ids.length);
  assert.ok(clips.every(x=>/^instrument-[a-zA-Z0-9_.-]+-body$/.test(x)));
 });
 test('P5-03: unchanged simple IDs keep existing clip references and do not regress legacy tests',()=>{
- assert.equal(clipId(render(WAZ5,'waz5-verification')),'instrument-waz5-verification-body');
- assert.equal(clipId(render(HMT,'ordel-verification')),'instrument-ordel-verification');
+ assert.equal(clipId(render(TX11,'tx11-verification')),'instrument-tx11-verification-body');
+ for(const d of [WAZ5,HMT]){const svg=render(d,'verification');assert.doesNotMatch(svg,/<clipPath|clip-path=/);assert.match(svg,/transparent\.webp/);}
 });
 test('P5-03: source images preserve native ratio; no perspective, stretch or mask changes',()=>{
  const wz=render(WAZ5,'cabinet:1'),tx=render(TX11,'cabinet_1');
- assert.match(wz,/weid-front-v115\.png/);assert.match(tx,/baykon-front-v115\.png/);
+ assert.match(wz,/waz5-front-transparent\.webp/);assert.match(tx,/baykon-front-v115\.png/);
  assert.match(wz,/preserveAspectRatio="xMidYMid meet"/);
  assert.match(tx,/preserveAspectRatio="xMidYMid meet"/);
  assert.doesNotMatch(wz,/preserveAspectRatio="none"/);

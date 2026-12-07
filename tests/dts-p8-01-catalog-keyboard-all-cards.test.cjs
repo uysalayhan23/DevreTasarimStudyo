@@ -60,5 +60,5 @@ test('Panel workspace Enter uses panel editor instead of schematic insertion',()
 test('catalog ready flag is set after keyboard listeners and offline app revision changed',()=>{
   const i=app.indexOf("$$('.component-card').forEach(card=>card.addEventListener('keydown'");
   const ready=app.indexOf("els.library.dataset.catalogReady='1';",i);
-  assert.ok(i>=0&&ready>i);assert.ok(html.includes('app.js?rev=20261029-all-cards-keyboard1'));
+  assert.ok(i>=0&&ready>i);assert.ok(html.includes('app.js?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1'));
 });

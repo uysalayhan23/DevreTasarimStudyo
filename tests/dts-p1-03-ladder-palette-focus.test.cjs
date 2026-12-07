@@ -46,7 +46,7 @@ function ui(){
   return doc.activeElement?.dataset||{};
  }
  function drop(data){
-  const node={dataset:data,inside:true};
+  const node={dataset:{rungId:'R1',...data},inside:true};
   click(node,'[data-drop-kind]');
   return doc.activeElement?.dataset||{};
  }

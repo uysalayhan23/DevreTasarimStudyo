@@ -15,11 +15,40 @@
  fields.et4420.find(f=>f[0]==='a1Type')[3].push('cool:Bağımsız soğutma kontrolü','relativeCool:Ayar değerine bağlı soğutma');
  const group=k=>/^a1/.test(k)?'alarm1':/^a2/.test(k)?'alarm2':['input','unit','decimal','supply','filter','offset','controlOutput','din','functionKey'].includes(k)?'config':k==='tune'?'tune':'control';
  function editable(c,k){if(k==='securityCode')return true;if(k.startsWith('lock_'))return Number(I.cfg(c,'securityCode',0))===442;return I.cfg(c,'lock_'+group(k),'yes')==='yes'}
+ // Shared presentation contract for the real property panel, schematic and device face.
+ const energyFields=[['voltageV','U','V',1],['currentA','I','A',3],['activePowerW','P','W',1],['reactivePowerVar','Q','var',1],['apparentPowerVA','S','VA',1],['powerFactor','PF','',2],['frequencyHz','f','Hz',2],['energyWh','E','Wh',3]];
+ function energyPresentation(c){
+  const a=c?._energyAnalyzer,valid=!!a&&a.measurementValid!==false&&!a.warning&&energyFields.slice(0,7).every(([k])=>Number.isFinite(a[k]));
+  const waiting=!a,warning=waiting?'Simülasyon bekliyor':valid?'':String(a.warning||'Ölçüm verisi geçersiz.');
+  const format=(v,n)=>{if(!Number.isFinite(v))return '—';if(Math.abs(v)>=1e7)return v.toExponential(2);const t=v.toFixed(n);return Number(t)===0?(0).toFixed(n):t};
+  const values=energyFields.map(([key,label,unit,precision])=>({key,label,value:format(key==='energyWh'?(Number.isFinite(a?.energyWh)&&a.energyWh>=0?a.energyWh:NaN):valid&&(key!=='powerFactor'||a.apparentPowerVA>1e-9)?a[key]:NaN,precision)+(unit?' '+unit:'')}));
+  const direction=!valid?'':a.activePowerW< -1e-8?'Ters güç':a.activePowerW>1e-8?'İleri güç':'Aktif güç yok';
+  const character=!valid?'':a.reactivePowerVar>1e-8?'Endüktif':a.reactivePowerVar< -1e-8?'Kapasitif':a.apparentPowerVA>1e-9?'Dirençli':'Yük yok';
+  return {values,valid,waiting,warning,direction,character,status:waiting?'BEKLİYOR':valid?direction.toLocaleUpperCase('tr-TR'):'ÖLÇÜM GEÇERSİZ'};
+ }
+ const energyNames={voltageV:"Gerilim (U)",currentA:"Akım (I)",activePowerW:"Aktif güç (P)",reactivePowerVar:"Reaktif güç (Q)",apparentPowerVA:"Görünür güç (S)",powerFactor:"Güç faktörü (PF)",frequencyHz:"Frekans (f)",energyWh:"İthal enerji"};
+ function energyLive(c){const m=energyPresentation(c);return `<div data-energy-live="1" class="field-note"><p data-energy-status="1" role="status" aria-live="polite" aria-atomic="true">${esc(m.warning||[m.direction,m.character].filter(Boolean).join(' · '))}</p><dl style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums">${m.values.map(v=>`<dt>${esc(energyNames[v.key])}</dt><dd style="margin:0;text-align:right" data-energy-field="${v.key}">${esc(v.value)}</dd>`).join('')}</dl></div>`}
+ function updateEnergyLive(node,c){
+  const m=energyPresentation(c),status=node.querySelector('[data-energy-status]'),message=m.warning||[m.direction,m.character].filter(Boolean).join(' · ');
+  if(status&&status.textContent!==message)status.textContent=message;
+  for(const v of m.values){const field=node.querySelector('[data-energy-field="'+v.key+'"]');if(field&&field.textContent!==v.value)field.textContent=v.value;}
+ }
+ // Update only the virtual display; keep wire ports and component geometry stable.
+ function updateEnergyScene(node,c){
+  const scene=node.querySelector('[data-energy-scene]');if(!scene)return false;
+  const m=energyPresentation(c),fields=m.values.map(v=>[scene.querySelector('[data-energy-scene-field="'+v.key+'"]'),v.value]);
+  const status=scene.querySelector('[data-energy-scene-status]'),character=scene.querySelector('[data-energy-scene-character]');
+  if(fields.some(([el])=>!el)||!status)return false;
+  for(const [el,value] of fields)if(el.textContent!==value)el.textContent=value;
+  if(status.textContent!==m.status)status.textContent=m.status;
+  status.setAttribute('fill',m.valid?'#234a5d':'#b3261e');
+  if(character&&character.textContent!==(m.character||'L-N + CT'))character.textContent=m.character||'L-N + CT';
+  return true;
+ }
  function form(d,c){
   if(d.terminalCount||d.spliceOutputs){const n=d.terminalCount||d.spliceOutputs,min=d.terminalCount?1:2;return `<label>${d.terminalCount?'Yan yana klemens sayısı':'Ek noktası çıkış sayısı'}<select data-terminal-count="1">${Array.from({length:13-min},(_,i)=>i+min).map(i=>`<option value="${i}" ${i===n?'selected':''}>${i}</option>`).join('')}</select></label><p class="field-note">${d.terminalCount?'Her sıra kendi içinde iletkendir; komşu sıralar yalıtılmıştır.':'Tüm uçlar aynı elektriksel noktaya bağlıdır.'} Kablolu uçları azaltmak için önce o kabloları kaldırın.</p>`}
   if(d.kind==='energy-analyzer'){
-   const a=c._energyAnalyzer||{};
-   return `<p class="field-note"><b>Tek faz enerji analizörü</b><br>Simülasyonda L–N gerilimini ve CT akımını birlikte kullanarak V, A, W, VA, var, PF/cosφ, Hz ve Wh değerlerini üretir. Bu panel gerçek şebeke bağlantı talimatı değildir; yalnız sanal öğretim devresi içindir.</p><p class="field-note">Anlık: ${Number(a.voltageV||0).toFixed(1)} V · ${Number(a.currentA||0).toFixed(3)} A · ${Number(a.activePowerW||0).toFixed(1)} W · PF ${Number(a.powerFactor||0).toFixed(2)}</p>`;
+   return `<p class="field-note"><b>Tek faz enerji analizörü</b><br>Yalnız sanal eğitim ölçümü. İşaretli P/Q/PF; E yalnız ileri yöndeki birikimli enerjidir. RS485 veri iletişimi modellenmemiştir.</p>${energyLive(c)}`;
   }
   if(d.kind==='energy-training-load'){
    const ch=c.loadCharacter||d.loadCharacter||'resistive',pf=Number(c.powerFactor??d.powerFactor??1),sva=Number(c.apparentPowerVA??d.apparentPowerVA??230);
@@ -30,7 +59,12 @@
   const rows=fields[d.instrument];if(!rows)return d.id==='thermocouple'?`<label>Termokupl tipi<select data-thermal-param="thermocoupleType">${types.map(t=>`<option ${(c.thermocoupleType||'K')===t?'selected':''}>${t}</option>`).join('')}</select></label><label>Soğuk uç sıcaklığı (°C)<input type="number" min="0" max="100" step="0.1" data-thermal-param="coldJunction" value="${esc(c.coldJunction??25)}"></label>`:'';
   return `<details open><summary>${esc(d.model)}</summary><p class="field-note">${esc(notes[d.instrument])}</p>${rows.map(([k,label,f,a,b,step])=>{const value=I.cfg(c,k,f),controller=d.instrument==='et4420',security=k==='securityCode'||k.startsWith('lock_');if(controller&&!security&&I.cfg(c,'lock_'+group(k),'yes')==='none')return '';const disabled=controller&&!editable(c,k)?'disabled':'';return `<label>${esc(label)}${Array.isArray(a)?`<select data-instrument-param="${k}" ${disabled}>${a.map(o=>{const [v,l]=o.split(':');return `<option value="${esc(v)}" ${d.instrument==='et4420'&&k==='input'&&v==='L'?'disabled':''} ${value===v?'selected':''}>${esc(l||v)}</option>`}).join('')}</select>`:`<input data-instrument-param="${k}" ${disabled} type="number" min="${a}" max="${b}" step="${step}" value="${esc(value)}">`}</label>`}).join('')}${d.instrument==='et4420'?'<p class="field-note">Menü erişimini değiştirmek için S.Cod: 442. Fabrika ayarı için S.Cod: 0. Otomatik ayar, bağlı sensörün değişen proses cevabını bekler.</p><button type="button" data-instrument-action="tune">Otomatik ayarı başlat / durdur</button><button type="button" data-instrument-action="reset">Fabrika ayarları</button>':''}</details>`;
  }
- function readout(d,c){
+ function readout(d,c,mode){
+  if(d.kind==='energy-analyzer'){
+   if(mode==='material')return '';
+   const m=energyPresentation(c),lines=[...m.values.map(v=>v.label+' '+v.value),m.status];
+   return `<g data-energy-summary="1"><rect x="${d.w/2-100}" y="${d.h+42}" width="200" height="104" rx="5" fill="#edf6fa" stroke="#7c9aab"/>${lines.slice(0,8).map((l,i)=>`<text x="${d.w/2+(i%2?48:-48)}" y="${d.h+59+Math.floor(i/2)*18}" text-anchor="middle" font-size="10" fill="#204858" stroke="none">${esc(l)}</text>`).join('')}<text x="${d.w/2}" y="${d.h+136}" text-anchor="middle" font-size="10" fill="${m.valid?'#204858':'#b3261e'}" stroke="none">${esc(m.status)}</text></g>`;
+  }
   if(!d.instrument)return '';const s=c._instrument,q=c._controller,lines=[];
   if(!s)lines.push('Simülasyon bekliyor');else if(d.instrument==='ht2')lines.push(`${s.temperature??'—'} °C / ${s.humidity??'—'} %RH`,s.t?`T: ${s.t.value.toFixed(2)} ${s.t.unit} · RH: ${s.rh.value.toFixed(2)} ${s.rh.unit}`:'');
   else if(d.instrument==='et4420'){if(q?.on)lines.push(`PV ${Number.isFinite(q.pv)?q.pv.toFixed(1):'—'} °C · SV ${q.sp} °C`,`Çıkış: ${(q.power||0).toFixed(1)} %`)}
@@ -38,5 +72,5 @@
   if(q?.error||s?.error)lines.push(q?.error||s.error);if(s?.loadWarning)lines.push(s.loadWarning);if(q?.tune)lines.push(q.tune);
   return `<g data-instrument-readout="1"><rect x="${d.w/2-115}" y="${d.h+42}" width="230" height="${Math.max(1,lines.length)*18+10}" rx="4" fill="#edf6fa" stroke="#7c9aab"/>${lines.map((l,i)=>`<text x="${d.w/2}" y="${d.h+59+i*18}" text-anchor="middle" font-size="10" fill="#204858" stroke="none">${esc(l)}</text>`).join('')}</g>`;
  }
- const api={form,readout,fields,editable};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTSInstrumentUI=api;
+ const api={form,readout,fields,editable,energyPresentation,energyLive,updateEnergyLive,updateEnergyScene};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTSInstrumentUI=api;
 })(typeof window==='undefined'?globalThis:window);

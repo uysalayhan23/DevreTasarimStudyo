@@ -32,7 +32,7 @@ test('core endpoint, clip and pointer code use shared effective geometry',()=>{
 });
 test('offline symbols load before app using updated local revision',()=>{
  const h=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
- assert.match(h,/src="symbols\.js\?rev=20261028-canonical-obstacles2"/);
- assert.match(h,/src="app\.js\?rev=20261028-canonical-obstacles2"/);
+ assert.match(h,/src="symbols\.js\?rev=20261205-energy07"/);
+ assert.match(h,/src="app\.js\?rev=20261205-energy17-energy22-merge1-energy27-legacy-id1-energy30-teach1-energy31-meterteach1-energy32-controlteach1-energy33-electronicteach1"/);
  assert.ok(h.indexOf('src="symbols.js?rev=')<h.indexOf('src="app.js?rev='));
 });

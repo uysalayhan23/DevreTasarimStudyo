@@ -15,5 +15,5 @@ test('Batch I preserves original 16 canonical circuits and loads 104 rich lesson
 });
 test('Batch I loader follows H; separate simulator verification remains a release gate',()=>{
  const m=read('tutorial-mode.js');
- assert.ok(m.indexOf('tutorial-next-batch-i.js?v=1.19.20-next-batch-i1')>m.indexOf('tutorial-installation-batch-h.js?v=1.19.20-installation-batch-h1'));
+ assert.ok(m.indexOf('tutorial-installation-batch-h.js?v=20261021-pedagogy-installation2')>=0&&m.indexOf('tutorial-next-batch-i.js?v=20261021-pedagogy-loop2')>m.indexOf('tutorial-installation-batch-h.js?v=20261021-pedagogy-installation2'));
 });

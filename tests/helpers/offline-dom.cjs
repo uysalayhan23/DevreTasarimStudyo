@@ -23,6 +23,7 @@ class Node extends Events{
   }
   setAttribute(k,v){this.attrs[k]=String(v);if(k==='hidden')this.hidden=true;if(k==='disabled')this.disabled=true;if(k==='checked')this.checked=true;if(k==='contenteditable')this.isContentEditable=v!=='false'}
   getAttribute(k){return this.attrs[k]??null}
+  hasAttribute(k){return Object.prototype.hasOwnProperty.call(this.attrs,k)}
   removeAttribute(k){delete this.attrs[k]}
   get id(){return this.attrs.id}set id(v){this.attrs.id=v}
   get value(){return this._value??this.attrs.value??(this.tagName==='SELECT'?(this.querySelector('option[selected]')||this.querySelector('option'))?.value||'':this.tagName==='OPTION'?this.textContent:'')}

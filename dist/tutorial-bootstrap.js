@@ -23,14 +23,20 @@ function load(src){
  });
 }
 async function ensure(){
- if(root.DTSTutorialMode)return root.DTSTutorialMode;
+ // Only a successfully completed full bootstrap is reusable. The mode
+ // object appears before the final enhancements layer has loaded.
  if(loading)return loading;
  loading=(async()=>{
   await load('tutorial-lessons.js?v=20261025-illuminated-bell1');
   await load('tutorial-micro-hints.js?v=1.19.20-micro-hints1');
-  await load('tutorial-mode.js?v=20261201-sc146-lesson1');
-  await load('tutorial-enhancements.js?v=1.19.20-coach-restore1');
-  if(!root.DTSTutorialMode)throw new Error('Öğretici Modu başlatılamadı');
+  await load('tutorial-mode.js?v=20261201-sc146-lesson1-a23-guide1');
+  await load('tutorial-enhancements.js?v=1.19.20-coach-restore1-a17-pointer1');
+  // A browser can emit 'load' even if execution aborted before publishing an API.
+  // Do not mark a partial initialization ready or rerun scripts that may have side effects.
+  if(typeof root.DTSTutorialMode?.openHub!=='function'||
+     typeof root.DTSTutorialEnhancements?.decorateQuiz!=='function'||
+     typeof root.DTSTutorialEnhancements?.enforce!=='function')
+   throw new Error('Öğretici Modu başlatılamadı: yüklenen API doğrulanamadı; sayfayı yenileyin');
   return root.DTSTutorialMode;
  })().catch(e=>{loading=null;throw e});
  return loading;

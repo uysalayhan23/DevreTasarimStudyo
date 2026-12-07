@@ -9,12 +9,12 @@ const sample=(readOnly=false,id)=>({
   ...(readOnly?{defaultTemplate:{id:'starter',readOnly:true}}:{})
 });
 function fixture(cancel=false){
-  let written=null;
+  let written='',modified=1;
   const data=new Map();
   const handle={
     name:'copy.odsdevre',
-    getFile:async()=>({size:written?written.length:0,lastModified:1,text:async()=>written}),
-    createWritable:async()=>({write:async value=>{written=value},close:async()=>{},abort:async()=>{}})
+    getFile:async()=>{const snapshot=written;return {size:Buffer.byteLength(snapshot),lastModified:modified,text:async()=>snapshot}},
+    createWritable:async()=>{let staged;return {write:async value=>{staged=value},close:async()=>{written=staged;modified++},abort:async()=>{}}}
   };
   const directory={name:'Proje klasörü',async getFileHandle(name,options={}){
     if(!options.create)throw Object.assign(Error('not found'),{name:'NotFoundError'});

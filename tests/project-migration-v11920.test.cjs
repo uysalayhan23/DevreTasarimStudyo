@@ -76,6 +76,17 @@ test('WP-011 editor direct-load and cached-load paths use the shared migration r
   const app=fs.readFileSync(path.join(ROOT,'dist/app.js'),'utf8');
   assert.match(app,/DTSProjects\.migrate\?\.\(p\)/);
   assert.match(app,/DTSProjects\.migrate\?\.\(value\)/);
-  assert.match(app,/const cached=localStorage\.getItem\('ods-project'\);if\(cached\)\{try\{project=migrateProject\(JSON\.parse\(cached\)\)/);
+  // Execute the actual cache-recovery block, including the shared parser and
+  // catalog gate; the historical direct JSON.parse expression was unsafe.
+  const start=app.indexOf('  let cached=null;'),end=app.indexOf('  populateWireMenu();',start);
+  assert.ok(start>=0&&end>start);
+  const recover=new Function('localStorage','window','byId','project','migrateProject',app.slice(start,end)+'\nreturn project;');
+  const fallback={version:7,workspaceMode:'control',components:[],wires:[],junctions:[],name:'Fallback'};
+  const legacy={version:5,workspaceMode:'kumanda',components:[{id:1,type:'resistor'}],wires:[],name:'Legacy'};
+  const read=value=>recover({getItem:key=>{assert.equal(key,'ods-project');return value;}},{DTSProjects:Projects},{resistor:{id:'resistor'}},fallback,Projects.migrate);
+  const restored=read(JSON.stringify(legacy));
+  assert.equal(restored.version,7);assert.equal(restored.name,'Legacy');assert.equal(restored.components[0].id,'1');assert.equal(restored.workspaceMode,'control');
+  for(const bad of ['{',JSON.stringify({...legacy,version:[7]}),JSON.stringify({...legacy,components:[{id:'x',typeId:'missing'}]})])assert.deepEqual(read(bad),fallback);
+  assert.deepEqual(read(null),fallback);
   assert.match(app,/p\.version=window\.DTSProjects\.CURRENT_VERSION\|\|7/);
 });

@@ -32,10 +32,10 @@ test('two probes measure existing wires without modifying their routes, identiti
  const pos=t.wire(s,'P',h,'X1'),neg=t.wire(s,'M',h,'X2'),red=t.wire(m,'V',r,'PLUG'),black=t.wire(m,'COM',k,'PLUG');
  r.probeTarget={w:pos.id,t:.47};k.probeTarget={w:neg.id,t:.71};const before=JSON.stringify([pos.from,pos.to,pos.points,neg.from,neg.to,neg.points]);
  assert.equal(t.solve().stable,true);assert.equal(m._meter.value,24);assert.equal(t.p.wires.length,4);assert.equal(t.p.junctions.length,0);assert.equal(JSON.stringify([pos.from,pos.to,pos.points,neg.from,neg.to,neg.points]),before);
- assert.equal(red.color,'#e53935');assert.equal(black.color,'#111827');assert.equal(red.role,'MEASURE');assert.equal(t.p.colorLocks['#e53935'],undefined);assert.equal(t.p.colorLocks['#111827'],'0V');assert.equal(red.size,'6 mm²');
+ assert.equal(red.color,'#e53935');assert.equal(black.color,'#111827');assert.equal(red.role,'MEASURE');assert.equal(pos.color,Lines.DC_POSITIVE);assert.equal(pos.role,'+24V');assert.equal(t.p.colorLocks['#e53935'],'+24V');assert.equal(t.p.colorLocks['#111827'],'0V');assert.equal(red.size,'6 mm²');
  Lines.setSize(t.p,'#111827',.75);assert.equal(black.size,'6 mm²');assert.equal(neg.size,'0,75 mm²');
  delete r.probeTarget;t.solve();assert.equal(m._meter.value,0);
- r.probeTarget={w:pos.id,t:.47};t.p.wires=t.p.wires.filter(w=>w!==pos);Lines.synchronize(t.p,by);assert.equal(r.probeTarget,undefined);t.solve();assert.equal(m._meter.value,0);
+ r.probeTarget={w:pos.id,t:.47};t.p.wires=t.p.wires.filter(w=>w!==pos);Lines.synchronize(t.p,by);assert.equal(r.probeTarget,undefined);assert.equal(t.p.colorLocks['#e53935'],undefined,'red probe lead alone must not retain an ordinary conductor lock');t.solve();assert.equal(m._meter.value,0);
 });
 test('flexible leads use broad smooth cubics, exact endpoints and non-grid contacts',()=>{
  const a={pos:{x:12.375,y:85.125},side:'bottom'},b={pos:{x:456.25,y:220.5},side:'left'},first=Leads.curve(a,b),moved=Leads.curve(a,b,{x:27.25,y:-63.75});

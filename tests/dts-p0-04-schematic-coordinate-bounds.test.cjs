@@ -39,5 +39,5 @@ test('P0-04 panel graph is not rewritten by schematic bounds',()=>{
 test('P0-04 offline file loader uses new validation revision',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'..','dist','index.html'),'utf8');
- assert.ok(html.includes('project-store.js?rev=20261128-manufacturer-nc-pins1'));
+ assert.ok(html.includes('project-store.js?rev=20261205-energy20-save-revalidate1-energy21-open-revision1-energy23-postcommit-detach1-energy24-staged-open1'));
 });

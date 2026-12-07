@@ -17,8 +17,8 @@ test('palette swatches retain their active outline and 20-color compact grid',()
 });
 test('offline HTML refreshes repaired Ladder and wire palette assets',()=>{
  const html=read('index.html');
- assert.match(html,/studio\.css\?rev=20261029-wire-palette-ladder1/);
- assert.match(html,/ladder-editor\.js\?rev=20261029-open-guidance1/);
+ assert.match(html,/studio\.css\?rev=20261030-timer-diagrams1-20261203-history-count1/);
+ assert.match(html,/ladder-editor\.js\?rev=78adccb3c756/);
  const app=html.indexOf('app.js?'),ladder=html.indexOf('ladder-editor.js?');
  assert.ok(app>=0&&ladder>app);
 });

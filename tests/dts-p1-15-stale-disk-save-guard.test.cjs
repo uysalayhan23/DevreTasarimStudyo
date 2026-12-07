@@ -19,7 +19,9 @@ function harness(){
   markClean:()=>{state.clean++},load:p=>{state.loads.push(p);current=p},
   localStorage:{setItem(){state.storage++}}
  };
- const save=vm.runInNewContext('('+saveHandler+')',context);
+ // Execute the real shared guard in the same VM, not a permissive stub.
+ const guard=src.slice(src.indexOf('  let fileOperation=null;'),src.indexOf('  const protectedProject='));
+ const save=vm.runInNewContext(guard+'\n('+saveHandler+')',context);
  return {state,initial,save,operation,getProject:()=>current,replaceProject:p=>{current=p},
   mutate:()=>{current.components.push({id:'new',typeId:'lamp',x:5,y:5})},
   changeTimestamp:()=>{current.updatedAt='2026-11-02';current.projectId='A-new'},

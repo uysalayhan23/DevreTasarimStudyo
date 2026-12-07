@@ -188,3 +188,17 @@ test('connectorized external sensor terminal geometry is valid Digital Twin trut
   assert.equal(row.quality.panelGateReady,true);
   assert.deepEqual(row.quality.blockers,[]);
 });
+
+test('digital twin validation rejects contradictory terminal and panel readiness flags',()=>{
+ const verified=DigitalTwin.record(byId['mcb-1p']),review=DigitalTwin.record(byId['converter-pressure']);
+ assert.equal(DigitalTwin.validate(verified).ok,true);assert.equal(DigitalTwin.validate(review).ok,true);
+ for(const row of [
+  {...review,terminals:{...review.terminals,activeAnchorVisualEligible:true}},
+  {...review,panel:{...review.panel,promoted:true}},
+  {...verified,quality:{...verified.quality,physicalSourceVerified:false}},
+  {...verified,quality:{...verified.quality,terminalGeometryVerified:false}},
+  {...verified,quality:{...verified.quality,panelGateReady:'true'}},
+  {...review,visual:{...review.visual,promotionReady:true}},
+  {...verified,panel:{...verified.panel,geometryStatus:'staged'}}
+ ])assert.equal(DigitalTwin.validate(row).ok,false,JSON.stringify(row));
+});

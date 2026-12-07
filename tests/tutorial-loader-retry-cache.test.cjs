@@ -17,7 +17,7 @@ function fixture({failOnce=false,stale=false}={}){
   addEventListener(name,fn){handlers[name]=fn},
   head:{appendChild(s){scripts.push(s);calls.push(s.src);Promise.resolve().then(()=>{
    if(failOnce){failOnce=false;s.dispatch('error')}
-   else{if(s.src.startsWith('tutorial-mode.js'))root.DTSTutorialMode={openHub(){}};s.dispatch('load')}
+   else{if(s.src.startsWith('tutorial-mode.js'))root.DTSTutorialMode={openHub(){}};if(s.src.startsWith('tutorial-enhancements.js'))root.DTSTutorialEnhancements={decorateQuiz(){},enforce(){}};s.dispatch('load')}
   });}}
  };
  if(stale){const old=make();old.src='tutorial-lessons.js?v=stale';old.dataset.loaded='1';scripts.push(old)}

@@ -3,16 +3,16 @@ const {createApp}=require('./helpers/offline-dom.cjs');
 const raw=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../Kaydedilen_Projeler',name+'.odsdevre')));
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 const blank=()=>({name:'Boş',projectId:'new',components:[],wires:[]});
-function handle(p=blank()){let data=p===null?'':JSON.stringify(p),writes=0;return {kind:'file',name:'Kopyam.odsdevre',getFile:async()=>({text:async()=>data,lastModified:1,size:data.length}),createWritable:async()=>({write:async s=>{data=s;writes++},close:async()=>{}}),get writes(){return writes},get project(){return JSON.parse(data)}};}
+function handle(p=blank()){let data=p===null?'':JSON.stringify(p),writes=0,stamp=1;return {kind:'file',name:'Kopyam.odsdevre',getFile:async()=>{const snapshot=data,modified=stamp;return {text:async()=>snapshot,lastModified:modified,size:Buffer.byteLength(snapshot)}},createWritable:async()=>{let staged;return {write:async s=>{staged=s},close:async()=>{assert.equal(typeof staged,'string');data=staged;stamp++;writes++},abort:async()=>{staged=undefined}}},get writes(){return writes},get project(){return JSON.parse(data)}};}
 const missing=()=>Object.assign(Error('missing'),{name:'NotFoundError'});
 const folder=(destination,exists=false)=>({name:'Projeler',getFileHandle:async(name,options={})=>{
  if(name!==destination.name||(!exists&&!options.create))throw missing();return destination;
 }});
 test('protected originals cannot be saved or overwritten; only a successful Save As yields an editable new identity',async()=>{
  const p=raw('01_Kumanda_Muhurleme'),original=JSON.stringify(p),source=handle(p);let destination=source;const store=Projects.create({storage:memory(),env:{showDirectoryPicker:async()=>folder(destination,destination===source),prompt:()=>destination.name}});
- assert.equal(Projects.isProtected(p),true);await store.put(p);assert.equal(store.list().length,0);await assert.rejects(store.save(p),/Farklı Kaydet/);await assert.rejects(store.save(p,{saveAs:true}),/mevcut bir dosyanın/);assert.equal(source.writes,0);
+ assert.equal(Projects.isProtected(p),true);await store.put(p);assert.equal(store.list().length,0);await assert.rejects(store.save(p),/Farklı Kaydet/);await assert.rejects(store.save(p,{saveAs:true}),/mevcut bir dosyanın/);assert.equal(source.writes,0);assert.equal(JSON.stringify(source.project),original);
  destination=handle(null);const result=await store.save(p,{saveAs:true});assert.equal(result.saved,true);assert.equal(Projects.isProtected(result.project),false);assert.notEqual(result.project.projectId,p.projectId);assert.equal(result.project.sourceExample,p.defaultTemplate.id);assert.equal(JSON.stringify(p),original);
- destination=source;await assert.rejects(store.save(result.project,{saveAs:true}),/mevcut bir dosyanın/);assert.equal(source.writes,0);
+ destination=source;await assert.rejects(store.save(result.project,{saveAs:true}),/mevcut bir dosyanın/);assert.equal(source.writes,0);assert.equal(JSON.stringify(source.project),original);
 });
 test('cancel, disk error and download fallback leave the active default protected',async()=>{
  const p=raw('01_Kumanda_Muhurleme');const cancelled=Projects.create({storage:memory(),env:{showDirectoryPicker:async()=>{throw Object.assign(Error(),{name:'AbortError'})}}});assert.equal((await cancelled.save(p,{saveAs:true})).cancelled,true);

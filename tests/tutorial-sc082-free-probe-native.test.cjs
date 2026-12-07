@@ -102,7 +102,7 @@ test('SC082 missing V jack cable warns OL but does not change physical load',()=
 
 test('SC082 changed scripts are reachable through the offline cache chain',()=>{
  const html=read('index.html'),boot=read('tutorial-bootstrap.js'),mode=read('tutorial-mode.js');
- assert.match(html,/multimeter\.js\?rev=20261201-sc144-probe-contact1/);
+ assert.match(html,/multimeter\.js\?rev=20261205-a20-battery-probe1/);
  assert.match(html,/tutorial-bootstrap\.js\?rev=20261201-sc146-lesson1/);
  assert.match(boot,/tutorial-mode\.js\?v=20261201-sc146-lesson1/);
  assert.match(mode,/tutorial-source-first20-specific\.js\?v=20261129-sc084-sc101-source-verified1/);

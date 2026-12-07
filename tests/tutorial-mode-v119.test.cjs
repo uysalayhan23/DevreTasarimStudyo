@@ -79,7 +79,7 @@ test('tutorial wiring engine is connected without replacing standard editor beha
 
 test('loading a lesson clears the previous project simulation status',()=>{
  const app=fs.readFileSync(require.resolve('../dist/app.js'),'utf8');
- assert.match(app,/running=false;setStatus\('Hazır'\);cancelPressedControls\(\)/);
+ assert.match(app,/running=false;liveEditWarningUntil=0;liveEditBlocked=false;setStatus\('Hazır'\);cancelPressedControls\(\)/);
 });
 
 test('guided learning progressively fades hints but always keeps immediate feedback and terminal highlighting',()=>{
@@ -198,7 +198,11 @@ test('minimized lesson coach always keeps a working restore control',()=>{
  assert.match(mode,/data-tutorial-coach-minimize/);assert.match(mode,/minimized\?'□':'−'/);assert.match(mode,/toggleCoachMinimize/);assert.match(mode,/data-tutorial-float-bar/);
  assert.match(enh,/data-tutorial-coach-minimize/);assert.match(enh,/querySelector\('\.tutorial-float-bar'\)/);assert.match(enh,/classList\.contains\('is-minimized'\)/);
  assert.match(css,/#tutorialCoach\.is-minimized\{height:46px!important/);assert.match(css,/#tutorialCoach\.is-minimized>:not\(\.tutorial-float-bar\)/);
- assert.match(boot,/tutorial-mode\.js\?v=20261012-junction-fix1/);assert.match(boot,/tutorial-enhancements\.js\?v=1\.19\.20-coach-restore1/);
+ assert.match(boot,/tutorial-mode\.js\?v=20261201-sc146-lesson1/);assert.match(boot,/tutorial-enhancements\.js\?v=1\.19\.20-coach-restore1-a17-pointer1/);
+ const a=mode.indexOf('let coachUiMemory='),b=mode.indexOf('function mountCoachChrome(');assert.ok(a>=0&&b>a);
+ const stored=new Map(),classes=new Set(),button={textContent:'−'},coach={hidden:false,style:{},classList:{contains:k=>classes.has(k),toggle(k,v){if(v)classes.add(k);else classes.delete(k)}},querySelector:s=>s==='[data-tutorial-coach-minimize]'?button:null};
+ const root={innerWidth:1000,innerHeight:800,document:{querySelector:s=>s==='#tutorialCoach'?coach:null},localStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v)}};
+ const fixture={root,COACH_UI_KEY:'coach-state'};vm.runInNewContext(mode.slice(a,b),fixture);fixture.toggleCoachMinimize();assert.equal(classes.has('is-minimized'),true);assert.equal(button.textContent,'□');assert.equal(JSON.parse(stored.get('coach-state')).minimized,true);fixture.toggleCoachMinimize();assert.equal(classes.has('is-minimized'),false);assert.equal(button.textContent,'−');assert.equal(JSON.parse(stored.get('coach-state')).minimized,false);assert.equal(coach.hidden,false);
 });
 
 test('quiz answers randomize on lesson entry and show dash, green tick, red cross and correct answer',()=>{
@@ -235,8 +239,15 @@ test('tutorial rebuild never animates all wires; animation follows actual energi
 
 test('guided rebuild runtime defensively repairs a stale lesson whose wires exist but steps were lost',()=>{
  const mode=fs.readFileSync(require.resolve('../dist/tutorial-mode.js'),'utf8');
- assert.match(mode,/function ensureGuidedLesson/);
- assert.match(mode,/guided=l\.kind==='wiring'\|\|l\.project\?\.tutorialLesson\?\.phase==='demo'/);
- assert.match(mode,/if\(wires\.length&&guided\)\{l\.kind='wiring';if\(!Array\.isArray\(l\.steps\)\|\|l\.steps\.length!==wires\.length\)l\.steps=stepsFromWires\(l\)\}/);
- assert.match(mode,/tutorial-pedagogy\.js\?v=1\.19\.20-pedagogy65-lm358-output/);
+ const wires=[{from:{c:'a',p:'P'},to:{c:'b',p:'1'}},{from:{c:'b',p:'2'},to:{c:'a',p:'M'}}];
+ const lesson={id:'stale',kind:'wiring',project:{components:[],wires,tutorialLesson:{phase:'demo'}},steps:[]};
+ const root={DTSTutorialLessons:{byId:{stale:lesson},lessons:[lesson]},document:{readyState:'loading',addEventListener(){},querySelector(){return null}}};
+ vm.runInNewContext(mode,{window:root});const api=root.DTSTutorialMode;
+ const runtime=api.ensureGuidedLesson(lesson);assert.equal(runtime.steps.length,2);assert.equal(lesson.steps.length,0);
+ for(let i=0;i<2;i++){assert.deepEqual(JSON.parse(JSON.stringify(runtime.steps[i].from)),wires[i].from);assert.deepEqual(JSON.parse(JSON.stringify(runtime.steps[i].to)),wires[i].to)}
+ const p={tutorialLesson:{id:'stale',phase:'rebuild',step:0}};assert.equal(api.beforeWire(p,wires[0].from,wires[0].to).ok,true);assert.equal(api.beforeWire(p,wires[1].from,wires[1].to).ok,false);
+ // Same-sized stale guides are also repaired, not just lost arrays.
+ lesson.steps=[runtime.steps[0],runtime.steps[0]];p.tutorialLesson.step=1;
+ assert.equal(api.beforeWire(p,wires[1].from,wires[1].to).ok,true);assert.equal(api.beforeWire(p,wires[0].from,wires[0].to).ok,false);
+ const pedagogy=mode.match(/tutorial-pedagogy\.js\?v=([^'"\s]+)/);assert.ok(pedagogy&&pedagogy[1]);
 });

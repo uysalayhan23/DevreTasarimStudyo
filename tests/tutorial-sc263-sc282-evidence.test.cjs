@@ -5,7 +5,11 @@ const L=QA.curriculum(),defs=QA.catalog(),ids=L.lessons.slice(262,282).map(l=>l.
 const script=fs.readFileSync(path.join(__dirname,'../dist/tutorial-sc263-sc282-stories.js'),'utf8'),ctx={window:{DTSTutorialLessons:L}};
 vm.runInNewContext(script,ctx);
 const wired=n=>n!==265&&n<=275;
-const setup=n=>{const p=structuredClone(L.lessons[n-1].project),start=p.components.find(c=>c.id==='start'||c.id==='startF');if(start)start.state=true;const sw=p.components.find(c=>c.id==='sw');if(sw)sw.position=1;return p;};
+const setup=n=>{const p=structuredClone(L.lessons[n-1].project),start=p.components.find(c=>c.id==='start'||c.id==='startF');if(start)start.state=true;const sw=p.components.find(c=>c.id==='sw');if(sw)sw.position=1;
+ // SC272 is deliberately unprogrammed in its protected source. The positive
+ // test operates on an explicit user-programmed virtual test copy only.
+ if(n===272){const plc=p.components.find(c=>c.id==='plc');assert.equal(plc.plcProgram,undefined);plc.plcProgram='dts-ladder-v1';plc.ladderProgram={version:1,rungs:[{id:'R1',paths:[[{type:'NO',ref:'I1'},{type:'NO',ref:'I2'}]],coil:{type:'OUT',ref:'Q1'}}]};}
+ return p;};
 test('SC263-282: exactly 20 unique examples, 12 wired circuits, 8 concept cards; canonical projects immutable',()=>{
  assert.equal(ids.length,20);assert.equal(new Set(ids).size,20);
  const originals=new Set();let wiredCount=0,concepts=0;

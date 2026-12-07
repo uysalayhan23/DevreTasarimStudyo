@@ -14,7 +14,7 @@ test('Batch J preserves 16 source sensor graphs, guided terminal steps, and 120 
 });
 test('Batch J is loaded after Batch I and does not edit viewport or wiring',()=>{
  const m=read('tutorial-mode.js'),j=read('tutorial-sensor-batch-j.js');
- assert.ok(m.indexOf('tutorial-sensor-batch-j.js?v=1.19.20-sensor-batch-j2')>m.indexOf('tutorial-next-batch-i.js?v=1.19.20-next-batch-i1'));
+ assert.ok(m.indexOf('tutorial-next-batch-i.js?v=20261021-pedagogy-loop2')>=0&&m.indexOf('tutorial-sensor-batch-j.js?v=20261022-bero-lesson-1')>m.indexOf('tutorial-next-batch-i.js?v=20261021-pedagogy-loop2'));
  assert.doesNotMatch(j,/\.innerHTML|#viewport|\.push\(W\(/);
 });
 

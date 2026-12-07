@@ -19,11 +19,12 @@ function shuffled(l){
 }
 function ensureOrder(){
  const l=lesson(),s=session();if(!l?.quiz||!s)return [];
- if(!Array.isArray(s.quizOrder)||s.quizOrder.length!==l.quiz.options.length)s.quizOrder=shuffled(l);
+ const n=l.quiz.options.length,order=s.quizOrder;
+ if(!Array.isArray(order)||order.length!==n||new Set(order).size!==n||!Array.from(order).every(i=>Number.isInteger(i)&&i>=0&&i<n))s.quizOrder=shuffled(l);
  return s.quizOrder;
 }
 function saveProgress(id){
- let p={};try{p=JSON.parse(root.localStorage?.getItem(KEY)||'{}')||{}}catch{}
+ let p={};try{const v=JSON.parse(root.localStorage?.getItem(KEY)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))p=v}catch{}
  p[id]={completed:true,at:new Date().toISOString()};try{root.localStorage?.setItem(KEY,JSON.stringify(p))}catch{}
  MODE.renderDashboard?.();
 }
@@ -78,10 +79,10 @@ function ensureFloatBar(){
  }
 }
 function enforce(){
- const c=coach();if(!c)return;sideControl();
+ const c=coach();if(!c)return;if(typeof MODE.getCoachVisible==='function')coachVisible=MODE.getCoachVisible();sideControl();
  if(lesson()){ensureFloatBar();decorateQuiz();if(!layoutReady)applyLayout();if(c.hidden===coachVisible)c.hidden=!coachVisible}else if(!c.hidden)c.hidden=true;
 }
-function setVisible(v){coachVisible=!!v;const c=coach();if(c&&lesson())c.hidden=!coachVisible;try{const state=JSON.parse(root.localStorage?.getItem(COACH_UI_KEY)||'{}');root.localStorage?.setItem(COACH_UI_KEY,JSON.stringify({...state,hidden:!coachVisible}))}catch{}sideControl();if(coachVisible){ensureFloatBar();if(!layoutReady)applyLayout()}}
+function setVisible(v){coachVisible=!!v;if(typeof root.DTSTutorialMode?.setCoachVisible==='function'){root.DTSTutorialMode.setCoachVisible(coachVisible);enforce();return}const c=coach();if(c&&lesson())c.hidden=!coachVisible;try{const state=JSON.parse(root.localStorage?.getItem(COACH_UI_KEY)||'{}');root.localStorage?.setItem(COACH_UI_KEY,JSON.stringify({...state,hidden:!coachVisible}))}catch{}sideControl();if(coachVisible){ensureFloatBar();if(!layoutReady)applyLayout()}}
 function refreshArrow(){
  const line=root.document?.querySelector('#tutorialLinkArrow'),ports=[...root.document?.querySelectorAll('.tutorial-next-port .port')||[]];
  if(!(line&&ports.length>=2))return;
@@ -97,15 +98,27 @@ function bind(){
  },true);
  root.document.addEventListener('click',e=>{
   const btn=e.target.closest?.('[data-tutorial-quiz]');if(!btn)return;const l=lesson(),s=session();if(!l?.quiz||!s)return;
-  e.preventDefault();e.stopImmediatePropagation();const pick=Number(btn.dataset.tutorialQuiz);s.quizSelection=pick;s.quizAnswered=true;s.quizCorrect=pick===l.quiz.answer;
-  if(s.quizCorrect){s.phase='complete';s.lastFeedback='✓ Doğru cevap.';saveProgress(l.id)}else{s.phase='quiz';s.lastFeedback='✕ Yanlış cevap. Doğru seçenek yeşil tik ile gösterildi.'}
+  e.preventDefault();e.stopImmediatePropagation();const raw=btn.dataset.tutorialQuiz,pick=Number(raw);
+  if(typeof raw!=='string'||String(pick)!==raw||!Number.isInteger(pick)||pick<0||pick>=l.quiz.options.length)return;
+  // Quiz actions must not bypass guided wiring or reopen an answered quiz.
+  const optionalAfterWiring=s.phase==='complete'&&l.kind==='wiring'&&s.quizCorrect!==true;
+  if(s.quizCorrect===true||(s.phase!=='quiz'&&!optionalAfterWiring))return;
+  s.quizSelection=pick;s.quizAnswered=true;s.quizCorrect=pick===l.quiz.answer;
+  if(s.quizCorrect){s.phase='complete';s.lastFeedback='✓ Doğru cevap.';saveProgress(l.id)}else{if(!optionalAfterWiring)s.phase='quiz';s.lastFeedback='✕ Yanlış cevap. Doğru seçenek yeşil tik ile gösterildi.'}
   MODE.sync?.(project());queueMicrotask(enforce);
  },true);
  root.document.addEventListener('pointerdown',e=>{
-  const bar=e.target.closest?.('[data-tutorial-float-bar]');if(!bar||e.target.closest('button')||e.button!==0)return;const r=c.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};c.classList.add('is-dragging');e.preventDefault();e.stopPropagation();
+  const bar=e.target.closest?.('[data-tutorial-float-bar]');if(!bar||e.target.closest('button'))return;
+  // This capture-phase handler is the sole owner when enhancements are loaded.
+  e.stopPropagation();if(e.button!==0||drag||c.hidden||!lesson())return;
+  const r=c.getBoundingClientRect();drag={id:e.pointerId,bar,dx:e.clientX-r.left,dy:e.clientY-r.top,left:c.style.left,top:c.style.top};
+  c.classList.add('is-dragging');try{bar.setPointerCapture?.(e.pointerId)}catch{}e.preventDefault();
  },true);
- root.document.addEventListener('pointermove',e=>{if(drag){const r=c.getBoundingClientRect(),vw=root.innerWidth||1200,vh=root.innerHeight||800;c.style.left=clamp(e.clientX-drag.dx,8,Math.max(8,vw-r.width-8))+'px';c.style.top=clamp(e.clientY-drag.dy,58,Math.max(58,vh-(c.classList.contains('is-minimized')?46:r.height)-8))+'px'}scheduleArrow()},true);
- root.document.addEventListener('pointerup',()=>{if(drag){drag=null;c.classList.remove('is-dragging');saveLayout()}scheduleArrow()},true);
+ function finishDrag(commit){if(!drag)return;const old=drag;drag=null;c.classList.remove('is-dragging');if(commit)saveLayout();else{c.style.left=old.left;c.style.top=old.top}try{if(old.bar.hasPointerCapture?.(old.id))old.bar.releasePointerCapture?.(old.id)}catch{}scheduleArrow()}
+ root.document.addEventListener('pointermove',e=>{if(drag){if(drag.id===e.pointerId){const r=c.getBoundingClientRect(),vw=root.innerWidth||1200,vh=root.innerHeight||800;c.style.left=clamp(e.clientX-drag.dx,8,Math.max(8,vw-r.width-8))+'px';c.style.top=clamp(e.clientY-drag.dy,58,Math.max(58,vh-(c.classList.contains('is-minimized')?46:r.height)-8))+'px'}}scheduleArrow()},true);
+ root.document.addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId)finishDrag(true);else scheduleArrow()},true);
+ for(const event of ['pointercancel','lostpointercapture'])root.document.addEventListener(event,e=>{if(drag&&drag.id===e.pointerId)finishDrag(false)},true);
+ root.addEventListener('blur',()=>finishDrag(false));
  if(root.ResizeObserver){resizeObserver=new root.ResizeObserver(()=>{if(!drag)saveLayout();scheduleArrow()});resizeObserver.observe(c)}
  root.addEventListener('resize',()=>{if(layoutReady){const r=c.getBoundingClientRect();applyLayout({left:r.left,top:r.top,width:r.width,height:r.height})}scheduleArrow()});root.addEventListener('scroll',scheduleArrow,true);root.document.addEventListener('wheel',scheduleArrow,{capture:true,passive:true});
  enforce();

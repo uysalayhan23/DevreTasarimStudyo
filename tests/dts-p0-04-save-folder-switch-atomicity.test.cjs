@@ -56,8 +56,8 @@ test('P0-04 positive: normal consecutive folder choice saves to latest folder',a
 });
 test('P0-04 positive: existing remembered file handle saves without a folder selection',async()=>{
  const x=fixture();let data='',written=0,stamp=2;
- const existing={name:'my.odsdevre',queryPermission:async()=> 'granted',getFile:async()=>({size:data.length,lastModified:stamp,text:async()=>data}),createWritable:async()=>({write:async s=>{data=s;written++},close:async()=>{stamp++},abort:async()=>{}})};
- const p=project();await x.store.remember(p,existing,stamp);
+ const existing={name:'my.odsdevre',queryPermission:async()=> 'granted',getFile:async()=>{const snapshot=data;return {size:Buffer.byteLength(snapshot),lastModified:stamp,text:async()=>snapshot}},createWritable:async()=>{let staged;return {write:async s=>{staged=s;written++},close:async()=>{data=staged;stamp++},abort:async()=>{}}}};
+ const p=project();await x.store.remember(p,existing,stamp,{revisionText:await (await existing.getFile()).text()});
  const result=await x.store.save(p);assert.equal(result.saved,true);assert.equal(written,1);
  assert.equal(JSON.parse(data).projectId,'mine');
 });

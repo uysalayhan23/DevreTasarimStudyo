@@ -100,7 +100,14 @@ test('UNO wiring stays above the board and uses free XY route dragging',()=>{
   const app=fs.readFileSync(path.join(root,'dist/app.js'),'utf8'),css=fs.readFileSync(path.join(root,'dist/styles.css'),'utf8');
   assert.ok(app.includes("function wireFreeDrag(w)"));
   assert.ok(app.includes("project.workspaceMode==='arduino'"));
-  assert.ok(app.includes("byId[c.typeId]?.arduinoBoard).forEach"));
+  assert.match(app,/const terminalComponents=project\.components\.filter\(c=>[^;]+byId\[c\.typeId\]\?\.arduinoBoard\);/);
+  assert.match(app,/terminalComponents\.forEach\(\(c,index\)=>/);
+  assert.match(app,/for\(const w of terminalWires\.get\(c\.id\)\|\|\[\]\)/);
+  const i=app.indexOf('function wireFreeDrag(w){'),j=app.indexOf('function renderWire(',i);assert.ok(i>=0&&j>i);
+  const vm=require('node:vm'),project={workspaceMode:'control',components:[{id:'uno',typeId:'board'},{id:'r',typeId:'resistor'}]};const ctx={project,byId:{board:{arduinoBoard:true},resistor:{}}};vm.createContext(ctx);vm.runInContext(app.slice(i,j),ctx);
+  assert.equal(ctx.wireFreeDrag({from:{c:'uno',p:'D1'},to:{c:'r',p:'1'}}),true);
+  assert.equal(ctx.wireFreeDrag({from:{c:'r',p:'1'},to:{c:'r',p:'2'}}),false);
+  project.workspaceMode='arduino';assert.equal(ctx.wireFreeDrag({from:{c:'r',p:'1'},to:{c:'r',p:'2'}}),true);
   assert.ok(app.includes("wire-segment-free"));
   assert.ok(app.includes("Arduino kablosu istediğiniz yöne taşındı"));
   assert.ok(css.includes(".wire-segment-handle.wire-segment-free"));

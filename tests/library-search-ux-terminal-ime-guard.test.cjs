@@ -29,11 +29,15 @@ test('Ctrl+K resumes normal search when terminal-design modal closes',()=>{
  assert.equal(f.doc.activeElement,f.input);
 });
 test('Escape during IME composition keeps text and does not intercept key',()=>{
- const f=fixture();assert.equal(f.escape({isComposing:true}),false);
+ const f=fixture();f.terminal.hidden=true;assert.equal(f.escape({isComposing:true}),false);
  assert.equal(f.input.value,'motor');assert.equal(f.input.lastEvent,undefined);
  assert.equal(f.escape({keyCode:229}),false);assert.equal(f.input.value,'motor');
 });
 test('ordinary Escape still clears query and notifies existing search filter',()=>{
- const f=fixture();assert.equal(f.escape(),true);
+ const f=fixture();f.terminal.hidden=true;assert.equal(f.escape(),true);
  assert.equal(f.input.value,'');assert.equal(f.input.lastEvent,'input');
+});
+
+test('ordinary Escape leaves search intact while terminal-design modal owns the key',()=>{
+ const f=fixture();assert.equal(f.escape(),false);assert.equal(f.input.value,'motor');assert.equal(f.input.lastEvent,undefined);
 });

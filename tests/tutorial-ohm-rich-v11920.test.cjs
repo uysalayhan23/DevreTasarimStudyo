@@ -30,11 +30,11 @@ test('Ohm rich UI exposes voltage and resistance experiments',()=>{
  const m=fs.readFileSync(path.join(root,'dist','tutorial-mode.js'),'utf8'),c=fs.readFileSync(path.join(root,'dist','tutorial.css'),'utf8');
  for(const token of ['tutorial-ohm-rich','data-ohm-voltage','data-ohm-resistance','Ayarlanabilir DC güç kaynağı','I = V / R','setOhmVoltage','setOhmResistance'])assert.ok(m.includes(token),token);
  for(const token of ['.tutorial-ohm-live','.tutorial-ohm-choice','.tutorial-ohm-formulas','.tutorial-ohm-measure','.tutorial-ohm-observe'])assert.ok(c.includes(token),token);
- assert.match(m,/tutorial-pedagogy\.js\?v=1\.19\.20-pedagogy65-lm358-output/);
+ assert.match(m,/tutorial-pedagogy\.js\?v=20261201-sc144-source1/);
 });
 test('Ohm rich cache chain is current',()=>{
  const h=fs.readFileSync(path.join(root,'dist','index.html'),'utf8'),b=fs.readFileSync(path.join(root,'dist','tutorial-bootstrap.js'),'utf8');
  assert.match(h,/tutorial\.css\?rev=20261010-measure-batch-d2/);
- assert.match(h,/tutorial-bootstrap\.js\?rev=20261012-junction-fix1/);
- assert.match(b,/tutorial-mode\.js\?v=20261012-junction-fix1/);
+ assert.match(h,/tutorial-bootstrap\.js\?rev=20261201-sc146-lesson1-a17-pointer1/);
+ assert.match(b,/tutorial-mode\.js\?v=20261201-sc146-lesson1/);
 });

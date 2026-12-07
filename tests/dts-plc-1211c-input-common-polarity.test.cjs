@@ -17,13 +17,14 @@ const cpu={
 };
 function run(diTo1M,diToCpuM,cpuPower=24){
  const c={id:'plc',plcProgram:'dts-ladder-v1',ladderProgram:Ladder.blank()};
- const net={voltage:(_c,a,b)=>{
+ const signedDc=(_c,a,b)=>{
   if(a==='X10:1'&&b==='X10:2')return cpuPower;
   if(a==='X10:7'&&b==='X10:6')return diTo1M;
   if(a==='X10:7'&&b==='X10:2')return diToCpuM;
   if(a==='X12:1'&&b==='X12:2')return 24;
   return 0;
- }};
+ };
+ const net={voltage:signedDc,dcVoltage:signedDc};
  return PLC.evaluate(c,cpu,net,100).outputs['X12:3'];
 }
 test('supported CPU 1211C input I1 uses dedicated X10:6 1M',()=>{

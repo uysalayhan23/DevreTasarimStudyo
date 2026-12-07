@@ -506,20 +506,26 @@
     }));
   }
 
+  // Physical evidence is keyed by documented terminals, not arbitrary instance pins.
+  // Preserve legacy finite numeric aliases without coercing malformed objects.
+  const terminalKey=id=>typeof id==='string'&&id.trim()?id:typeof id==='number'&&Number.isFinite(id)?String(id):null;
+  const ownTerminal=(anchors,id)=>anchors!=null&&id!==null&&Object.prototype.hasOwnProperty.call(anchors,id);
   function terminalIdentity(component,pinId){
-    const mapping=componentMap[component?.id],record=get(component),id=String(pinId);
-    if(!record||!mapping)return {pinId:id,status:'unverified',sourceUrl:null};
-    if(mapping.terminalIdentityStatus==='verified')return {pinId:id,status:'verified',sourceUrl:mapping.terminalIdentitySourceUrl||null};
-    if(mapping.terminalIdentityStatus==='partial'&&mapping.verifiedTerminalIds?.includes(id))return {pinId:id,status:'verified',sourceUrl:mapping.terminalIdentitySourceUrl||null};
+    const id=terminalKey(pinId),mapping=componentMap[component?.id],record=get(component);
+    if(id===null||!record||!mapping)return {pinId:id,status:'unverified',sourceUrl:null};
+    const listed=Array.isArray(mapping.verifiedTerminalIds)&&mapping.verifiedTerminalIds.includes(id);
+    const documented=listed||ownTerminal(mapping.terminalAnchors,id)||
+      (Array.isArray(mapping.panelTerminals)&&mapping.panelTerminals.some(p=>p?.id===id));
+    if((mapping.terminalIdentityStatus==='verified'&&documented)||(mapping.terminalIdentityStatus==='partial'&&listed))return {pinId:id,status:'verified',sourceUrl:mapping.terminalIdentitySourceUrl||null};
     return {pinId:id,status:'unverified',sourceUrl:null};
   }
 
   function terminalGeometryEvidence(component,pinId){
-    const mapping=componentMap[component?.id],record=get(component);
-    if(!record||!mapping||mapping.terminalGeometryStatus!=='verified')return null;
-    const a=mapping.terminalAnchors?.[pinId];
-    if(!a)return null;
-    return {pinId:String(pinId),xMm:a.xMm,yMm:a.yMm,side:a.side,status:'verified',sourceUrl:mapping.terminalSourceUrl,method:mapping.terminalGeometryMethod||null,toleranceMm:Number.isFinite(mapping.terminalGeometryToleranceMm)?mapping.terminalGeometryToleranceMm:null};
+    const id=terminalKey(pinId),mapping=componentMap[component?.id],record=get(component);
+    if(id===null||!record||!mapping||mapping.terminalGeometryStatus!=='verified'||!ownTerminal(mapping.terminalAnchors,id))return null;
+    const a=mapping.terminalAnchors[id];
+    if(!a||!Number.isFinite(a.xMm)||!Number.isFinite(a.yMm)||!['top','bottom','left','right'].includes(a.side))return null;
+    return {pinId:id,xMm:a.xMm,yMm:a.yMm,side:a.side,status:'verified',sourceUrl:mapping.terminalSourceUrl,method:mapping.terminalGeometryMethod||null,toleranceMm:Number.isFinite(mapping.terminalGeometryToleranceMm)?mapping.terminalGeometryToleranceMm:null};
   }
 
   function terminalAnchor(component,pinId){

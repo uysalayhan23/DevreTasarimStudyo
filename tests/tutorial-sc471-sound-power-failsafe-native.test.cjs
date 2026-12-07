@@ -51,9 +51,10 @@ test('SC471 independently broken DO→D2 and D9→SIG cannot sound buzzer',()=>{
 });
 test('SC468–470 reference boards and SC478–482 physical acceptance gates stay untouched',()=>{
  assert.equal(L.lessons.length,1655);
- for(const index of [467,468,469]){
-  const l=L.lessons[index];assert.equal(l.kind,'quiz');assert.equal(l.project.wires.length,0);
-  assert.equal(l.project.referenceOnly,true);
+ for(const [index,id,count] of [[467,'electronic-component-basics-outline-029',12],[468,'digital-logic-apps-outline-016',9],[469,'electronic-component-basics-outline-030',15]]){
+  const l=L.lessons[index];assert.equal(l.id,id);assert.equal(l.kind,'wiring');assert.equal(l.project.wires.length,count);
+  assert.notEqual(l.project.referenceOnly,true);assert.equal(l.pedagogyReview.titleTopologyStatus,'REVIEW');
+  assert.equal(l.pedagogyReview.physicalAcceptance,false);assert.equal(l.pedagogyReview.windowsVisualAcceptance,false);assert.equal(l.pedagogyReview.independentPedagogicalAcceptance,false);
  }
  for(const index of [477,478,479,480,481]){
   const l=L.lessons[index];assert.equal(l.kind,'wiring');

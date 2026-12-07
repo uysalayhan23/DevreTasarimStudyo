@@ -7,10 +7,10 @@ test('dashboard exposes all workshops, tutorial mode, and refreshed asset revisi
  assert.ok(html.includes('data-open-tutorial'));
  assert.ok(html.includes('ÖĞRETİCİ MODU'));
  assert.ok(html.includes('ÇEVRİMDIŞI · v1.19.20'));
- assert.ok(html.includes('studio.js?rev=20261004-wp014'));
- assert.ok(html.includes('project-store.js?rev=20261004-wp014'));
+ assert.ok(html.includes('studio.js?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1'));
+ assert.ok(html.includes('project-store.js?rev=20261205-energy20-save-revalidate1-energy21-open-revision1-energy23-postcommit-detach1-energy24-staged-open1'));
  assert.equal((html.match(/\?v=1\.19\.0"/g)||[]).length,0);
- const revisioned=html.match(/\?rev=[^\"']*/g)||[];assert.ok(revisioned.length>=30,revisioned.length);assert.equal((html.match(/\?v=1\.19\./g)||[]).length,0);assert.ok(html.includes('clamp-meter.js?rev=20261004-wp014'));
+ const revisioned=html.match(/\?rev=[^\"']*/g)||[];assert.ok(revisioned.length>=30,revisioned.length);assert.equal((html.match(/\?v=1\.19\./g)||[]).length,0);assert.ok(html.includes('clamp-meter.js?rev=20261205-energy22-merge1'));
 });
 test('studio creation flow supports Arduino and reports errors',()=>{
  const js=fs.readFileSync(path.join(root,'dist/studio.js'),'utf8');
@@ -20,7 +20,7 @@ test('studio creation flow supports Arduino and reports errors',()=>{
  assert.ok(js.includes('function ensureDashboardIntegrity()'));
  assert.ok(js.includes('repairDashboard:ensureDashboardIntegrity'));
  assert.ok(js.includes('grantFolderPermission'));
- assert.ok(js.includes('store.readEntry(diskEntries.find(e=>e.key===b.dataset.projectKey),true)'));
+ assert.ok(js.includes('store.readEntry(diskEntries.find(e=>e.key===b.dataset.projectKey),true,{deferBinding:true})'));
 });
 test('Arduino workshop card cannot be hidden by generic dashboard styling',()=>{
  const css=fs.readFileSync(path.join(root,'dist/studio.css'),'utf8');
@@ -50,7 +50,7 @@ test('locked dashboard structure keeps four workshops and launcher guards togeth
  const bat=fs.readFileSync(path.join(root,'BASLAT.bat'),'utf8');
  assert.deepEqual([...html.matchAll(/data-new-mode="([^"]+)"/g)].map(m=>m[1]).slice(0,4),['control','building','panel','arduino']);
  assert.equal((html.match(/data-open-tutorial/g)||[]).length,1);
- assert.ok(html.includes('clamp-meter.js?rev=20261004-wp014'));
+ assert.ok(html.includes('clamp-meter.js?rev=20261205-energy22-merge1'));
  assert.ok(js.includes("e.target.closest?.('[data-new-mode]')"));
  assert.ok(js.includes('STÜDYO BAŞLATILAMADI'));
  assert.ok(bat.includes('findstr /C:"arduino-card"'));

@@ -6,7 +6,7 @@ const source=fs.readFileSync(path.join(__dirname,'..','dist','studio.js'),'utf8'
 const start=source.indexOf("$('#fileInput').onchange=async e=>{");
 const end=source.indexOf('};',start);
 assert.ok(start>=0&&end>start,'fallback file input handler must exist');
-const binding=source.slice(start,end+2);
+const binding=source.slice(source.indexOf('  let fileOperation=null;'),source.indexOf('  const protectedProject='))+source.slice(start,end+2);
 async function run({size=1,text='{"projectId":"p","components":[],"wires":[]}',cancelAt=null,safety=false}={}){
  let reads=0,parses=0,loads=0,preserves=0,notices=[],current=true;
  const file={size,async text(){reads++;if(cancelAt==='read')current=false;return text}};
@@ -17,7 +17,7 @@ async function run({size=1,text='{"projectId":"p","components":[],"wires":[]}',c
    projectRequests:requests,safety:{visible:safety},
    Projects:{parse:s=>{parses++;return JSON.parse(s)}},
    preserve:async()=>{preserves++;if(cancelAt==='preserve')current=false},
-   load:()=>loads++,E:{toast:s=>notices.push(s)},
+   store:{readEntry:async entry=>({project:entry.project,bind:async()=>{}})},load:()=>loads++,E:{toast:s=>notices.push(s)},
  },{timeout:1000});
  const e={target:{files:[file],value:'chosen'}};
  await input.onchange(e);
@@ -48,5 +48,5 @@ test('P0-04 safety overlay blocks fallback project replacement',async()=>{
  const x=await run({safety:true});assert.equal(x.loads,0);assert.equal(x.preserves,0);
 });
 test('P0-04 offline HTML loads updated file input integrity gate',()=>{
- assert.ok(fs.readFileSync(path.join(__dirname,'..','dist','index.html'),'utf8').includes('studio.js?rev=20261030-p0-04-file-size1'));
+ assert.ok(fs.readFileSync(path.join(__dirname,'..','dist','index.html'),'utf8').includes('studio.js?rev=20261205-energy18-import-ownership1-energy19-file-operation1-energy24-latest-open1'));
 });

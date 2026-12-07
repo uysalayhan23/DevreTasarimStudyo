@@ -12550,4 +12550,17 @@ for(const [id,count] of [['opamp-apps-src-01',15],['opamp-apps-src-03',12]]){
  row.why='UNI-T UT33D+ çıkış probu ACV 600 V kademesindedir; 24 V DC beslemeli sanal devrede karışık kaynak uyarısı/OL verebilir. Kayıtlı dinamik AC RMS ve kazanç ölçümü olmadığından göstergeyi doğrulanmış sonuç sayma.';
 }
 
+// SC147 rail-role candidate: run after source reuse so unrelated outline
+// lessons retain their existing byte-equivalent project and guide.
+{
+ const l=L.byId['sensor-analog-apps-src-05'],p=l.project;
+ const rail=p.wires.filter(w=>w.from.c==='ps'&&w.from.p==='P');
+ if(p.components.find(c=>c.id==='ps')?.dcVoltage!==5||rail.length!==2||
+    !rail.every(w=>w.role==='+24V'&&w.color==='#8b5a2b'))
+  throw Error('SC147 authored 5 V rail baseline changed');
+ p.colorRoles['#8b5a2b']='DC+';
+ for(const w of rail)w.role='DC+';
+ for(const step of l.steps)if(step.from.c==='ps'&&step.from.p==='P')step.role='DC+';
+}
+
 })(typeof window==='undefined'?globalThis:window);

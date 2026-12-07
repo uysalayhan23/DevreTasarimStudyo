@@ -15,7 +15,7 @@ function fixture(existing=[]){
       files.set(name,{text:'',stamp:1});
     }
     const item=files.get(name);
-    return {name,async getFile(){return {size:Buffer.byteLength(item.text),lastModified:item.stamp,text:async()=>item.text}},async createWritable(){return {async write(s){item.text=String(s)},async close(){item.stamp++},async abort(){}}}};
+    return {name,async getFile(){return {size:Buffer.byteLength(item.text),lastModified:item.stamp,text:async()=>item.text}},async createWritable(){let staged;return {async write(s){staged=String(s)},async close(){item.text=staged;item.stamp++},async abort(){}}}};
   }};
   const env={showDirectoryPicker:async()=>dir};
   const store=Store.create({storage,indexedDB:null,env});

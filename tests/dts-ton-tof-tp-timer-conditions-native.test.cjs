@@ -87,7 +87,7 @@ test('three Turkish explanations describe all key timing conditions',()=>{
   const html=Guide.markup({type,ref:'T1',presetMs:2000});
   assert.match(html,new RegExp('data-timer-guide="'+type+'"'));
   assert.match(html,/2000 ms/);assert.match(html,/Önemli koşul/);assert.match(html,/Zaman akışı/);
-  assert.match(html,/fiziksel PLC onayı değildir/);
+  assert.match(html,/fiziksel PLC onayı değildir/i);
  }
  assert.equal(Guide.markup({type:'OUT',ref:'Q1'}),'');
  assert.equal(Guide.describe('TON',0).ms,null);
@@ -124,4 +124,20 @@ test('deterministic 7500-scan reference model for TON, TOF and TP conditions',()
    previousOutput=expected;
   }
  }
+});
+
+test('timer guide rejects inherited and non-timer types without rendering or throwing',()=>{
+ for(const type of ['constructor','__proto__','toString','hasOwnProperty','OUT','',null,undefined,{},['TON'],Symbol('TON')]){
+  assert.equal(Guide.describe(type,100),null);
+  assert.equal(Guide.timingDiagram(type,100),'');
+  assert.equal(Guide.markup({type,presetMs:100}),'');
+ }
+});
+test('timer guide rejects coercible or throwing type objects without invoking coercion',()=>{
+ let called=0;
+ const type={toString(){called++;throw Error('must not coerce timer type')}};
+ assert.equal(Guide.describe(type,100),null);
+ assert.equal(Guide.timingDiagram(type,100),'');
+ assert.equal(Guide.markup({type,presetMs:100}),'');
+ assert.equal(called,0);
 });

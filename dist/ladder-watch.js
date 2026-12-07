@@ -21,13 +21,13 @@
   const limits={inputCount:validInputs(d).length,outputCount:validOutputs(d).length};
   const valid=cpu.plcProgram==='dts-ladder-v1'&&Ladder?.validate?.(program,limits)?.ok===true;
   const io=Monitor.snapshot(cpu,d,editor.running,valid);
-  const rows=valid?Editor.monitorRows(program,program,cpu._dtsLadderTraces,editor.running,cpu.plcProgram,cpu._plcRuntime?.powered,cpu._dtsLadderError,cpu._plcRuntime?.program):[];
+  const rows=valid?Editor.monitorRows(program,program,cpu._dtsLadderTraces,editor.running,cpu.plcProgram,cpu._plcRuntime?.powered,cpu._dtsLadderError,cpu._plcRuntime?.program,limits,io.live):[];
   const live=valid&&io.live===true&&rows.length===program.rungs.length&&rows.every(r=>Array.isArray(r.pathStates));
   // Only expose real physical DI and validated scan values while native scan is healthy.
   const values=live?{...(cpu._dtsLadderMemory?.values||{})}:null;
   if(live)validInputs(d).forEach((p,i)=>{values['I'+(i+1)]=io.inputs[i].value===true});
-  return {available:supported,cpu,program,rows,live,values,io,limits,
-   message:!valid?'Önce geçerli Ladder programını kaydedin.':io.message};
+  return {available:supported,cpu,program,rows,live,valid,values,io,limits,
+   message:!valid?'Önce geçerli Ladder programını kaydedin.':!live&&io.live?'PLC Network izleme doğrulanamadı.':io.message};
  }
  function contactState(contact,values,live){
   if(!live||!contact||!values||!Object.prototype.hasOwnProperty.call(values,contact.ref))return null;
@@ -66,19 +66,34 @@
   const coil=rung.coil||{},coilOn=traceReady&&coil.type!=='NOP'&&row.value===true,
    flowOn=traceReady&&coil.type!=='NOP'&&row.active===true;
   const ref=coil.type==='NOP'?'Çıkış yok':(coil.ref||'?');
-  const value=live?Editor.signalText(row):'—';
+  const value=traceReady?Editor.signalText(row):'—';
   return '<article class="dts-watch-network" data-network="'+esc(rung.id)+'">'+
-   '<header><strong>Network '+(i+1)+'</strong><span>'+(live?(row?.active?'Akış var':'Bekliyor'):'Canlı veri yok')+'</span></header>'+
+   '<header><strong>Network '+(i+1)+'</strong><span>'+(traceReady?(row.active?'Akış var':'Bekliyor'):'Canlı veri yok')+'</span></header>'+
    '<div class="dts-watch-circuit"><div class="dts-watch-paths">'+pathMarkup+'</div>'+
    '<span class="dts-watch-output-wire '+(flowOn?'is-on':'')+'" aria-hidden="true"></span>'+
    '<div class="dts-watch-result '+(coilOn?'is-on':flowOn?'is-flowing':'')+'"><small>'+esc(coil.type||'NOP')+'</small><strong>'+esc(ref)+'</strong><span>'+esc(value)+'</span></div></div>'+
    (rung.comment?'<p>'+esc(rung.comment)+'</p>':'')+'</article>';
  }
- function markup(view){
+ function matches(r,i,query){
+  const q=String(query??'').trim().normalize('NFKC');if(!q)return true;
+  const address=q.toUpperCase();
+  if(/^[IQMTC][0-9]+$/.test(address))return r.coil?.ref===address||r.paths.some(path=>path.some(c=>c.ref===address));
+  const network=/^(?:network\s*|ağ\s*|)[0-9]+$/i;
+  if(network.test(q))return Number(q.match(/[0-9]+$/)[0])===i+1;
+  return String(r.comment??'').normalize('NFKC').toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR'))||String(r.id??'').toUpperCase()===address;
+ }
+ function markup(view,{activeOnly=false,query=''}={}){
   if(!view?.cpu)return '<p class="dts-watch-note">'+esc(view?.message||'PLC bulunamadı')+'</p>';
-  if(!view.program||!Array.isArray(view.program.rungs))return '<p class="dts-watch-note">'+esc(view.message)+'</p>';
-  return '<div class="dts-watch-status '+(view.live?'is-live':'')+'" role="status">'+esc(view.live?'● Canlı · proje butonlarını kullanabilirsiniz':view.message)+'</div>'+ 
-    view.program.rungs.map((r,i)=>rungHtml(r,view.rows[i],view.values,view.live,i)).join('');
+  // A valid program and a validated native scan are separate gates.
+  const live=view.live===true,io=view.io;
+  const safeIo=io&&{...io,message:live&&io.live===true?io.message:view.message,live:live&&io.live===true,inputs:io.inputs.map(x=>({...x,value:live&&io.live===true?x.value:null})),outputs:io.outputs.map(x=>({...x,value:live&&io.live===true?x.value:null}))};
+  const ioCount=(items,label)=>live&&safeIo?.live?items.filter(x=>x.value===true).length+'/'+items.length+' '+label:'— '+label;
+  const ioHtml=safeIo?'<section class="dts-watch-io"><div class="dts-watch-counts">'+ioCount(safeIo.inputs,'giriş')+' · '+ioCount(safeIo.outputs,'çıkış')+'</div>'+Monitor.markup(safeIo)+'</section>':'';
+  if(view.valid===false||!view.program||!Array.isArray(view.program.rungs))return '<p class="dts-watch-note">'+esc(view.message)+'</p>'+ioHtml;
+  const rows=view.program.rungs.map((r,i)=>({r,i,row:view.rows[i]})),visible=rows.filter(x=>matches(x.r,x.i,query)&&(!live||!activeOnly||x.row?.active===true||x.row?.value===true));
+  return '<div class="dts-watch-status '+(live?'is-live':'')+'" role="status">'+esc(live?'● Canlı · proje butonlarını kullanabilirsiniz':view.message)+'</div>'+ioHtml+
+    '<p class="dts-watch-counts">'+visible.length+'/'+rows.length+' Network'+(activeOnly&&!live?' · Filtre için canlı veri bekleniyor':'')+'</p>'+
+    (visible.length?visible.map(({r,row,i})=>rungHtml(r,row,view.values,live,i)).join(''):'<p class="dts-watch-note">'+(String(query).trim()?'Aramaya uygun Network yok.':'Etkin Network yok.')+'</p>');
  }
  function init(doc=root.document,editor=root.DTSEditor){
   const button=doc?.getElementById?.('dtsLadderWatchBtn');
@@ -87,9 +102,9 @@
   button.dataset.ready='1';
   const panel=doc.createElement('aside');panel.id='dtsLadderWatch';panel.className='dts-ladder-watch';panel.hidden=true;
   panel.setAttribute('aria-label','Canlı Ladder program izleme');
-  panel.innerHTML='<header class="dts-watch-heading"><strong>◉ Canlı Ladder</strong><button type="button" data-watch="close" aria-label="İzleme penceresini kapat">×</button></header><div class="dts-watch-toolbar"><label>PLC <select id="dtsWatchCPU" aria-label="İzlenen PLC"></select></label></div><div class="dts-watch-body" aria-live="off"></div>';
+  panel.innerHTML='<header class="dts-watch-heading"><strong>◉ Canlı Ladder</strong><button type="button" data-watch="close" aria-label="İzleme penceresini kapat">×</button></header><div class="dts-watch-toolbar"><label>PLC <select id="dtsWatchCPU" aria-label="İzlenen PLC"></select></label><label class="dts-watch-filter"><input type="checkbox" id="dtsWatchActiveOnly"> Yalnız etkin Network</label><label class="dts-watch-search">Ara <input type="search" id="dtsWatchQuery" aria-label="Network, PLC adresi veya açıklama ara" placeholder="I1, Q2, Network 3…" maxlength="100" autocomplete="off"></label></div><div class="dts-watch-body" aria-live="off"></div>';
   doc.body.appendChild(panel);
-  const body=panel.querySelector('.dts-watch-body'),select=panel.querySelector('#dtsWatchCPU');
+  const body=panel.querySelector('.dts-watch-body'),select=panel.querySelector('#dtsWatchCPU'),filter=panel.querySelector('#dtsWatchActiveOnly'),search=panel.querySelector('#dtsWatchQuery');
   let timer=null,id=null,lastKey=null,location=null;
   function refresh(){
    if(panel.hidden)return;
@@ -99,8 +114,8 @@
    const optionKey=JSON.stringify(options);
    if(select.dataset.options!==optionKey){select.innerHTML=options.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');select.dataset.options=optionKey}
    select.value=id||'';
-   const key=JSON.stringify([id,v.live,v.message,v.program,v.rows,v.values]);
-   if(key!==lastKey){const scroll=body.scrollTop;lastKey=key;body.innerHTML=markup(v);body.scrollTop=scroll}
+   const key=JSON.stringify([id,v.live,v.valid,v.message,v.program,v.rows,v.values,v.io,filter.checked,search?.value||'']);
+   if(key!==lastKey){const scroll=body.scrollTop;lastKey=key;body.innerHTML=markup(v,{activeOnly:filter.checked,query:search?.value||''});body.scrollTop=scroll}
   }
   function open(requested){
    if(panel.hidden){panel.hidden=false;button.setAttribute('aria-pressed','true')}
@@ -109,24 +124,26 @@
    if(timer===null)timer=root.setInterval(refresh,160);
    return true;
   }
-  function close(){panel.hidden=true;button.setAttribute('aria-pressed','false');if(timer!==null){root.clearInterval(timer);timer=null}lastKey=null}
+  function close(){location=null;panel.hidden=true;button.setAttribute('aria-pressed','false');if(timer!==null){root.clearInterval(timer);timer=null}lastKey=null}
   button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>panel.hidden?open():close());
   panel.addEventListener('click',e=>{if(e.target.closest?.('[data-watch="close"]'))close()});
   select.addEventListener('change',()=>{id=select.value;lastKey=null;refresh()});
+  filter.addEventListener('change',()=>{lastKey=null;refresh()});
+  search?.addEventListener('input',()=>{lastKey=null;refresh()});
   // Drag only the header; no full-page backdrop, focus trap or interception of circuit controls.
   const heading=panel.querySelector('.dts-watch-heading');
   heading.addEventListener('pointerdown',e=>{
-   if(e.button!==0||e.target.closest?.('button'))return;
+   if(location||e.button!==0||e.target.closest?.('button'))return;
    e.preventDefault();
    const box=panel.getBoundingClientRect(),dx=e.clientX-box.left,dy=e.clientY-box.top;
-   location={dx,dy};heading.setPointerCapture?.(e.pointerId);
+   location={dx,dy,pointerId:e.pointerId};try{heading.setPointerCapture?.(e.pointerId)}catch{location=null}
   });
   heading.addEventListener('pointermove',e=>{
-   if(!location)return;
+   if(!location||location.pointerId!==e.pointerId)return;
    const x=Math.max(0,Math.min(root.innerWidth-panel.offsetWidth,e.clientX-location.dx)),y=Math.max(0,Math.min(root.innerHeight-70,e.clientY-location.dy));
    panel.style.left=x+'px';panel.style.top=y+'px';panel.style.right='auto';
   });
-  const end=()=>{location=null};heading.addEventListener('pointerup',end);heading.addEventListener('pointercancel',end);
+  const end=e=>{if(location?.pointerId===e.pointerId)location=null};heading.addEventListener('pointerup',end);heading.addEventListener('pointercancel',end);heading.addEventListener('lostpointercapture',end);
   root.DTSLadderWatch=Object.freeze({open,close,refresh,visible:()=>!panel.hidden});return true;
  }
  const api={choices,read,contactState,rungHtml,markup,init};

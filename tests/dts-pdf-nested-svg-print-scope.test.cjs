@@ -34,7 +34,7 @@ test('P7-03 nested SVG must keep its original attributes while preparing print c
  assert.equal(content.inner.getAttribute('height'),'40');
 });
 test('P7-03 offline index loads refreshed print stylesheet',()=>{
- assert.match(read('index.html'),/studio\.css\?rev=20261029-print-nested-svg1/);
+ assert.match(read('index.html'),/studio\.css\?rev=20261030-timer-diagrams1-20261203-history-count1/);
 });
 test('P7-03 PDF print source still rejects offsite svg content',()=>{
  const external={localName:'image',getAttribute:n=>n==='href'?'https://example.invalid/a.png':null};

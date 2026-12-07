@@ -17,7 +17,7 @@ test('editor scene, grid, scrollable SVG and fallback dimensions match expanded 
  assert.equal((css.match(/width:6400px;height:4200px/g)||[]).length,2);
  assert.doesNotMatch(css,/width:2400px;height:1500px/);
  assert.match(html,/workspace-space\.js\?rev=20261029-expanded-sheet1/);
- assert.match(html,/styles\.css\?rev=20261101-physical-workspace-6400x4200/);
+ assert.match(html,/styles\.css\?rev=20261205-energy22-merge1/);
 });
 test('default group movement includes newly available right and bottom drawing area',()=>{
  const bounds={left:6300,right:6330,top:4140,bottom:4150};

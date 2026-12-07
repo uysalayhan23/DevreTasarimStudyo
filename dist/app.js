@@ -37,7 +37,8 @@
   const defaultColorRoles=Lines.defaults;
   let project={version:7,workspaceMode:'control',projectId:window.DTSProjects.uid(),symbolNorm:Norms.normalize(localStorage.getItem('ccs-norm')),name:'Kumanda Devresi 1',components:[],wires:[],junctions:[],colorRoles:clone(defaultColorRoles)};
   let selected=null,selectedIds=new Set(),gesture=null,selectedWire=null,pendingPort=null,reconnecting=null,draftPoints=[],draftMouse=null,alignmentGuides=[],renderedWirePoints={},renderedWireNodes=new Map(),routingPreviewIds=new Set(),routingUsage=new Map(),routeObstacles=[],running=false,zoom=1,category='electrical',group='all',brand='all',series='all',wireColor=wireColors[0],history=[],future=[],saveTimer,labelDragging=false;
-  let simulationTimer=null,reconnectReleaseCleanup=null,labelCancel=null,sensorFrame=null,sensorTime=null,liveEditWarningUntil=0;
+  let acSnapshot=null,acView=null;
+  let simulationTimer=null,reconnectReleaseCleanup=null,labelCancel=null,sensorFrame=null,sensorTime=null,liveEditWarningUntil=0,liveEditBlocked=false;
   let tutorialPropertyPass=false;
   let appearance=['iec','material'].includes(localStorage.getItem('ccs-appearance'))?localStorage.getItem('ccs-appearance'):'iec';
   const sound=window.CCSAudio.create({enabled:localStorage.getItem('ccs-sound')!=='off'}),heldPointers=new Map();
@@ -64,6 +65,15 @@
   function wireOverDeviceBody(d){
     return appearance==='material'&&Physical?.get?.(d)?.wireOverBody===true;
   }
+  // Only the terminal/control overlay of split physical devices belongs above
+  // the ordinary cable layer. The photo backdrop and ordinary bodies stay below.
+  function raiseSplitDeviceOverlays(){
+    if(appearance!=='material')return;
+    const ids=new Set(project.components.filter(c=>wireOverDeviceBody(byId[c.typeId])).map(c=>c.id));
+    for(const node of [...els.scene.children]){
+      if(node.classList.contains('component')&&ids.has(node.dataset.id))els.scene.appendChild(node);
+    }
+  }
   function materialLayoutWarning(){
     if(appearance!=='material'||project.workspaceMode==='panel'||!Physical?.materialLayoutAudit)return null;
     const audit=Physical.materialLayoutAudit(project.components,byId);
@@ -84,13 +94,13 @@
     p.components.forEach(c=>{if(c.typeId==='plug-1p'&&p.wires.some(w=>[w.from,w.to].some(r=>r.c===c.id&&r.p==='PE')))c.typeId='plug-1p-earthed';const step=Leads.floating(byId[c.typeId])?0.001:GRID;c.x=Math.round((c.x||0)/step)*step;c.y=Math.round((c.y||0)/step)*step;delete c._pressed;c._spin=0;Labels.sanitize(c)});
     p.junctions.forEach(j=>{j.x=Math.round(j.x/GRID)*GRID;j.y=Math.round(j.y/GRID)*GRID});
     p.colorRoles={...defaultColorRoles,...(p.colorRoles||{})};
-    p.wires.forEach(w=>{w.points=(w.points||w.fixedPoints||[]).map(q=>({x:Math.round(q.x/GRID)*GRID,y:Math.round(q.y/GRID)*GRID}));w.role=w.role||p.colorRoles[w.color]||'CONTROL';delete w.fixedPoints});p.version=window.DTSProjects.CURRENT_VERSION||7;p.workspaceMode=Workspaces.normalize(p.workspaceMode);p.projectId=p.projectId||window.DTSProjects.uid();if(p.workspaceMode==='panel'){for(const c of p.panel?.items||[])if(c.typeId==='plug-1p'&&(p.panel?.wires||[]).some(w=>[w.from,w.to].some(r=>r?.c===c.id&&r?.p==='PE')))c.typeId='plug-1p-earthed';p.panel=window.DTSPanel.normalize(p.panel,byId);}p.symbolNorm=Norms.normalize(p.symbolNorm);Leads.repairDuplicates(p,byId);Lines.initialize(p,byId);return p;
+    p.wires.forEach(w=>{w.points=(w.points||w.fixedPoints||[]).map(q=>({x:Math.round(q.x/GRID)*GRID,y:Math.round(q.y/GRID)*GRID}));w.role=w.role||p.colorRoles[w.color]||'CONTROL';delete w.fixedPoints});p.version=window.DTSProjects.CURRENT_VERSION||7;p.workspaceMode=Workspaces.normalize(p.workspaceMode);if(p.projectId==null||p.projectId==='')p.projectId=window.DTSProjects.uid();if(p.workspaceMode==='panel'){for(const c of p.panel?.items||[])if(c.typeId==='plug-1p'&&(p.panel?.wires||[]).some(w=>[w.from,w.to].some(r=>r?.c===c.id&&r?.p==='PE')))c.typeId='plug-1p-earthed';p.panel=window.DTSPanel.normalize(p.panel,byId);}p.symbolNorm=Norms.normalize(p.symbolNorm);Leads.repairDuplicates(p,byId);Lines.initialize(p,byId);return p;
   }
-  function snapshot(runtime=false){if(window.DTSProjects.isProtected(project)){if(runtime&&running)return true;window.DTSStudio?.protectedNotice();return false}history.push(JSON.stringify(window.DTSProjects.clean(project)));if(history.length>50)history.shift();future=[];if(!runtime)window.DTSStudio?.markDirty?.();return true}
+  function snapshot(runtime=false){if(window.DTSProjects.isProtected(project)){if(runtime&&running)return true;window.DTSStudio?.protectedNotice();return false}history.push(JSON.stringify(window.DTSProjects.clean(project)));if(history.length>50)history.shift();future=[];if(!runtime)window.DTSStudio?.markDirty?.();window.DTSHistoryUI?.sync(history,future);return true}
   function persistDraftSync(){if(window.DTSProjects.isProtected(project)||project.tutorialLesson)return true;try{localStorage.setItem('ods-project',JSON.stringify(window.DTSProjects.clean(project)));return true}catch(e){toast('Otomatik taslak kaydı yapılamadı. Projenizi dosyaya kaydedin.');return false}}
   function flushDraftSync(){clearTimeout(saveTimer);saveTimer=null;return persistDraftSync()}
   function scheduleSave(){clearTimeout(saveTimer);if(window.DTSProjects.isProtected(project)||project.tutorialLesson)return;saveTimer=setTimeout(()=>{saveTimer=null;if(persistDraftSync()){window.DTSStudio?.checkpoint(project);!running&&setStatus('Otomatik kayıt güncel · Dosya kopyası için Kaydet')}},350)}
-  function stop(){gesture?.cancel();labelCancel?.();resetDraft();running=false;cancelPressedControls();Arduino?.clear?.(project);window.DTSStudio?.restoreExample();render()}
+  function stop(){liveEditWarningUntil=0;liveEditBlocked=false;gesture?.cancel();labelCancel?.();resetDraft();running=false;cancelPressedControls();Arduino?.clear?.(project);window.DTSStudio?.restoreExample();render()}
   function guardEdit(){
     if(window.DTSProjects.isProtected(project)){window.DTSStudio?.protectedNotice();return false}
     if(window.DTSTutorialMode?.locksEditing?.(project)&&!tutorialPropertyPass){window.DTSTutorialMode.explainLock(project);return false}
@@ -102,11 +112,11 @@
     if(window.DTSTutorialMode?.allowsGuidedWiring?.(project))return true;
     return guardEdit();
   }
-  function electricalTouch(){
+  function electricalTouch(blocked=false){
     if(!running)return false;
-    liveEditWarningUntil=performance.now()+1800;
-    toast('Simülasyon devam ediyor · Canlı devre üzerinde düzenleme yapıyorsunuz.');
-    setStatus('Simülasyon çalışıyor · Kablo / terminal değişikliği canlı uygulanıyor','warn');
+    liveEditWarningUntil=performance.now()+1800;liveEditBlocked=blocked;
+    toast(blocked?'Kablo / terminal düzenlemek için önce Simülasyonu durdur.':'Simülasyon devam ediyor · Kablo / terminal işlemi.');
+    setStatus(blocked?'Simülasyon çalışıyor · Kablo / terminal işlemi engellendi':'Simülasyon çalışıyor · Kablo / terminal işlemi','warn');
     return false;
   }
   function modeUI(){
@@ -166,6 +176,7 @@
   let deferredInitialScene=false,bootstrapSceneAttempted=false;
   let pendingScenePaint=0,scenePaintGeneration=0;
   function render(simulationTick=false,progressive=false,reuseRoutes=null){
+    window.DTSHistoryUI?.sync(history,future);
     // Bootstrap is hidden behind the dashboard; don't create the offscreen SVG.
     // Later manual renders (including project load) are always allowed.
     if(!bootstrapSceneAttempted){
@@ -173,18 +184,26 @@
       if(document.body.classList.contains('dashboard-open')){deferredInitialScene=true;return}
     }
     deferredInitialScene=false;
-    if(project.workspaceMode==='panel'){if(pendingScenePaint){cancelAnimationFrame(pendingScenePaint);pendingScenePaint=0}++scenePaintGeneration;running=false;clearTimeout(simulationTimer);syncSensorAnimation();sound.sync(project,byId,false);els.simulate.disabled=true;els.simulate.classList.remove('running');els.simulate.textContent='PANO YERLEŞİMİ';els.guard.hidden=true;window.DTSPanelEditor?.render();if(!simulationTick)scheduleSave();return}
+    if(project.workspaceMode==='panel'){acSnapshot=null;acView?.clear();if(pendingScenePaint){cancelAnimationFrame(pendingScenePaint);pendingScenePaint=0}++scenePaintGeneration;running=false;clearTimeout(simulationTimer);syncSensorAnimation();sound.sync(project,byId,false);els.simulate.disabled=true;els.simulate.classList.remove('running');els.simulate.textContent='PANO YERLEŞİMİ';els.guard.hidden=true;window.DTSPanelEditor?.render();if(!simulationTick)scheduleSave();return}
     clearTimeout(simulationTimer);simulationTimer=null;
     window.DTSAssemblies.sync(project,byId,appearance);
     Lines.synchronize(project,byId);syncMechanicalEncoderBindings();
     if(running)runSolver();
     syncSensorAnimation();
-    if(!running){actuations.cancelAll();heldPointers.clear();project.components.forEach(c=>{c._pressed=false;if(byId[c.typeId]?.controlMode==='momentary'){c.state=false;if(byId[c.typeId]?.independentContacts)c.switchStates={}}});Simulation.clear(project);Arduino?.clear?.(project)}
+    if(!running){acSnapshot=null;acView?.clear();actuations.cancelAll();heldPointers.clear();project.components.forEach(c=>{c._pressed=false;if(byId[c.typeId]?.controlMode==='momentary'){c.state=false;if(byId[c.typeId]?.independentContacts)c.switchStates={}}});Simulation.clear(project);Arduino?.clear?.(project)}
+    const educationRender=window.DTSEnergy37R9?.own(project)?window.DTSEnergy37R9:window.DTSEnergy37R8?.own(project)?window.DTSEnergy37R8:window.DTSEnergy37R7?.own(project)?window.DTSEnergy37R7:window.DTSEnergy37R6?.own(project)?window.DTSEnergy37R6:window.DTSEnergy37R5?.own(project)?window.DTSEnergy37R5:window.DTSEnergy37R4?.own(project)?window.DTSEnergy37R4:window.DTSEnergy37R3?.own(project)?window.DTSEnergy37R3:window.DTSEnergy37R2?.own(project)?window.DTSEnergy37R2:null;
+    const educationHost=$('#energy37r2Live');
+    if(!educationRender&&educationHost){educationHost.hidden=true;educationHost.classList.remove('loop-running');if(educationHost.children.length)educationHost.textContent='';}
+    educationRender?.render(educationHost,project,running,(id,key,value,min,max)=>{
+      if(running||!guardEdit()||!Number.isFinite(value)||value<min||value>max)return;
+      const c=project.components.find(x=>x.id===id);if(!c||!snapshot())return;
+      c[key]=value;render();scheduleSave();
+    });
     window.DTSV20UI.sync();window.DTSACS800UI.sync();window.DTSHCFAUI?.sync();
     sound.sync(project,byId,running);
     els.simulate.classList.toggle('running',running);els.simulate.textContent=running?'■ DURDUR':'▶ SİMÜLE ET';
     if(simulationTick&&els.scene.querySelectorAll('g.component').length===project.components.length){
-      updateSimulationPresentation();return;
+      updateSimulationPresentation();updateTerminalNavigator();return;
     }
     if(pendingScenePaint){cancelAnimationFrame(pendingScenePaint);pendingScenePaint=0}
     const paintGeneration=++scenePaintGeneration;
@@ -197,6 +216,7 @@
     const sceneWires=project.wires.filter(w=>!w.probeLead);
     const finishScene=()=>{
       if(scenePaintGeneration!==paintGeneration)return;
+      raiseSplitDeviceOverlays();
       syncProbePositions();
     syncClampPositions();
     (project.junctions||[]).forEach(j=>els.scene.appendChild(svg('circle',{class:'junction','data-junction':j.id,cx:j.x,cy:j.y,r:5})));
@@ -206,6 +226,7 @@
     renderDraftWire();
     renderNotes();
     renderMeasurementOverlay();
+    refreshSceneAC();
     els.empty.style.display=project.components.length?'none':'flex';
     els.count.textContent=`${project.components.length} eleman · ${project.wires.length} bağlantı`;
     // Verified PLCs can enter the simulator without a Ladder program; Q remains low until saved.
@@ -215,7 +236,7 @@
     if(gate.blocked)els.guard.textContent=gate.reason;
     els.simulate.disabled=gate.blocked;
     if(gate.blocked&&running){running=false;els.simulate.classList.remove('running');els.simulate.textContent='▶ SİMÜLE ET'}
-    updateWireStatus();window.DTSTutorialMode?.sync?.(project);if(!simulationTick){updateProperties();scheduleSave();window.DTSArduinoIDE?.refresh?.()}
+    updateWireStatus();window.DTSTutorialMode?.sync?.(project);refreshEnergyPanel();if(!simulationTick){updateProperties();scheduleSave();window.DTSArduinoIDE?.refresh?.()}
     };
     // Opening or dropping a wired project must not block zoom, pan and selection
     // while the entire cable graph is routed synchronously on the UI thread.
@@ -229,6 +250,7 @@
         const preview=window.DTSDragPreview?.route?.(from,to,wire.points||wire.fixedPoints||[]);
         if(preview)renderWire(wire,i,preview,true);
       }
+      raiseSplitDeviceOverlays();
       let index=0,routingTask=null;
       const paintBatch=()=>{
         pendingScenePaint=0;
@@ -255,6 +277,7 @@
 
   function paletteColors(){return [...new Set([...wireColors,...Object.keys(project.colorRoles||{})])]}
   function updateWireStatus(){
+    updateWireFlowReadout();updateTerminalNavigator();
     const w=project.wires.find(x=>x.id===selectedWire),color=w?.color||wireColor,role=w?.role||project.colorLocks?.[color]||project.colorRoles?.[color]||'CONTROL';
     $('#wireStatus').textContent=`Kablo: ${colorNames[color]||color} · ${roleName(role)} · ${w?.probeLead?w.size:project.colorSizes?.[color]||w?.size||'1,5 mm²'}`;
     $('#wireSize').value=Lines.sizeLabel(w?.probeLead?w.size:project.colorSizes?.[color]||w?.size||1.5);
@@ -286,8 +309,8 @@
     const w=project.wires.find(x=>x.id===contextWireId);if(!w){hideWireMenu();return}if(w.mechanical||w.role==='MECHANICAL'){hideWireMenu();toast('SHAFT mekanik bağlantısında elektriksel renk/rol ayarı yoktur.');return}
     const color=wireMenu.color.value||w.color;
     if(!w.probeLead&&!w.freeColor&&project.colorLocks?.[color]&&project.colorLocks[color]!==w.role){toast('Bu renk '+project.colorLocks[color]+' hattına kilitli.');return}
-    if(!snapshot())return;const result=Lines.recolor(project,byId,w.id,color,wireMenu.size.value);
-    if(!result.ok){history.pop();toast(result.reason);return}
+    const oldHistory=[...history],oldFuture=[...future];if(!snapshot())return;const result=Lines.recolor(project,byId,w.id,color,wireMenu.size.value);
+    if(!result.ok){history=oldHistory;future=oldFuture;window.DTSHistoryUI?.sync(history,future);toast(result.reason);return}
     selectedWire=w.id;wireColor=result.color;hideWireMenu();populateWireMenu();w.probeLead?renderMeasurements():render();setStatus(roleName(result.role)+' kablo ayarları güncellendi');
   }
 
@@ -319,7 +342,8 @@
     parent.appendChild(g);
     prepareLabelInteraction(g);
   }
-  function flowClass(w){if(!w?._flowActive)return w?._flowCertainty==='ambiguous'?'flow-ambiguous':'';if(w._flowCertainty==='ambiguous')return'flow-ambiguous';if(w._flowMode==='ac')return'flow-ac';return w._flowDirection<0?'flow-reverse':'flow-forward'}
+  function flowClass(w){const flow=window.DTSWireFlowUI?.describe(w,running).flow;return flow?'flow-'+flow:''}
+  function updateWireFlowReadout(){const node=$('#dtsWireFlowReadout');if(!node||!window.DTSWireFlowUI)return;const d=window.DTSWireFlowUI.describe(project.wires.find(w=>w.id===selectedWire),running&&project.workspaceMode!=='panel');const value=window.DTSWireFlowUI.text(d);if(node.textContent!==value)node.textContent=value;node.dataset.state=d.state}
   function updateSimulationPresentation(){
     // Preserve the separate 3D body; mirror solver state without recreating
     // the material image, terminals, wires or component DOM each tick.
@@ -331,12 +355,16 @@
       g.classList.toggle('pressing',!!c._pressed);
     }
     const wireById=new Map(project.wires.map(w=>[w.id,w]));
-    for(const g of els.scene.querySelectorAll('[data-wire]')){const w=wireById.get(g.dataset.wire),line=g.querySelector('.wire');if(!w||!line)continue;line.classList.toggle('energized',!!w._active);for(const cls of ['flow-forward','flow-reverse','flow-ac','flow-ambiguous'])line.classList.remove(cls);const fc=flowClass(w);if(fc)line.classList.add(fc);line.setAttribute('data-flow-direction',String(w._flowDirection||0));line.setAttribute('stroke',w.color);line.setAttribute('style','color:'+w.color);if(!w.probeLead)g.setAttribute('style',wireStyle(w));const label=g.querySelector('.wire-role-label');if(label)label.textContent=w.freeColor?'':w.role+(Lines.voltageLabel(project,w.color)?' · '+Lines.voltageLabel(project,w.color):'')}
+    for(const g of els.scene.querySelectorAll('[data-wire]')){const w=wireById.get(g.dataset.wire),line=g.querySelector('.wire');if(!w||!line)continue;line.classList.toggle('energized',!!w._active);line.classList.toggle('flow-fault',running&&w._fault===true);line.classList.toggle('line-conflict',!!w._lineConflict);for(const cls of ['flow-forward','flow-reverse','flow-ac','flow-ambiguous'])line.classList.remove(cls);const fc=flowClass(w);if(fc)line.classList.add(fc);line.setAttribute('data-flow-direction',String(w._flowDirection||0));line.setAttribute('stroke',w.color);line.setAttribute('style','color:'+w.color);if(!w.probeLead)g.setAttribute('style',wireStyle(w));const label=g.querySelector('.wire-role-label');if(label)label.textContent=w.freeColor?'':w.role+(Lines.voltageLabel(project,w.color)?' · '+Lines.voltageLabel(project,w.color):'')}
     for(const g of els.scene.querySelectorAll('g.component')){
       const c=project.components.find(c=>c.id===g.dataset.id),d=c&&byId[c.typeId];if(!d)continue;
       if(c.id===selected&&d.positions)$('#propPacketPosition').value=c.position||0;
       if(Number.isFinite(c._sc11SpeedPercent))g.setAttribute('style','--shaft-duration:'+Math.max(.4,8/Math.max(.1,c._sc11SpeedPercent/10))+'s');else if(c._motorHz!==undefined)g.setAttribute('style','--shaft-duration:'+Math.max(.2,55/Math.max(.1,c._motorHz))+'s');else g.removeAttribute('style');
       g.setAttribute('class',Symbols.classes(d,c,appearance)+(selectedIds.has(c.id)?' selected':''));
+      if(appearance==='material'&&d.kind==='energy-analyzer'&&window.DTSInstrumentUI.updateEnergyScene(g,c)){
+        for(const p of g.querySelectorAll('.port-group'))p.querySelector('.port')?.classList.toggle('energized',!!c._hot?.includes(p.dataset.port));
+        continue;
+      }
       if(appearance!=='material'||d.materialSymbol||d.designMaterial||c.auxFor||c._damaging||d.liveMaterial||d.id==='sinamics-v20-1p'||d.instrument||d.kind==='multimeter'){
         const motion=g.querySelector('.motion-indicator');
         g.innerHTML=Symbols.markup(materialDefinition(c,d),c,{pending:pendingPort,mode:appearance,norm:project.symbolNorm,includeNote:false,wireOverlayOnly:wireOverDeviceBody(d)});
@@ -370,7 +398,7 @@
       const target=g.querySelector('.sensor-environment'),targetMarkup=Sensors.markup(c,d);
       if(target)target.outerHTML=targetMarkup;else if(targetMarkup)g.insertAdjacentHTML('beforeend',targetMarkup);
     }
-    renderNotes();updateSensorReadout();
+    renderNotes();updateSensorReadout();updateWireFlowReadout();refreshEnergyPanel();refreshSceneAC();
   }
   function showPress(id,down,restart=false){
     const c=project.components.find(c=>c.id===id);if(!c)return;c._pressed=down;
@@ -407,7 +435,7 @@
   function beginSensorDrag(c,e){
     if(gesture||labelDragging)return;e.preventDefault();e.stopPropagation();
     selectedWire=null;setSelection([c.id]);refreshSelection();
-    const d=byId[c.typeId],start=Sensors.beginDrag(c,d),point=worldPoint(e),previous=clone(c.sensing||{}),oldFuture=[...future];let moved=false;
+    const d=byId[c.typeId],start=Sensors.beginDrag(c,d),point=worldPoint(e),previous=clone(c.sensing||{}),oldHistory=[...history],oldFuture=[...future];let moved=false;
     trackGesture(e,{
       move:ev=>{
         if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<2)return;
@@ -416,7 +444,7 @@
         render(true);updateSensorProperties(c,d);
       },
       finish:cancelled=>{
-        if(cancelled&&moved){c.sensing=previous;history.pop();future=oldFuture}
+        if(cancelled&&moved){c.sensing=previous;history=oldHistory;future=oldFuture}
         if(moved){render(true);updateSensorProperties(c,d);scheduleSave()}
       }
     });
@@ -616,7 +644,7 @@
     if(preview){g.dataset.routingPreview='true';routingPreviewIds.add(w.id)}
     else routingPreviewIds.delete(w.id);
     if(w.mechanical||role==='MECHANICAL')g.innerHTML=`<title>Mekanik mil bağlantısı · motor devri enkodere aktarılır</title><path d="${path}" fill="none" stroke="#475569" stroke-width="8" stroke-linecap="round" opacity=".18"/><path class="mechanical-shaft-link ${selectedWire===w.id?'selected':''}" d="${path}" fill="none" stroke="#64748b" stroke-width="3.2" stroke-dasharray="8 5" stroke-linecap="round"/><path class="wire-hit" d="${path}"/><text class="wire-role-label" x="${lp.x}" y="${lp.y}">SHAFT</text>`;
-    else g.innerHTML=`<title>${esc(colorNames[w.color]||w.color)} · ${esc(roleName(role))}</title><path class="wire-outline" d="${path}"/><path class="wire ${selectedWire===w.id?'selected':''} ${w._active?'energized':''} ${flowClass(w)} ${w._lineConflict?'line-conflict':''}" d="${path}" stroke="${w.color}" style="color:${w.color}"/><path class="wire-hit" d="${path}"/><text class="wire-role-label" x="${lp.x}" y="${lp.y}">${esc(role==='FREE'?'':role+(Lines.voltageLabel(project,w.color)?' · '+Lines.voltageLabel(project,w.color):''))}</text>`;
+    else g.innerHTML=`<title>${esc(colorNames[w.color]||w.color)} · ${esc(roleName(role))}</title><path class="wire-outline" d="${path}"/><path class="wire ${selectedWire===w.id?'selected':''} ${w._active?'energized':''} ${flowClass(w)} ${running&&w._fault===true?'flow-fault':''} ${w._lineConflict?'line-conflict':''}" d="${path}" stroke="${w.color}" style="color:${w.color}"/><path class="wire-hit" d="${path}"/><text class="wire-role-label" x="${lp.x}" y="${lp.y}">${esc(role==='FREE'?'':role+(Lines.voltageLabel(project,w.color)?' · '+Lines.voltageLabel(project,w.color):''))}</text>`;
     const prior=renderedWireNodes.get(w.id);
     if(prior?.parentNode)prior.replaceWith(g);else els.scene.appendChild(g);
     renderedWireNodes.set(w.id,g);
@@ -644,7 +672,7 @@
       for(const pin of d.pins){const q=absolutePort({c:c.id,p:pin.id});hitArea+=` M${q.x-r} ${q.y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`}
       hitClip.appendChild(svg('path',{d:hitArea,'clip-rule':'evenodd'}));defs.appendChild(hitClip);
       for(const w of terminalWires.get(c.id)||[]){const points=renderedWirePoints[w.id];if(!points)continue;const path=roundedPath(points),g=svg('g',{'data-wire':w.id,'data-terminal-overlay':c.id,'clip-path':'url(#'+clipId+')',style:wireStyle(w)});
-        g.innerHTML=`<path class="wire-outline" d="${path}" pointer-events="none"/><path class="wire ${selectedWire===w.id?'selected':''} ${w._active?'energized':''} ${flowClass(w)} ${w._lineConflict?'line-conflict':''}" d="${path}" stroke="${w.color}" style="color:${w.color}" pointer-events="none"/><path class="wire-hit" d="${path}" clip-path="url(#${hitId})"/>`;layer.appendChild(g);
+        g.innerHTML=`<path class="wire-outline" d="${path}" pointer-events="none"/><path class="wire ${selectedWire===w.id?'selected':''} ${w._active?'energized':''} ${flowClass(w)} ${running&&w._fault===true?'flow-fault':''} ${w._lineConflict?'line-conflict':''}" d="${path}" stroke="${w.color}" style="color:${w.color}" pointer-events="none"/><path class="wire-hit" d="${path}" clip-path="url(#${hitId})"/>`;layer.appendChild(g);
       }
     });if(layer.children.length>1)els.scene.appendChild(layer);
   }
@@ -699,7 +727,7 @@
     return {x:Math.max(0,Math.min(SHEET_W,Math.round(p.x/GRID)*GRID)),y:Math.max(0,Math.min(SHEET_H,Math.round(p.y/GRID)*GRID))};
   }
 
-  function endpointEqual(a,b){return a&&b&&((a.j&&a.j===b.j)||(a.c===b.c&&a.p===b.p))}
+  function endpointEqual(a,b){if(!a||!b)return false;if(a.j||b.j)return typeof a.j==='string'&&!!a.j&&a.j===b.j&&!a.c&&!b.c;return typeof a.c==='string'&&!!a.c&&typeof a.p==='string'&&!!a.p&&a.c===b.c&&a.p===b.p}
   function endpointDef(ref){const c=project.components.find(x=>x.id===ref?.c),d=c&&byId[c.typeId],p=d?.pins?.find(x=>x.id===ref?.p);return {c,d,p}}
   function mechanicalEndpoint(ref){return !!endpointDef(ref).p?.mechanical}
   function mechanicalPair(a,b){if(!mechanicalEndpoint(a)||!mechanicalEndpoint(b))return false;const A=endpointDef(a),B=endpointDef(b),enc=x=>!!x.d?.incrementalEncoder38mm,mot=x=>window.DTSIncrementalEncoder?.isMotorDef?.(x.d);return (enc(A)&&mot(B))||(enc(B)&&mot(A))}
@@ -797,7 +825,7 @@
     const base=editableRoute(w),range=editableSegmentRange(w,base);if(segment<range.first||segment>range.last)return;
     const a=base[segment],b=base[segment+1],vertical=Math.abs(a.x-b.x)<1;if(!vertical&&Math.abs(a.y-b.y)>=1)return;
     if(wireFreeDrag(w)){
-      const previous=clone(w),oldFuture=[...future];let moved=false,raf=0;
+      const previous=clone(w),oldHistory=[...history],oldFuture=[...future];let moved=false,raf=0;
       e.preventDefault();trackGesture(e,{
         move:ev=>{
           if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<4)return;
@@ -807,15 +835,15 @@
         },
         finish:cancelled=>{
           if(raf)cancelAnimationFrame(raf);
-          if(cancelled&&moved){Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,previous);history.pop();future=oldFuture}
-          if(moved){setStatus('Arduino kablosu istediğiniz yöne taşındı · uç bağlantıları korundu');render(false,true);scheduleSave()}
+          if(cancelled&&moved){Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,previous);history=oldHistory;future=oldFuture}
+          if(moved){setStatus(cancelled?'Kablo hareketi iptal edildi · Önceki güzergâh korundu':'Arduino kablosu istediğiniz yöne taşındı · uç bağlantıları korundu');render(false,true);scheduleSave()}
         }
       });return;
     }
     const junctionEnds=[];
     if(segment===0&&w.from?.j)junctionEnds.push({id:w.from.j,index:0,follow:junctionCanFollowSegment(w.from.j,w.id,vertical)});
     if(segment===base.length-2&&w.to?.j)junctionEnds.push({id:w.to.j,index:base.length-1,follow:junctionCanFollowSegment(w.to.j,w.id,vertical)});
-    const previous=clone(w),previousJunctions=junctionEnds.filter(x=>x.follow).map(x=>{const j=project.junctions.find(j=>j.id===x.id);return j&&{id:j.id,x:j.x,y:j.y}}).filter(Boolean),oldFuture=[...future];let moved=false,raf=0;
+    const previous=clone(w),previousJunctions=junctionEnds.filter(x=>x.follow).map(x=>{const j=project.junctions.find(j=>j.id===x.id);return j&&{id:j.id,x:j.x,y:j.y}}).filter(Boolean),oldHistory=[...history],oldFuture=[...future];let moved=false,raf=0;
     e.preventDefault();trackGesture(e,{
       move:ev=>{
         if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<4)return;
@@ -828,8 +856,8 @@
       },
       finish:cancelled=>{
         if(raf)cancelAnimationFrame(raf);
-        if(cancelled&&moved){Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,previous);for(const before of previousJunctions){const j=project.junctions.find(j=>j.id===before.id);if(j)Object.assign(j,before)}history.pop();future=oldFuture}
-        if(moved){const followed=junctionEnds.some(x=>x.follow),extended=junctionEnds.some(x=>!x.follow);setStatus(followed&&extended?'Kablo taşındı · uygun ek noktası taşındı, diğer uçta kablo uzatıldı':followed?'Kablo ve uygun ek noktası birlikte taşındı':extended?'Ek noktası sabit kaldı · kablo düzgün şekilde uzatıldı':'Kablo güzergâhı taşındı');render(false,true);scheduleSave()}
+        if(cancelled&&moved){Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,previous);for(const before of previousJunctions){const j=project.junctions.find(j=>j.id===before.id);if(j)Object.assign(j,before)}history=oldHistory;future=oldFuture}
+        if(moved){const followed=junctionEnds.some(x=>x.follow),extended=junctionEnds.some(x=>!x.follow);setStatus(cancelled?'Kablo hareketi iptal edildi · Önceki güzergâh korundu':followed&&extended?'Kablo taşındı · uygun ek noktası taşındı, diğer uçta kablo uzatıldı':followed?'Kablo ve uygun ek noktası birlikte taşındı':extended?'Ek noktası sabit kaldı · kablo düzgün şekilde uzatıldı':'Kablo güzergâhı taşındı');render(false,true);scheduleSave()}
       }
     });
   }
@@ -847,7 +875,7 @@
     resetDraft();cleanupJunctions();render();
   }
   function connectPort(ref){
-    if(running){electricalTouch();return}
+    if(running){electricalTouch(true);return}
     if(!wireGuardEdit())return;
     if(!pendingPort){
       if(window.DTSTutorialMode?.allowsGuidedWiring?.(project)&&!window.DTSTutorialMode.canStart(project,ref)){toast('Önce yanıp sönen terminali seçin.');return}
@@ -861,15 +889,22 @@
     const gate=window.DTSPLCRuntime?.simulationGate?.(project,byId);
     if(!gate||gate.blocked){toast(gate?.reason||'PLC doğrulaması yüklenemedi.');return}
     gesture?.cancel();labelCancel?.();resetDraft();
-    actuations.cancelAll();heldPointers.clear();sound.unlock();running=!running;Simulation.clear(project);Arduino?.clear?.(project);
+    actuations.cancelAll();heldPointers.clear();sound.unlock();running=!running;plcTrace?.clear();liveEditWarningUntil=0;liveEditBlocked=false;Simulation.clear(project);Arduino?.clear?.(project);
     if(!running)window.DTSStudio?.restoreExample();
     if(!running)project.components.forEach(c=>{if(byId[c.typeId]?.controlMode==='momentary'){c.state=false;if(byId[c.typeId]?.independentContacts)c.switchStates={}}});
     setStatus(running?(gate.standby?'Simülasyon çalışıyor · Ladder kaydedilene kadar PLC çıkışları kapalı':'Simülasyon çalışıyor'):'Simülasyon durduruldu');render(true);
   }
+  let controlTeacherValid=false,electronicsTeacherFrame=null;
+  let plcTrace=null;
   function runSolver(){
     const now=performance.now(),arduinoFrame=Arduino?.tick?.(project,byId,{now})||{active:false,errors:[]};
     const arduinoMeter=project.workspaceMode==='arduino'&&project.components.some(c=>['multimeter','clamp-meter'].includes(byId[c.typeId]?.kind));
-    const result=project.workspaceMode==='arduino'&&!arduinoMeter?{stable:true,timed:false,blocked:false,oscillating:false,shortCircuit:false,damaged:[]}:(['electronic-switching-src-11','motor-direct-power-outline-021'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-11','tutorial-session-source-motor-direct-power-outline-021'].includes(project.projectId))&&typeof Simulation.solveSc11Cycle==='function'?Simulation.solveSc11Cycle(project,byId,{now,appearance}).result:(['electronic-switching-src-12','electronic-switching-outline-036','electronic-component-basics-outline-021'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-12','tutorial-session-source-electronic-switching-outline-036','tutorial-session-source-electronic-component-basics-outline-021'].includes(project.projectId))&&typeof Simulation.solveSc12DimmerCycle==='function'?Simulation.solveSc12DimmerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-15','electronic-switching-outline-046'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-15','tutorial-session-source-electronic-switching-src-15','tutorial-session-source-electronic-switching-outline-046'].includes(project.projectId))&&typeof Simulation.solveSc15AcCycle==='function'?Simulation.solveSc15AcCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-16','electronic-switching-outline-054'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-16','tutorial-session-source-electronic-switching-outline-054'].includes(project.projectId))&&typeof Simulation.solveSc16DcCycle==='function'?Simulation.solveSc16DcCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-17','electronic-switching-outline-047','electronic-switching-outline-050','electronic-switching-outline-051','electronic-switching-outline-055'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-17','tutorial-session-source-electronic-switching-src-17','tutorial-session-source-electronic-switching-outline-047','tutorial-session-source-electronic-switching-outline-050','tutorial-session-source-electronic-switching-outline-051','tutorial-session-source-electronic-switching-outline-055'].includes(project.projectId))&&typeof Simulation.solveSc17TriacDimmerCycle==='function'?Simulation.solveSc17TriacDimmerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-18','electronic-switching-outline-057','electronic-switching-outline-061'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-18','tutorial-session-source-electronic-switching-src-18','tutorial-session-source-electronic-switching-outline-057','tutorial-session-source-electronic-switching-outline-061'].includes(project.projectId))&&typeof Simulation.solveSc18OptocouplerCycle==='function'?Simulation.solveSc18OptocouplerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-19','electronic-switching-outline-060'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-19','tutorial-session-source-electronic-switching-src-19','tutorial-session-source-electronic-switching-outline-060'].includes(project.projectId))&&typeof Simulation.solveSc19OptoTriacCycle==='function'?Simulation.solveSc19OptoTriacCycle(project,byId,{now,appearance}).result:Simulation.solve(project,byId,{now,appearance});
+    const result=project.workspaceMode==='arduino'&&!arduinoMeter?{stable:true,timed:false,blocked:false,oscillating:false,shortCircuit:false,damaged:[]}:(['electronic-switching-src-11','motor-direct-power-outline-021'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-11','tutorial-session-source-motor-direct-power-outline-021'].includes(project.projectId))&&typeof Simulation.solveSc11Cycle==='function'?Simulation.solveSc11Cycle(project,byId,{now,appearance}).result:(['electronic-switching-src-12','electronic-switching-outline-036','electronic-component-basics-outline-021'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-12','tutorial-session-source-electronic-switching-outline-036','tutorial-session-source-electronic-component-basics-outline-021'].includes(project.projectId))&&typeof Simulation.solveSc12DimmerCycle==='function'?Simulation.solveSc12DimmerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-15','electronic-switching-outline-046'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-15','tutorial-session-source-electronic-switching-src-15','tutorial-session-source-electronic-switching-outline-046'].includes(project.projectId))&&typeof Simulation.solveSc15AcCycle==='function'?Simulation.solveSc15AcCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-16','electronic-switching-outline-054'].includes(project.tutorialLesson?.id)||['tutorial-session-source-electronic-switching-src-16','tutorial-session-source-electronic-switching-outline-054'].includes(project.projectId))&&typeof Simulation.solveSc16DcCycle==='function'?Simulation.solveSc16DcCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-17','electronic-switching-outline-047','electronic-switching-outline-050','electronic-switching-outline-051','electronic-switching-outline-055'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-17','tutorial-session-source-electronic-switching-src-17','tutorial-session-source-electronic-switching-outline-047','tutorial-session-source-electronic-switching-outline-050','tutorial-session-source-electronic-switching-outline-051','tutorial-session-source-electronic-switching-outline-055'].includes(project.projectId))&&typeof Simulation.solveSc17TriacDimmerCycle==='function'?Simulation.solveSc17TriacDimmerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-18','electronic-switching-outline-057','electronic-switching-outline-061'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-18','tutorial-session-source-electronic-switching-src-18','tutorial-session-source-electronic-switching-outline-057','tutorial-session-source-electronic-switching-outline-061'].includes(project.projectId))&&typeof Simulation.solveSc18OptocouplerCycle==='function'?Simulation.solveSc18OptocouplerCycle(project,byId,{now,appearance}).result:(['electronic-switching-src-19','electronic-switching-outline-060'].includes(project.tutorialLesson?.id)||['tutorial-electronic-switching-src-19','tutorial-session-source-electronic-switching-src-19','tutorial-session-source-electronic-switching-outline-060'].includes(project.projectId))&&typeof Simulation.solveSc19OptoTriacCycle==='function'?Simulation.solveSc19OptoTriacCycle(project,byId,{now,appearance}).result:Simulation.solve(project,byId,{now,appearance,visualRlc:!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control'});
+    controlTeacherValid=!!(result.stable&&!result.blocked&&!result.shortCircuit&&!result.oscillating);
+    if(!plcTrace)plcTrace=window.DTSTeach35?.tracker?.();
+    if(project.workspaceMode==='control'&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project))plcTrace?.record(project,byId,running,controlTeacherValid,now);else plcTrace?.clear();
+    electronicsTeacherFrame=controlTeacherValid&&project.workspaceMode==='control'?{project,byId,now}:null;
+    acSnapshot=result.stable&&!result.blocked&&!result.shortCircuit&&!result.oscillating?result.visualRlc||null:null;
     Arduino?.refresh?.(project,byId);
     if(result.damaged?.length&&window.DTSProjects.isProtected(project)){running=false;window.DTSStudio?.restoreExample();toast('Sensör beslemesi ters: hazır örnek başlangıç durumuna döndürüldü.');return}
     if(result.damaged?.length){const ids=new Set(result.damaged),damagedProject=project;running=false;for(const c of project.components)if(ids.has(c.id))c._damaging=true;
@@ -886,11 +921,146 @@
       running=false;setStatus('Devrede kararlı durum oluşmadı; bobin–kontak bağlantılarını kontrol edin.','warn');
       toast('Besleme bağlantıları çözümlenemedi');
     }else if(result.shortCircuit)setStatus('Kısa devre: farklı besleme uçları doğrudan birleşiyor.','warn');
-    else if(running)setStatus(performance.now()<liveEditWarningUntil?(project.workspaceMode==='arduino'?'Arduino simülasyonu çalışıyor · Kablo / terminal değişikliği canlı uygulanıyor':'Simülasyon çalışıyor · Kablo / terminal değişikliği canlı uygulanıyor'):(project.workspaceMode==='arduino'?'Arduino simülasyonu çalışıyor':'Simülasyon çalışıyor'),performance.now()<liveEditWarningUntil?'warn':'ok');
+    else if(running)setStatus(performance.now()<liveEditWarningUntil?((project.workspaceMode==='arduino'?'Arduino simülasyonu çalışıyor':'Simülasyon çalışıyor')+(liveEditBlocked?' · Kablo / terminal işlemi engellendi':' · Kablo / terminal işlemi')):(project.workspaceMode==='arduino'?'Arduino simülasyonu çalışıyor':'Simülasyon çalışıyor'),performance.now()<liveEditWarningUntil?'warn':'ok');
     if(running&&arduinoFrame.errors?.length&&!result.shortCircuit)setStatus('Arduino · '+arduinoFrame.errors[0],'warn');
   }
 
+  let terminalNavMarkup=null;
+  let terminalNavPage=0,terminalNavContext=null,terminalNavProject=null;
+  function updateTerminalNavigator(){
+    const panel=$('#dtsTerminalNav'),input=$('#dtsTerminalNavQuery'),out=$('#dtsTerminalNavResults');
+    if(!panel||!input||!out||!window.DTSTerminalNavigator)return;
+    panel.hidden=project.workspaceMode==='panel';if(panel.hidden)return;
+    if(!panel.open)return;
+    const filter=$('#dtsTerminalNavFilter')?.value||'all',scope=$('#dtsTerminalNavScope')?.value||'auto';
+    const context=JSON.stringify([input.value,selected,filter,scope]);
+    if(terminalNavProject!==project||terminalNavContext!==context){terminalNavPage=0;terminalNavContext=context;terminalNavProject=project}
+    const list=window.DTSTerminalNavigator.rows(project,byId,input.value,selected,window.DTSLadderRuntime,filter,scope);
+    const page=window.DTSTerminalNavigator.page(list,terminalNavPage);terminalNavPage=page.index;
+    const prev=$('#dtsTerminalNavPrev'),next=$('#dtsTerminalNavNext'),pageText=$('#dtsTerminalNavPage');
+    if(prev)prev.disabled=page.index===0;if(next)next.disabled=page.index+1>=page.pages;
+    if(pageText)pageText.textContent=(page.pages?page.index+1:0)+' / '+page.pages;
+    const disabled=running||!!gesture||labelDragging||window.DTSStudio?.safety?.visible||window.DTSProjects.isProtected(project)||!!window.DTSTutorialMode?.locksEditing?.(project);
+    const html=window.DTSTerminalNavigator.markup(list,pendingPort,disabled,terminalNavPage);if(terminalNavMarkup!==html){
+      const focus=document.activeElement,restore=out.contains(focus)?[focus.dataset.terminalComponent,focus.dataset.terminalPin]:null;
+      out.innerHTML=html;terminalNavMarkup=html;
+      if(restore){const next=[...out.querySelectorAll('button')].find(b=>!b.disabled&&b.dataset.terminalComponent===restore[0]&&b.dataset.terminalPin===restore[1]);if(next)next.focus({preventScroll:true});else input.focus({preventScroll:true})}
+    }
+    const origin=pendingPort?.j?'Bağlantı noktası '+pendingPort.j:pendingPort?((project.components.find(c=>c.id===pendingPort.c)?.ref||pendingPort.c)+' · '+pendingPort.p):'';
+    const status=$('#dtsTerminalNavStatus');if(status)status.textContent=running?'Kablolamak için simülasyonu durdurun.':pendingPort?origin+' → hedef terminali seçin.':'Bir terminal seçerek kabloya başlayın.';
+    const cancel=$('#dtsTerminalNavCancel');if(cancel)cancel.disabled=!pendingPort||disabled;
+  }
+  $('#dtsTerminalNav')?.addEventListener('toggle',updateTerminalNavigator);
+  $('#dtsTerminalNavQuery')?.addEventListener('input',updateTerminalNavigator);
+  $('#dtsTerminalNavFilter')?.addEventListener('change',updateTerminalNavigator);
+  $('#dtsTerminalNavScope')?.addEventListener('change',updateTerminalNavigator);
+  $('#dtsTerminalNavPrev')?.addEventListener('click',()=>{terminalNavPage=Math.max(0,terminalNavPage-1);updateTerminalNavigator()});
+  $('#dtsTerminalNavNext')?.addEventListener('click',()=>{terminalNavPage++;updateTerminalNavigator()});
+  $('#dtsTerminalNavCancel')?.addEventListener('click',()=>{if(!pendingPort||running||gesture||labelDragging||!wireGuardEdit())return;resetDraft();render();setStatus('Bağlantı iptal edildi')});
+  function refreshSceneAC(){
+    const panel=$('#dtsSceneACLive'),view=window.DTSSceneACLive;if(!panel||!view)return;
+    if(!running||!acSnapshot||project.tutorialLesson||window.DTSProjects.isProtected(project)||project.workspaceMode!=='control'){acView?.clear();return}
+    if(!acView)acView=view.create(els.scene,panel);acView.sync(acSnapshot,view.labLink(project,byId,acSnapshot),selected,project.projectId);
+  }
+  let energyTeacher=null,energyTeacherOwner=null;
+  function refreshEnergyTeacher(){
+    const box=$('#dtsTeachEnergy'),host=$('#dtsTeachEnergyHost'),c=project.components.find(x=>x.id===selected),kind=c&&byId[c.typeId]?.kind,view=window.DTSTeach30;
+    if(!box||!host||!view)return;
+    const allowed=!!view.groups[kind]&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control';
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;energyTeacher?.clear();energyTeacherOwner=null;return}
+    if(energyTeacherOwner!==JSON.stringify([project.projectId,c.id])){box.open=false;energyTeacherOwner=JSON.stringify([project.projectId,c.id])}
+    if(!box.open)return;
+    if(!energyTeacher)energyTeacher=view.mount(host);
+    energyTeacher.sync(c,kind,running);
+  }
+  $('#dtsTeachEnergy')?.addEventListener('toggle',refreshEnergyTeacher);
+  let meterTeacher=null,meterTeacherOwner=null;
+  function refreshMeterTeacher(){
+    const box=$('#dtsTeachMeters'),host=$('#dtsTeachMetersHost'),c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId],view=window.DTSTeach31;
+    if(!box||!host||!view)return;
+    const allowed=!!view.model(d)&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&['control','arduino'].includes(project.workspaceMode);
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;meterTeacher?.clear();meterTeacherOwner=null;return}
+    const owner=JSON.stringify([project.projectId,c.id,c.typeId]);
+    if(meterTeacherOwner!==owner){box.open=false;meterTeacher?.clear();meterTeacherOwner=owner}
+    if(!box.open)return;
+    if(!meterTeacher)meterTeacher=view.mount(host);
+    meterTeacher.sync(c,d,running);
+  }
+  $('#dtsTeachMeters')?.addEventListener('toggle',refreshMeterTeacher);
+  let controlTeacher=null,controlTeacherOwner=null;
+  function refreshControlTeacher(){
+    const box=$('#dtsTeachControl'),host=$('#dtsTeachControlHost'),c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId],view=window.DTSTeach32;
+    if(!box||!host||!view)return;
+    const allowed=!!view.allowed(d)&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control';
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;controlTeacher?.clear();controlTeacherOwner=null;return}
+    const owner=JSON.stringify([project.projectId,c.id,c.typeId]);
+    if(controlTeacherOwner!==owner){box.open=false;controlTeacher?.clear();controlTeacherOwner=owner}
+    if(!box.open)return;
+    if(!controlTeacher)controlTeacher=view.mount(host);
+    controlTeacher.sync(c,d,running,project,byId,controlTeacherValid);
+  }
+  $('#dtsTeachControl')?.addEventListener('toggle',refreshControlTeacher);
+  let electronicsTeacher=null,electronicsTeacherOwner=null;
+  function refreshElectronicsTeacher(){
+    const box=$('#dtsTeachElectronics'),host=$('#dtsTeachElectronicsHost'),c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId],view=window.DTSTeach33;
+    if(!box||!host||!view)return;
+    const allowed=!!view.allowed(d)&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control';
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;electronicsTeacher?.clear();electronicsTeacherOwner=null;return}
+    const owner=JSON.stringify([project.projectId,c.id,c.typeId]);
+    if(electronicsTeacherOwner!==owner){box.open=false;electronicsTeacher?.clear();electronicsTeacherOwner=owner}
+    if(!box.open)return;
+    if(!electronicsTeacher)electronicsTeacher=view.mount(host);
+    electronicsTeacher.sync(c,d,running,controlTeacherValid,electronicsTeacherFrame?.project===project?electronicsTeacherFrame:null);
+  }
+  $('#dtsTeachElectronics')?.addEventListener('toggle',refreshElectronicsTeacher);
+  let driveTeacher=null,driveTeacherOwner=null,driveTeacherProject=null;
+  function refreshDriveTeacher(){
+    const box=$('#dtsTeachDrives'),host=$('#dtsTeachDrivesHost'),c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId],view=window.DTSTeach34;
+    if(!box||!host||!view)return;
+    const allowed=!!view.allowed(d)&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control';
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;driveTeacher?.clear();driveTeacherOwner=null;driveTeacherProject=null;return}
+    const owner=JSON.stringify([project.projectId,c.id,c.typeId]);
+    if(driveTeacherOwner!==owner||driveTeacherProject!==project){box.open=false;driveTeacher?.clear();driveTeacherOwner=owner;driveTeacherProject=project}
+    if(!box.open&&!driveTeacher)return;
+    if(!driveTeacher)driveTeacher=view.mount(host);
+    driveTeacher.sync(c,d,running,controlTeacherValid,electronicsTeacherFrame?.project===project?electronicsTeacherFrame.now:null);
+  }
+  $('#dtsTeachDrives')?.addEventListener('toggle',refreshDriveTeacher);
+  let plcTeacher=null,plcTeacherOwner=null,plcTeacherProject=null;
+  function refreshPlcTeacher(){
+    const box=$('#dtsTeachPlc'),host=$('#dtsTeachPlcHost'),c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId],view=window.DTSTeach35;
+    if(!box||!host||!view)return;
+    const allowed=!!view.allowed(d)&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control';
+    box.hidden=!allowed;
+    if(!allowed){box.open=false;plcTeacher?.clear();plcTeacherOwner=null;plcTeacherProject=null;return}
+    if(plcTeacherOwner!==c.id||plcTeacherProject!==project){box.open=false;plcTeacher?.clear();plcTeacherOwner=c.id;plcTeacherProject=project}
+    if(!box.open)return;
+    if(!plcTeacher)plcTeacher=view.mount(host);
+    plcTeacher.sync(c,d,running,controlTeacherValid,electronicsTeacherFrame?.project===project?electronicsTeacherFrame.now:null,project,plcTrace?.frames(project,c.id)||[]);
+  }
+  $('#dtsTeachPlc')?.addEventListener('toggle',refreshPlcTeacher);
+  function refreshEnergyPanel(){
+    refreshEnergyTeacher();refreshMeterTeacher();refreshControlTeacher();refreshElectronicsTeacher();refreshDriveTeacher();refreshPlcTeacher();
+    const c=project.components.find(x=>x.id===selected),d=c&&byId[c.typeId];
+    if(d?.kind!=='energy-analyzer')return;
+    const old=$('#instrumentSettings')?.querySelector('[data-energy-live]');
+    if(old)window.DTSInstrumentUI.updateEnergyLive(old,c);
+  }
+  $('#dtsTerminalNavResults')?.addEventListener('click',e=>{
+    const button=e.target.closest('[data-terminal-component][data-terminal-pin]');if(!button||button.disabled||project.workspaceMode==='panel')return;
+    const ref=window.DTSTerminalNavigator.resolve(project,byId,button.dataset.terminalComponent,button.dataset.terminalPin);
+    if(!ref||running||gesture||labelDragging||!wireGuardEdit())return;
+    // This is the ordinary wiring path, not a separate graph writer.
+    connectPort(ref);updateTerminalNavigator();
+  });
   function updateProperties(){
+    updateTerminalNavigator();
+    refreshEnergyTeacher();refreshMeterTeacher();refreshControlTeacher();refreshElectronicsTeacher();refreshDriveTeacher();refreshPlcTeacher();
     const c=project.components.find(x=>x.id===selected);
     window.DTSTerminalDraft?.controller?.setSource?.(c?byId[c.typeId]:null);
     const brief=$('#dtsComponentBrief');
@@ -965,7 +1135,7 @@
     $('#excitationRow').hidden=!d.excitationSource;$('#propExcitation').value=c.dcVoltage??10;
     $('#arduinoSupplySettings').hidden=d.arduinoRole!=='bench-supply';$('#propArduinoSupplyVoltage').value=c.dcVoltage??d.defaultVoltage??5;$('#propArduinoSupplyCurrent').value=c.currentLimit??d.defaultCurrentLimit??1;
     $('#ctSettings').hidden=d.kind!=='current-transformer';$('#propCtRatio').value=(c.ctPrimary||100)+'/'+(c.ctSecondary||5);
-    $('#resistanceRow').hidden=!['resistor','lamp'].includes(d.kind);$('#propResistance').value=c.resistance??d.resistance??1000;$('#resistorToleranceRow').hidden=d.kind!=='resistor';$('#propResistorTolerance').value=String(c.resistorTolerancePercent??d.resistorTolerancePercent??5);$('#capacitanceRow').hidden=d.kind!=='capacitor';$('#propCapacitance').value=(c.capacitance??d.capacitance??100e-6)*1e6;$('#inductanceRow').hidden=!(d.kind==='reactor'||d.id==='winding');$('#propInductance').value=(c.inductance??d.inductance??.15)*1000;const reactiveRow=$('#reactiveLiveRow');reactiveRow.hidden=!['capacitor','reactor'].includes(d.kind)&&d.id!=='winding';if(!reactiveRow.hidden)reactiveRow.textContent=(c._reactiveModel||'RLC modeli hazır')+(Number.isFinite(c._reactiveCurrent)?' · I='+c._reactiveCurrent.toFixed(4)+' A':'')+(Number.isFinite(c._reactiveVoltage)?' · U='+c._reactiveVoltage.toFixed(2)+' V':'');
+    $('#resistanceRow').hidden=!['resistor','lamp'].includes(d.kind);$('#propResistance').value=c.resistance??d.resistance??1000;$('#resistorToleranceRow').hidden=d.kind!=='resistor';$('#propResistorTolerance').value=String(c.resistorTolerancePercent??d.resistorTolerancePercent??5);$('#capacitanceRow').hidden=d.kind!=='capacitor';$('#propCapacitance').value=(c.capacitance??d.capacitance??100e-6)*1e6;$('#inductanceRow').hidden=!(d.kind==='reactor'||d.id==='winding');$('#propInductance').value=(c.inductance??d.inductance??.15)*1000;const reactiveRow=$('#reactiveLiveRow');reactiveRow.hidden=!['capacitor','reactor'].includes(d.kind)&&d.id!=='winding';const rlcLink=$('#rlcExplorerLink');if(rlcLink)rlcLink.hidden=reactiveRow.hidden||!!project.tutorialLesson;if(!reactiveRow.hidden)reactiveRow.textContent=(c._reactiveModel||'RLC modeli hazır')+(Number.isFinite(c._reactiveCurrent)?' · I='+c._reactiveCurrent.toFixed(4)+' A':'')+(Number.isFinite(c._reactiveVoltage)?' · U='+c._reactiveVoltage.toFixed(2)+' V':'');
     $('#nhSettings').hidden=d.id!=='nh-fuse-holder';for(let i=0;i<3;i++){$('#nhFuse'+i).checked=!!c.nhFuses?.[i];$('#nhFuse'+i).disabled=!c.state}
     $('#phaseSourceSettings').hidden=d.kind!=='supply3';for(const p of ['L1','L2','L3'])$('#phaseVoltage'+p).value=c.phaseVoltages?.[p]??230;
     $('#propMaterialScale').value=Math.round((c.materialScale||1)*100);
@@ -1022,7 +1192,7 @@
     if(window.DTSProjects.isProtected(project)){window.DTSStudio?.protectedNotice();return}
     const owner=node.closest('[data-note-owner]')||node.closest('.component'),c=project.components.find(c=>c.id===labelOwnerId(node));if(!c)return;
     e.preventDefault();e.stopPropagation();node.focus({preventScroll:true});setSelection([c.id]);selectedWire=null;
-    const key=node.dataset.labelKey,base={x:Number(node.dataset.baseX),y:Number(node.dataset.baseY)},drag=Labels.begin(c,key,base,{x:e.clientX,y:e.clientY},zoom*(key==='note'?1:(c.materialScale||1))),previous=clone(c.labelPositions||{}),oldFuture=[...future];
+    const key=node.dataset.labelKey,base={x:Number(node.dataset.baseX),y:Number(node.dataset.baseY)},drag=Labels.begin(c,key,base,{x:e.clientX,y:e.clientY},zoom*(key==='note'?1:(c.materialScale||1))),previous=clone(c.labelPositions||{}),oldHistory=[...history],oldFuture=[...future];
     let moved=false;labelDragging=true;document.body.classList.add('label-dragging');
     if(owner.hasAttribute('data-note-owner'))owner.parentNode.appendChild(owner);raiseTerminalLeads();const notes=els.scene.querySelector('.note-overlay-layer');if(notes)els.scene.appendChild(notes);raiseMeasurements();for(const g of els.scene.querySelectorAll('g.component'))g.classList.toggle('selected',g.dataset.id===c.id);updateProperties();
     const move=ev=>{
@@ -1035,10 +1205,11 @@
     const finish=(cancel=false)=>{
       window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancelDrag);window.removeEventListener('blur',cancelDrag);document.removeEventListener('keydown',keyDown,true);
       labelDragging=false;labelCancel=null;document.body.classList.remove('label-dragging');
-      if(cancel&&moved){c.labelPositions=previous;history.pop();future=oldFuture;positionLabelNode(c,key)}
-      if(moved&&!cancel){scheduleSave();setStatus('Etiket konumu kaydedildi')}
+      if(cancel&&moved){c.labelPositions=previous;history=oldHistory;future=oldFuture;positionLabelNode(c,key)}
+      if(moved&&!cancel){scheduleSave();setStatus('Etiket konumu kaydedildi')}else if(moved&&cancel)setStatus('Etiket hareketi iptal edildi · Önceki konum korundu');
+      window.DTSHistoryUI?.sync(history,future);
     };
-    const up=ev=>{if(ev.pointerId===e.pointerId&&ev.button===0)finish()},cancelDrag=()=>finish(true),keyDown=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();finish(true)}};
+    const up=ev=>{if(ev.pointerId===e.pointerId&&ev.button===0)finish()},cancelDrag=ev=>{if(ev?.type==='pointercancel'&&ev.pointerId!==e.pointerId)return;finish(true)},keyDown=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();finish(true)}};
     labelCancel=cancelDrag;window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);document.addEventListener('keydown',keyDown,true);
   }
   function refreshArtwork(){
@@ -1059,6 +1230,7 @@
       g.setAttribute('class',Symbols.classes(d,c,appearance)+(selectedIds.has(c.id)?' selected':''));
       g.innerHTML=Symbols.markup(materialDefinition(c,d),c,{pending:pendingPort,mode:appearance,norm:project.symbolNorm,includeNote:false,wireOverlayOnly:wireOverDeviceBody(d)});prepareLabelInteraction(g);
     }
+    raiseSplitDeviceOverlays();raiseTerminalLeads();
     renderNotes();updateNormBadge();updateProperties();
   }
   function download(){const blob=new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(project.name||'devre').replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ_-]+/gi,'_')+'.odsdevre';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Proje dosyası hazırlandı')}
@@ -1087,7 +1259,7 @@
   function refreshSelection(){
     for(const g of els.scene.querySelectorAll('g.component'))g.classList.toggle('selected',selectedIds.has(g.dataset.id));
     for(const g of els.scene.querySelectorAll('[data-wire]'))g.querySelector('.wire')?.classList.toggle('selected',g.dataset.wire===selectedWire);
-    renderWireEditors();const notes=els.scene.querySelector('.note-overlay-layer');if(notes)els.scene.appendChild(notes);raiseMeasurements();updateProperties();updateWireStatus();
+    renderWireEditors();const notes=els.scene.querySelector('.note-overlay-layer');if(notes)els.scene.appendChild(notes);raiseMeasurements();updateProperties();updateWireStatus();refreshSceneAC();
   }
   function selectAll(){
     if(project.workspaceMode==='panel'){window.DTSPanelEditor?.selectAll();return}
@@ -1097,20 +1269,26 @@
   }
   function worldPoint(e){return pointerWorldPoint(e)}
   function componentLocalPoint(c,d,e){const p=worldPoint(e),scale=Symbols.materialScale(c),definition=materialDefinition(c,d),q={x:(p.x-c.x)/scale,y:(p.y-c.y)/scale};return Symbols.rotatedPoint(q,definition,-(c.rotation||0))}
+  // Rollback must preserve both the original value and property presence in older projects.
+  function captureGestureFields(component,keys){
+    const before=keys.map(key=>[key,Object.prototype.hasOwnProperty.call(component,key),component[key]]);
+    return ()=>{for(const [key,present,value] of before){if(present)component[key]=value;else delete component[key]}};
+  }
   function trackGesture(e,handlers){
     let finished=false;
     const move=ev=>{if(ev.pointerId!==e.pointerId)return;if(ev.pointerType==='mouse'&&!(ev.buttons&(e.button===2?2:1))){finish(false,ev);return}handlers.move(ev)};
     const up=ev=>{if(ev.pointerId===e.pointerId&&ev.button===e.button)finish(false,ev)};
-    const cancel=()=>finish(true),key=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();finish(true)}};
+    const cancel=ev=>{if(ev?.type==='pointercancel'&&ev.pointerId!==e.pointerId)return;finish(true)},key=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();finish(true)}};
+    const lost=ev=>{if(ev.pointerId===e.pointerId&&ev.target===els.viewport)finish(true)};
     function finish(cancelled,ev){
       if(finished)return;finished=true;
       try{if(els.viewport.hasPointerCapture(e.pointerId))els.viewport.releasePointerCapture(e.pointerId)}catch{}
-      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('blur',cancel);document.removeEventListener('keydown',key,true);
-      gesture=null;document.body.classList.remove('canvas-gesture');handlers.finish(cancelled,ev);
+      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('lostpointercapture',lost);window.removeEventListener('blur',cancel);document.removeEventListener('keydown',key,true);
+      gesture=null;document.body.classList.remove('canvas-gesture');try{handlers.finish(cancelled,ev)}finally{window.DTSHistoryUI?.sync(history,future)}
     }
     gesture={cancel};document.body.classList.add('canvas-gesture');
     try{els.viewport.setPointerCapture(e.pointerId)}catch{}
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);document.addEventListener('keydown',key,true);
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancel);window.addEventListener('lostpointercapture',lost);window.addEventListener('blur',cancel);document.addEventListener('keydown',key,true);
   }
   function beginCanvasPan(e){
     if(e.button!==2)return;
@@ -1132,11 +1310,11 @@
   }
   function viewportPoint(e){
     const r=els.viewport.getBoundingClientRect();
-    return {x:e.clientX-r.left,y:e.clientY-r.top};
+    return {x:e.clientX-r.left-(els.viewport.clientLeft||0)+(els.viewport.scrollLeft||0),y:e.clientY-r.top-(els.viewport.clientTop||0)+(els.viewport.scrollTop||0)};
   }
   function beginMarquee(e){
     if(gesture||labelDragging)return;e.preventDefault();
-    const before=[...selectedIds],additive=e.shiftKey||e.ctrlKey||e.metaKey,start=worldPoint(e),screenStart=viewportPoint(e);
+    const before=[...selectedIds],beforeWire=selectedWire,additive=e.shiftKey||e.ctrlKey||e.metaKey,start=worldPoint(e),screenStart=viewportPoint(e);
     selectedWire=null;if(!additive)setSelection([]);refreshSelection();
     const box=document.createElement('div');box.className='selection-box';box.setAttribute('aria-hidden','true');let moved=false;
     trackGesture(e,{
@@ -1147,7 +1325,7 @@
         Object.assign(box.style,{left:screenRect.left+'px',top:screenRect.top+'px',width:(screenRect.right-screenRect.left)+'px',height:(screenRect.bottom-screenRect.top)+'px'});
         setSelection([...(additive?before:[]),...Selection.inBox(project.components,byId,start,end)]);refreshSelection();
       },
-      finish:cancelled=>{box.remove();els.viewport.classList.remove('selecting');if(cancelled)setSelection(before);refreshSelection();setStatus(selectedIds.size?selectedIds.size+' eleman seçildi':'Hazır')}
+      finish:cancelled=>{box.remove();els.viewport.classList.remove('selecting');if(cancelled){setSelection(before);selectedWire=project.wires.some(w=>w.id===beforeWire)?beforeWire:null}refreshSelection();setStatus(selectedIds.size?selectedIds.size+' eleman seçildi':selectedWire?'Kablo seçildi':'Hazır')}
     });
   }
   function probeRoute(w){
@@ -1156,8 +1334,8 @@
     return renderedWirePoints[w.id]||[];
   }
   function clampJawPoint(c,d){return Symbols.terminalPosition(c,d,{x:d.w/2,y:65})}
-  function clampNearest(c,d){const jaw=clampJawPoint(c,d);let best=null;for(const w of project.wires){if(w.probeLead||w.mechanical||w.role==='MECHANICAL')continue;const hit=Leads.nearest(probeRoute(w),jaw);if(hit&&hit.distance<38/zoom&&(!best||hit.distance<best.distance))best={wireId:w.id,t:hit.t,point:hit.point,distance:hit.distance}}return best}
-  function syncClampPositions(){if(!Clamp)return;for(const c of project.components){const d=byId[c.typeId];if(d?.kind!=='clamp-meter'||!c.clampedWireId)continue;const w=project.wires.find(w=>w.id===c.clampedWireId);if(!w||w.probeLead||w.mechanical||w.role==='MECHANICAL'){delete c.clampedWireId;delete c.clampT;continue}const point=Leads.at(probeRoute(w),c.clampT);if(!point)continue;const jaw=clampJawPoint(c,d);c.x+=point.x-jaw.x;c.y+=point.y-jaw.y}}
+  function clampNearest(c,d){const jaw=clampJawPoint(c,d);let best=null;for(const w of project.wires){if(w.probeLead||w.mechanical||w.role==='MECHANICAL')continue;const hit=Leads.nearest(probeRoute(w),jaw);if(hit&&hit.distance<38/zoom&&(!best||hit.distance<best.distance)&&Clamp.wireEligible(project,byId,w.id))best={wireId:w.id,t:hit.t,point:hit.point,distance:hit.distance}}return best}
+  function syncClampPositions(){if(!Clamp)return;for(const c of project.components){const d=byId[c.typeId];if(d?.kind!=='clamp-meter'||!c.clampedWireId)continue;const w=project.wires.find(w=>w.id===c.clampedWireId);if(!w||!Clamp.wireEligible(project,byId,w.id)){delete c.clampedWireId;delete c.clampT;continue}const point=Leads.at(probeRoute(w),c.clampT);if(!point)continue;const jaw=clampJawPoint(c,d);c.x+=point.x-jaw.x;c.y+=point.y-jaw.y}}
   function syncProbePositions(){
     for(const c of project.components){if(!byId[c.typeId]?.probeColor||!c.probeTarget)continue;
       const target=Leads.resolve(project,byId,c.probeTarget);if(!target){delete c.probeTarget;continue}
@@ -1192,29 +1370,29 @@
   }
   function beginProbeLeadDrag(w,e){
     if(gesture||labelDragging)return;e.preventDefault();
-    const old=clone(w.flexOffset||{x:0,y:0}),start=worldPoint(e),oldFuture=[...future];let moved=false;
-    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}w.flexOffset={x:old.x+q.x-start.x,y:old.y+q.y-start.y};renderMeasurements()},finish:cancel=>{if(cancel&&moved){w.flexOffset=old;history.pop();future=oldFuture}if(moved)renderMeasurements()}});
+    const old=clone(w.flexOffset||{x:0,y:0}),start=worldPoint(e),oldHistory=[...history],oldFuture=[...future];let moved=false;
+    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}w.flexOffset={x:old.x+q.x-start.x,y:old.y+q.y-start.y};renderMeasurements()},finish:cancel=>{if(cancel&&moved){w.flexOffset=old;history=oldHistory;future=oldFuture}if(moved)renderMeasurements()}});
   }
   function beginMeterDrag(c,e){
     if(gesture||labelDragging)return;e.preventDefault();
-    const old={x:c.x,y:c.y},start=worldPoint(e),oldFuture=[...future];let moved=false;
-    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}c.x=old.x+q.x-start.x;c.y=old.y+q.y-start.y;renderMeasurements()},finish:cancel=>{if(cancel&&moved){Object.assign(c,old);history.pop();future=oldFuture}if(moved)renderMeasurements();else updateProperties()}});
+    const old={x:c.x,y:c.y},start=worldPoint(e),oldHistory=[...history],oldFuture=[...future];let moved=false;
+    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}c.x=old.x+q.x-start.x;c.y=old.y+q.y-start.y;renderMeasurements()},finish:cancel=>{if(cancel&&moved){Object.assign(c,old);history=oldHistory;future=oldFuture}if(moved)renderMeasurements();else updateProperties()}});
   }
 
   function beginProbeDrag(c,e){
     if(gesture||labelDragging)return;e.preventDefault();e.stopPropagation();selectedWire=null;setSelection([c.id]);
-    const old={x:c.x,y:c.y,target:clone(c.probeTarget||null)},start=worldPoint(e),oldFuture=[...future];let moved=false;
+    const old={x:c.x,y:c.y,target:clone(c.probeTarget||null)},start=worldPoint(e),oldHistory=[...history],oldFuture=[...future];let moved=false;
     trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}delete c.probeTarget;c.x=old.x+q.x-start.x;c.y=old.y+q.y-start.y;const tip=absolutePort({c:c.id,p:'TIP'});let best=null;
-      for(const other of project.components){const d=byId[other.typeId];if(other.id===c.id||d.probeColor||d.kind==='multimeter'||d.kind==='clamp-meter')continue;for(const p of d.pins){const pos=portPosition(other,d,p),distance=Math.hypot(tip.x-pos.x,tip.y-pos.y);if(distance<16/zoom&&(!best||distance<best.distance))best={ref:{c:other.id,p:p.id},pos,distance}}}
-      for(const j of project.junctions||[]){const distance=Math.hypot(tip.x-j.x,tip.y-j.y);if(distance<16/zoom&&(!best||distance<best.distance))best={ref:{j:j.id},pos:j,distance}}
-      for(const w of project.wires){if(w.probeLead)continue;const hit=Leads.nearest(probeRoute(w),tip);if(hit&&hit.distance<12/zoom&&(!best||hit.distance+1/zoom<best.distance))best={ref:{w:w.id,t:hit.t},pos:hit.point,distance:hit.distance}}
+      for(const other of project.components){const d=byId[other.typeId];if(!d||other.id===c.id||d.probeColor||d.kind==='multimeter'||d.kind==='clamp-meter')continue;for(const p of d.pins||[]){if(p.mechanical)continue;const pos=portPosition(other,d,p),distance=Math.hypot(tip.x-pos.x,tip.y-pos.y);if(distance<16/zoom&&(!best||distance<best.distance)&&Leads.resolve(project,byId,{c:other.id,p:p.id}))best={ref:{c:other.id,p:p.id},pos,distance}}}
+      for(const j of project.junctions||[]){const distance=Math.hypot(tip.x-j.x,tip.y-j.y);if(distance<16/zoom&&(!best||distance<best.distance)&&Leads.resolve(project,byId,{j:j.id}))best={ref:{j:j.id},pos:j,distance}}
+      for(const w of project.wires){if(w.probeLead||w.mechanical||w.role==='MECHANICAL'||w.role==='MEASURE')continue;const hit=Leads.nearest(probeRoute(w),tip);if(hit&&hit.distance<12/zoom&&(!best||hit.distance+1/zoom<best.distance)&&Leads.resolve(project,byId,{w:w.id}))best={ref:{w:w.id,t:hit.t},pos:hit.point,distance:hit.distance}}
       if(best){c.x+=best.pos.x-tip.x;c.y+=best.pos.y-tip.y;c.probeTarget=best.ref}renderMeasurements();
-    },finish:cancel=>{if(cancel&&moved){c.x=old.x;c.y=old.y;if(old.target)c.probeTarget=old.target;else delete c.probeTarget;history.pop();future=oldFuture}if(moved){renderMeasurements();scheduleSave()}updateProperties()}});
+    },finish:cancel=>{if(cancel&&moved){c.x=old.x;c.y=old.y;if(old.target)c.probeTarget=old.target;else delete c.probeTarget;history=oldHistory;future=oldFuture}if(moved){renderMeasurements();scheduleSave()}updateProperties()}});
   }
   function beginClampDrag(c,e){
     if(!guardEdit()||gesture||labelDragging)return;e.preventDefault();
-    const d=byId[c.typeId],old={x:c.x,y:c.y,wire:c.clampedWireId,t:c.clampT},start=worldPoint(e),oldFuture=[...future];let moved=false,candidate=null;
-    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}delete c.clampedWireId;delete c.clampT;c.x=old.x+q.x-start.x;c.y=old.y+q.y-start.y;candidate=clampNearest(c,d);c._clampCandidate=candidate?{wireId:candidate.wireId,t:candidate.t}:null;c._clampJawOpen=true;render();},finish:cancel=>{if(cancel&&moved){c.x=old.x;c.y=old.y;if(old.wire){c.clampedWireId=old.wire;c.clampT=old.t}else{delete c.clampedWireId;delete c.clampT}history.pop();future=oldFuture}else if(moved&&candidate){c.clampedWireId=candidate.wireId;c.clampT=candidate.t;const jaw=clampJawPoint(c,d);c.x+=candidate.point.x-jaw.x;c.y+=candidate.point.y-jaw.y}delete c._clampJawOpen;delete c._clampCandidate;if(moved){render();scheduleSave()}updateProperties()}});
+    const d=byId[c.typeId],old={x:c.x,y:c.y,wire:c.clampedWireId,t:c.clampT},start=worldPoint(e),oldHistory=[...history],oldFuture=[...future];let moved=false,candidate=null;
+    trackGesture(e,{move:ev=>{const q=worldPoint(ev);if(!moved&&Math.hypot(q.x-start.x,q.y-start.y)<3)return;if(!moved){if(!snapshot(true))return;moved=true}delete c.clampedWireId;delete c.clampT;c.x=old.x+q.x-start.x;c.y=old.y+q.y-start.y;candidate=clampNearest(c,d);c._clampCandidate=candidate?{wireId:candidate.wireId,t:candidate.t}:null;c._clampJawOpen=true;render();},finish:cancel=>{if(cancel&&moved){c.x=old.x;c.y=old.y;if(old.wire){c.clampedWireId=old.wire;c.clampT=old.t}else{delete c.clampedWireId;delete c.clampT}history=oldHistory;future=oldFuture}else if(moved&&candidate){c.clampedWireId=candidate.wireId;c.clampT=candidate.t;const jaw=clampJawPoint(c,d);c.x+=candidate.point.x-jaw.x;c.y+=candidate.point.y-jaw.y}delete c._clampJawOpen;delete c._clampCandidate;if(moved){render();scheduleSave()}updateProperties()}});
   }
   // Keep valid routes of unrelated wires on drop. Re-route touched wires and
   // every old wire whose path would intersect the newly placed component body.
@@ -1247,7 +1425,7 @@
     if(byId[c.typeId]?.kind==='multimeter'&&selectedIds.size===1){beginMeterDrag(c,e);return}
     if(!guardEdit())return;
     if(gesture||labelDragging)return;e.preventDefault();
-    const ids=[...selectedIds],plan=Selection.beginMove(project,ids,byId,renderedWirePoints),startZoom=zoom,oldFuture=[...future];
+    const ids=[...selectedIds],plan=Selection.beginMove(project,ids,byId,renderedWirePoints),startZoom=zoom,oldHistory=[...history],oldFuture=[...future];
      // During a stopped simulation, move SVG nodes instead of rebuilding every device and rerouting every cable per frame.
      const plcLiveMove=running&&ids.length===1&&byId[c.typeId]?.isPLC===true&&window.DTSLadderRuntime?.supportedPLC?.(byId[c.typeId])===true;
      const passiveLiveMove=running&&window.DTSDragPreview?.canPreviewLivePassives?.(project,ids,byId)===true;
@@ -1269,7 +1447,7 @@
       },
       finish:cancelled=>{
         if(raf)cancelAnimationFrame(raf);alignmentGuides=[];
-        if(cancelled&&moved){Selection.restore(plan);history.pop();future=oldFuture}
+        if(cancelled&&moved){Selection.restore(plan);history=oldHistory;future=oldFuture}
         if(moved){
           render(false,true,!cancelled&&dragPreview?reusableRoutesAfterComponentMove(ids,plan):null);
           scheduleSave();
@@ -1300,6 +1478,13 @@
   wireMenu.apply.addEventListener('click',applyWireMenu);wireMenu.menu.addEventListener('pointerdown',e=>e.stopPropagation());
   document.addEventListener('pointerdown',e=>{if(!wireMenu.menu.contains(e.target))hideWireMenu()});
   els.scene.addEventListener('pointerdown',e=>{if(e.button!==0||gesture||labelDragging)return;
+    // Energy16: existing wire hit areas can cover connected terminals. In an armed
+    // read-only scope selection only, inspect the real pointer hit stack for a port.
+    // Normal wiring, reconnecting, protected projects and other modes keep priority.
+    const pickPort=e.target.closest('.port-group');
+    const scopePicking=running&&!pendingPort&&!reconnecting&&!project.tutorialLesson&&!window.DTSProjects.isProtected(project)&&project.workspaceMode==='control'&&els.scene.classList.contains('dts-pick-active');
+    const scopePort=scopePicking&&(pickPort||document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest?.('.port-group')).find(n=>n&&els.scene.contains(n)));
+    if(scopePort&&acView?.pickTerminal(scopePort.closest('.component')?.dataset.id,scopePort.dataset.port)){e.preventDefault();e.stopPropagation();return}
     const component=e.target.closest('.component,[data-component-backdrop]');
     const touchedWire=e.target.closest('[data-wire]'),probeWire=touchedWire&&project.wires.find(w=>w.id===touchedWire.dataset.wire)?.probeLead;
     const probeBody=component&&byId[project.components.find(c=>c.id===component.dataset.id)?.typeId]?.probeColor;
@@ -1335,10 +1520,10 @@
     }
     const fuse=e.target.closest('[data-fuse-slot]');if(fuse){const owner=fuse.closest('.component'),c=project.components.find(c=>c.id===owner?.dataset.id);if(c){setSelection([c.id]);if(!snapshot(true))return;c.fuseOpen={...(c.fuseOpen||{}),[fuse.dataset.fuseSlot]:!c.fuseOpen?.[fuse.dataset.fuseSlot]};render(true);updateProperties();scheduleSave()}e.preventDefault();return}
     const flame=e.target.closest('[data-flame-toggle]');if(flame){const owner=flame.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id);if(!c)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);if(!snapshot(true))return;c.flamePresent=!c.flamePresent;c.arduinoValue=c.flamePresent?900:80;render(true);updateProperties();scheduleSave();return}
-    const dht=e.target.closest('[data-dht-control]');if(dht){const owner=dht.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const mode=dht.dataset.dhtControl,old=mode==='temperature'?(c.arduinoValue??25):(c.arduinoHumidity??50);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),n=Math.max(0,Math.min(1,(76-p.y)/58));if(mode==='temperature')c.arduinoValue=-20+n*80;else c.arduinoHumidity=n*100;render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){if(mode==='temperature')c.arduinoValue=old;else c.arduinoHumidity=old;history.pop()}render(true);updateProperties();scheduleSave()}});return}
-    const potSlider=e.target.closest('[data-pot-slider]');if(potSlider){const owner=potSlider.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=c.potentiometer??50;let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.potentiometer=Math.max(0,Math.min(100,(72-p.y)/.54));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.potentiometer=old;history.pop()}render(true);updateProperties();scheduleSave()}});return}
-    const soilProbe=e.target.closest('[data-soil-probe]');if(soilProbe){const owner=soilProbe.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.soilProbeDepth??0),oldValue=Number(c.arduinoValue??d.arduinoDefault??220),start=componentLocalPoint(c,d,e);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.soilProbeDepth=Math.max(0,Math.min(100,old+(p.y-start.y)/.58));const py=8+c.soilProbeDepth*.58,probeTip=py+80,wet=Math.max(0,Math.min(1,(probeTip-92)/40));c.arduinoValue=Math.round(220+wet*760);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.soilProbeDepth=old;c.arduinoValue=oldValue;history.pop()}render(true);updateProperties();scheduleSave()}});return}
-    const ldrCover=e.target.closest('[data-ldr-cover]');if(ldrCover){const owner=ldrCover.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.ldrCover??0),oldValue=c.arduinoValue??d.arduinoDefault??520,start=componentLocalPoint(c,d,e);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.ldrCover=Math.max(0,Math.min(100,old+(p.x-start.x)/.48));c.arduinoValue=Math.round(900-c.ldrCover*7.8);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.ldrCover=old;c.arduinoValue=oldValue;history.pop()}render(true);updateProperties();scheduleSave()}});return}
+    const dht=e.target.closest('[data-dht-control]');if(dht){const owner=dht.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const mode=dht.dataset.dhtControl,old=mode==='temperature'?(c.arduinoValue??25):(c.arduinoHumidity??50);const restoreFields=captureGestureFields(c,mode==='temperature'?['arduinoValue']:['arduinoHumidity']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),n=Math.max(0,Math.min(1,(76-p.y)/58));if(mode==='temperature')c.arduinoValue=-20+n*80;else c.arduinoHumidity=n*100;render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
+    const potSlider=e.target.closest('[data-pot-slider]');if(potSlider){const owner=potSlider.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=c.potentiometer??50;const restoreFields=captureGestureFields(c,['potentiometer']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.potentiometer=Math.max(0,Math.min(100,(72-p.y)/.54));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
+    const soilProbe=e.target.closest('[data-soil-probe]');if(soilProbe){const owner=soilProbe.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.soilProbeDepth??0),oldValue=Number(c.arduinoValue??d.arduinoDefault??220),start=componentLocalPoint(c,d,e);const restoreFields=captureGestureFields(c,['soilProbeDepth','arduinoValue']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.soilProbeDepth=Math.max(0,Math.min(100,old+(p.y-start.y)/.58));const py=8+c.soilProbeDepth*.58,probeTip=py+80,wet=Math.max(0,Math.min(1,(probeTip-92)/40));c.arduinoValue=Math.round(220+wet*760);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
+    const ldrCover=e.target.closest('[data-ldr-cover]');if(ldrCover){const owner=ldrCover.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.ldrCover??0),oldValue=c.arduinoValue??d.arduinoDefault??520,start=componentLocalPoint(c,d,e);const restoreFields=captureGestureFields(c,['ldrCover','arduinoValue']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.ldrCover=Math.max(0,Math.min(100,old+(p.x-start.x)/.48));c.arduinoValue=Math.round(900-c.ldrCover*7.8);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
     const piezoTap=e.target.closest('[data-piezo-tap]');
     if(piezoTap){
       const c=project.components.find(x=>x.id===piezoTap.closest('.component')?.dataset.id);
@@ -1350,21 +1535,21 @@
       render(true);setStatus('Sanal piezo darbesi: UT33D+ DCV 200 mV göstergesini izleyin.');
       return;
     }
-    const reedMagnet=e.target.closest('[data-reed-magnet]');if(reedMagnet){const owner=reedMagnet.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.reedMagnet??0),oldState=!!c.state,start=componentLocalPoint(c,d,e);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.reedMagnet=Math.max(0,Math.min(100,old+(p.x-start.x)/.42));c.state=c.reedMagnet>=65;render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.reedMagnet=old;c.state=oldState;history.pop()}render(true);updateProperties();scheduleSave()}});return}
+    const reedMagnet=e.target.closest('[data-reed-magnet]');if(reedMagnet){const owner=reedMagnet.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const old=Number(c.reedMagnet??0),oldState=!!c.state,start=componentLocalPoint(c,d,e);const restoreFields=captureGestureFields(c,['reedMagnet','state']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev);c.reedMagnet=Math.max(0,Math.min(100,old+(p.x-start.x)/.42));c.state=c.reedMagnet>=65;render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
     const encoderJog=e.target.closest('[data-encoder-jog]');if(encoderJog){const owner=encoderJog.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d?.incrementalEncoder38mm)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);if(window.DTSIncrementalEncoder.motorCoupling(project,byId,c)){toast('Enkoder motor miline bağlı · hız motor tarafından belirleniyor.');return}if(!snapshot(true))return;const dir=Number(encoderJog.dataset.encoderJog)||1,start=performance.now();let timer=null,closed=false;const step=()=>{if(closed)return;window.DTSIncrementalEncoder.manualAdjust(c,d,dir,performance.now()-start,performance.now());c.encoderManualRPM=c.encoderRPM;render(true);updateProperties();timer=setTimeout(step,110)};const release=ev=>{if(ev.pointerId!==undefined&&ev.pointerId!==e.pointerId)return;closed=true;clearTimeout(timer);window.removeEventListener('pointerup',release,true);window.removeEventListener('pointercancel',release,true);render(true);updateProperties();scheduleSave()};step();window.addEventListener('pointerup',release,true);window.addEventListener('pointercancel',release,true);return}
-    const industrialEncoder=e.target.closest('[data-industrial-encoder-shaft]');if(industrialEncoder){const owner=industrialEncoder.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d?.incrementalEncoder38mm)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);if(window.DTSIncrementalEncoder.motorCoupling(project,byId,c)){toast('Enkoder motor miline bağlı · manuel mil çevirmeden önce SHAFT bağlantısını ayırın.');return}const oldAngle=Number(c.encoderMechanicalAngle||0),oldRpm=Number(c.encoderRPM||0),oldAuto=c.encoderAuto!==false,start=componentLocalPoint(c,d,e),cx=92,cy=31,startPointer=Math.atan2(start.y-cy,start.x-cx)*180/Math.PI;let last=startPointer,moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI;let delta=a-last;if(delta>180)delta-=360;if(delta<-180)delta+=360;last=a;c.encoderRPM=0;c.encoderAuto=false;window.DTSIncrementalEncoder.addAngle(c,d,delta,performance.now());render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.encoderMechanicalAngle=oldAngle;c.encoderRPM=oldRpm;c.encoderAuto=oldAuto;window.DTSIncrementalEncoder.state(c,d,performance.now(),false);history.pop()}render(true);updateProperties();scheduleSave()}});return}
-    const encoder=e.target.closest('[data-encoder-knob]');if(encoder){const owner=encoder.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const oldAngle=Number(c.encoderAngle??0),oldPos=Number(c.encoderPosition??0),oldCLK=c._encoderCLK,oldDT=c._encoderDT;let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),ang=(Math.atan2(p.y-47,p.x-58)*180/Math.PI+90+360)%360,pos=Math.round(ang/15)%24,seq=[[0,0],[0,1],[1,1],[1,0]],phase=seq[((pos%4)+4)%4];c.encoderAngle=ang;c.encoderPosition=pos;c._encoderCLK=phase[0];c._encoderDT=phase[1];render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.encoderAngle=oldAngle;c.encoderPosition=oldPos;c._encoderCLK=oldCLK;c._encoderDT=oldDT;history.pop()}render(true);updateProperties();scheduleSave()}});return}
-    const joystick=e.target.closest('[data-joystick-handle]');if(joystick){const owner=joystick.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const ox=Number(c.arduinoX??512),oy=Number(c.arduinoY??512);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),dx=Math.max(-16,Math.min(16,p.x-77)),dy=Math.max(-16,Math.min(16,p.y-53));c.arduinoX=Math.round(512+dx/16*511);c.arduinoY=Math.round(512-dy/16*511);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.arduinoX=ox;c.arduinoY=oy;history.pop()}render(true);updateProperties();scheduleSave()}});return}
+    const industrialEncoder=e.target.closest('[data-industrial-encoder-shaft]');if(industrialEncoder){const owner=industrialEncoder.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d?.incrementalEncoder38mm)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);if(window.DTSIncrementalEncoder.motorCoupling(project,byId,c)){toast('Enkoder motor miline bağlı · manuel mil çevirmeden önce SHAFT bağlantısını ayırın.');return}const oldAngle=Number(c.encoderMechanicalAngle||0),oldRpm=Number(c.encoderRPM||0),oldAuto=c.encoderAuto!==false,start=componentLocalPoint(c,d,e),cx=92,cy=31,startPointer=Math.atan2(start.y-cy,start.x-cx)*180/Math.PI;const oldHistory=[...history],oldFuture=[...future];let last=startPointer,moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI;let delta=a-last;if(delta>180)delta-=360;if(delta<-180)delta+=360;last=a;c.encoderRPM=0;c.encoderAuto=false;window.DTSIncrementalEncoder.addAngle(c,d,delta,performance.now());render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.encoderMechanicalAngle=oldAngle;c.encoderRPM=oldRpm;c.encoderAuto=oldAuto;window.DTSIncrementalEncoder.state(c,d,performance.now(),false);history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
+    const encoder=e.target.closest('[data-encoder-knob]');if(encoder){const owner=encoder.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const oldAngle=Number(c.encoderAngle??0),oldPos=Number(c.encoderPosition??0),oldCLK=c._encoderCLK,oldDT=c._encoderDT;const restoreFields=captureGestureFields(c,['encoderAngle','encoderPosition','_encoderCLK','_encoderDT']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),ang=(Math.atan2(p.y-47,p.x-58)*180/Math.PI+90+360)%360,pos=Math.round(ang/15)%24,seq=[[0,0],[0,1],[1,1],[1,0]],phase=seq[((pos%4)+4)%4];c.encoderAngle=ang;c.encoderPosition=pos;c._encoderCLK=phase[0];c._encoderDT=phase[1];render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
+    const joystick=e.target.closest('[data-joystick-handle]');if(joystick){const owner=joystick.closest('.component'),c=project.components.find(x=>x.id===owner?.dataset.id),d=c&&byId[c.typeId];if(!c||!d)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);const ox=Number(c.arduinoX??512),oy=Number(c.arduinoY??512);const restoreFields=captureGestureFields(c,['arduinoX','arduinoY']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const p=componentLocalPoint(c,d,ev),dx=Math.max(-16,Math.min(16,p.x-77)),dy=Math.max(-16,Math.min(16,p.y-53));c.arduinoX=Math.round(512+dx/16*511);c.arduinoY=Math.round(512-dy/16*511);render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);updateProperties();scheduleSave()}});return}
     const sensorHandle=e.target.closest('[data-temperature-handle],[data-load-handle]');if(sensorHandle){
       const temperature=sensorHandle.hasAttribute?sensorHandle.hasAttribute('data-temperature-handle'):sensorHandle.getAttribute('data-temperature-handle')!==null;
       const c=project.components.find(c=>c.id===(temperature?sensorHandle.dataset.temperatureHandle:sensorHandle.dataset.loadHandle));if(!c)return;e.preventDefault();e.stopPropagation();setSelection([c.id]);
-      const key=temperature?'temperature':'loadWeight',old=c[key]??(temperature?25:0),start=worldPoint(e),capacity=c.loadCapacity||byId[c.typeId]?.loadCapacity||1000,scale=c.materialScale||1;let timer=null,moved=false;
+      const key=temperature?'temperature':'loadWeight',old=c[key]??(temperature?25:0),start=worldPoint(e),capacity=c.loadCapacity||byId[c.typeId]?.loadCapacity||1000,scale=c.materialScale||1;const restoreFields=captureGestureFields(c,[key]);const oldHistory=[...history],oldFuture=[...future];let timer=null,moved=false;
       if(!snapshot(true))return;const paint=()=>{render(true);updateProperties()};
       if(!temperature){c[key]=Math.min(capacity,old+capacity/100);paint();const repeat=()=>{c[key]=Math.min(capacity,(c[key]||0)+capacity/100);paint();timer=setTimeout(repeat,200)};timer=setTimeout(repeat,400)}
-      trackGesture(e,{move:ev=>{const q=worldPoint(ev),dy=(q.y-start.y)/scale;if(Math.abs(dy)<1&&!moved)return;moved=true;clearTimeout(timer);c[key]=temperature?Math.max(window.DTSThermal.range(byId[c.typeId],c)[0],Math.min(window.DTSThermal.range(byId[c.typeId],c)[1],old-dy*(window.DTSThermal.range(byId[c.typeId],c)[1]-window.DTSThermal.range(byId[c.typeId],c)[0])/100)):Math.max(0,Math.min(capacity,old+dy*capacity/100));paint()},finish:cancel=>{clearTimeout(timer);if(cancel){c[key]=old;history.pop()}paint();scheduleSave()}});return;
+      trackGesture(e,{move:ev=>{const q=worldPoint(ev),dy=(q.y-start.y)/scale;if(Math.abs(dy)<1&&!moved)return;moved=true;clearTimeout(timer);c[key]=temperature?Math.max(window.DTSThermal.range(byId[c.typeId],c)[0],Math.min(window.DTSThermal.range(byId[c.typeId],c)[1],old-dy*(window.DTSThermal.range(byId[c.typeId],c)[1]-window.DTSThermal.range(byId[c.typeId],c)[0])/100)):Math.max(0,Math.min(capacity,old+dy*capacity/100));paint()},finish:cancel=>{clearTimeout(timer);if(cancel){restoreFields();history=oldHistory;future=oldFuture}paint();scheduleSave()}});return;
     }
-    const pot=e.target.closest('[data-pot-knob]');if(pot){const owner=pot.closest('.component'),c=project.components.find(c=>c.id===owner?.dataset.id);if(!c)return;const d=byId[c.typeId],old=c.potentiometer??50,start=worldPoint(e);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const q=worldPoint(ev),r=(c.rotation||0)*Math.PI/180,delta=((q.x-start.x)*Math.cos(r)+(q.y-start.y)*Math.sin(r)-(q.y-start.y)*Math.cos(r)+(q.x-start.x)*Math.sin(r))/(c.materialScale||1);c.potentiometer=Math.max(0,Math.min(100,old+delta));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.potentiometer=old;history.pop()}render(true);scheduleSave()}});return}
-    const analogHandle=e.target.closest('[data-analog-handle]');if(analogHandle){const c=project.components.find(c=>c.id===analogHandle.dataset.analogHandle);if(!c)return;const old=c.analogPosition,start=worldPoint(e);let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const q=worldPoint(ev),r=(analogHandle.closest('.component-geometry')?c.rotation||0:0)*Math.PI/180,dx=(q.x-start.x)*Math.cos(r)+(q.y-start.y)*Math.sin(r),dy=-(q.x-start.x)*Math.sin(r)+(q.y-start.y)*Math.cos(r),delta=c.typeId==='sensor-level-analog'?-dy/(appearance==='material'?244/276*1.4:.8):dx/(c.typeId==='sensor-ultrasonic-analog'?1.5:.7);c.analogPosition=Math.max(0,Math.min(100,(old??50)+delta/(c.materialScale||1)));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){c.analogPosition=old;history.pop()}render(true);scheduleSave()}});return}
+    const pot=e.target.closest('[data-pot-knob]');if(pot){const owner=pot.closest('.component'),c=project.components.find(c=>c.id===owner?.dataset.id);if(!c)return;const d=byId[c.typeId],old=c.potentiometer??50,start=worldPoint(e);const restoreFields=captureGestureFields(c,['potentiometer']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const q=worldPoint(ev),r=(c.rotation||0)*Math.PI/180,delta=((q.x-start.x)*Math.cos(r)+(q.y-start.y)*Math.sin(r)-(q.y-start.y)*Math.cos(r)+(q.x-start.x)*Math.sin(r))/(c.materialScale||1);c.potentiometer=Math.max(0,Math.min(100,old+delta));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);scheduleSave()}});return}
+    const analogHandle=e.target.closest('[data-analog-handle]');if(analogHandle){const c=project.components.find(c=>c.id===analogHandle.dataset.analogHandle);if(!c)return;const old=c.analogPosition,start=worldPoint(e);const restoreFields=captureGestureFields(c,['analogPosition']);const oldHistory=[...history],oldFuture=[...future];let moved=false;trackGesture(e,{move:ev=>{if(!moved){if(!snapshot(true))return;moved=true}const q=worldPoint(ev),r=(analogHandle.closest('.component-geometry')?c.rotation||0:0)*Math.PI/180,dx=(q.x-start.x)*Math.cos(r)+(q.y-start.y)*Math.sin(r),dy=-(q.x-start.x)*Math.sin(r)+(q.y-start.y)*Math.cos(r),delta=c.typeId==='sensor-level-analog'?-dy/(appearance==='material'?244/276*1.4:.8):dx/(c.typeId==='sensor-ultrasonic-analog'?1.5:.7);c.analogPosition=Math.max(0,Math.min(100,(old??50)+delta/(c.materialScale||1)));render(true);updateProperties()},finish:cancel=>{if(cancel&&moved){restoreFields();history=oldHistory;future=oldFuture}render(true);scheduleSave()}});return}
     const sensorTarget=e.target.closest('[data-sensor-target]');if(sensorTarget){const c=project.components.find(c=>c.id===sensorTarget.dataset.sensorTarget);if(c)beginSensorDrag(c,e);return}
     const label=e.target.closest('[data-label-key]');if(label){beginLabelDrag(label,e);return}
     const endHandle=e.target.closest('[data-wire-end]');if(endHandle){e.stopPropagation();const w=project.wires.find(x=>x.id===endHandle.closest('[data-editor-wire]').dataset.editorWire);if(w)beginReconnect(w,endHandle.dataset.wireEnd,e);return}
@@ -1374,7 +1559,7 @@
     const jg=e.target.closest('[data-junction]');if(jg){e.stopPropagation();if(pendingPort)finishConnection({j:jg.dataset.junction});else toast('Bu nokta ortak elektriksel bağlantıdır');return}
     const wg=e.target.closest('[data-wire]');if(wg){
       e.stopPropagation();const w=project.wires.find(x=>x.id===wg.dataset.wire);if(!w)return;
-      if(running&&!w.probeLead){electricalTouch();return}
+      if(running&&!w.probeLead){electricalTouch(true);return}
       if(w.probeLead){if(pendingPort){toast('Ölçüm için probun ucunu hatta değdirin.');return}selectedWire=w.id;wireColor=w.color;setSelection([]);refreshSelection();beginProbeLeadDrag(w,e);return}
       if(pendingPort)branchToWire(w,canvasPoint(e));else{selectedWire=w.id;wireColor=w.color;setSelection([]);const hit=nearestOnRoute(editableRoute(w),canvasPoint(e));refreshSelection();if(hit){setStatus('Kablo parçasını tutup sürükle · Dikey parça sağ/sol, yatay parça yukarı/aşağı taşınır');beginWireSegmentDrag(w,hit.segment,e)}}return;
     }
@@ -1459,7 +1644,7 @@
   $('#resetLoad').addEventListener('click',()=>{const c=project.components.find(c=>c.id===selected);if(!c||c.typeId!=='load-cell')return;if(!snapshot())return;c.loadWeight=0;render(true);updateProperties();scheduleSave()});
   $('#propCtRatio').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;const [p,s]=e.target.value.split('/').map(Number);if(!(p>0&&s>0))return;if(!snapshot())return;c.ctPrimary=p;c.ctSecondary=s;render(true);scheduleSave()});
   $('#propResistance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.resistance=Math.max(.01,Math.min(10000000,Number(e.target.value)||1000));render(true);scheduleSave()});
-  $('#propResistorTolerance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c||!snapshot())return;c.resistorTolerancePercent=Number(e.target.value);render(true);scheduleSave()});$('#propCapacitance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.capacitance=Math.max(1e-9,Math.min(1,Number(e.target.value)||100)*1e-6);delete c._capacitorVoltage;delete c._reactiveNow;render(true);updateProperties();scheduleSave()});$('#propInductance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.inductance=Math.max(1e-6,Math.min(100,Number(e.target.value)||150)*1e-3);delete c._inductorCurrent;delete c._reactiveNow;render(true);updateProperties();scheduleSave()});
+  $('#propResistorTolerance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c||!snapshot())return;c.resistorTolerancePercent=Number(e.target.value);render(true);scheduleSave()});$('#propCapacitance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.capacitance=Math.max(1e-9,Math.min(1,(Number(e.target.value)||100)*1e-6));delete c._capacitorVoltage;delete c._reactiveNow;render(true);updateProperties();scheduleSave()});$('#propInductance').addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.inductance=Math.max(1e-6,Math.min(100,(Number(e.target.value)||150)*1e-3));delete c._inductorCurrent;delete c._reactiveNow;render(true);updateProperties();scheduleSave()});
   $('#nhLid').addEventListener('click',()=>{const c=project.components.find(c=>c.id===selected);if(!c||c.typeId!=='nh-fuse-holder')return;if(!snapshot())return;c.state=!c.state;render(true);updateProperties();scheduleSave()});
   for(let i=0;i<3;i++)$('#nhFuse'+i).addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c||!c.state){updateProperties();return}if(!snapshot())return;c.nhFuses={...(c.nhFuses||{}),[i]:!!e.target.checked};render(true);updateProperties();scheduleSave()});
   for(const p of ['L1','L2','L3'])$('#phaseVoltage'+p).addEventListener('change',e=>{const c=project.components.find(c=>c.id===selected);if(!c)return;if(!snapshot())return;c.phaseVoltages={...(c.phaseVoltages||{}),[p]:Math.max(0,Math.min(400,Number(e.target.value)||0))};c.phaseEnabled={...(c.phaseEnabled||{}),[p]:c.phaseVoltages[p]>0};render(true);scheduleSave()});
@@ -1486,7 +1671,7 @@
   $('#hcfaParameters').onclick=()=>{const c=project.components.find(c=>c.id===selected);if(c)window.DTSHCFAUI.show(c);};
   function hcfaQuickChange(key,value){
     const c=project.components.find(c=>c.id===selected),d=c&&byId[c.typeId];if(!c||d?.id!=='hcfa-sv-x2ea040a-a'||!guardEdit())return;
-    if(!snapshot())return;const r=window.DTSHCFA.set(c,key,value);if(!r.ok){history.pop();toast(r.error||'HCFA parametresi değiştirilemedi');updateProperties();return}
+    const oldHistory=[...history],oldFuture=[...future];if(!snapshot())return;const r=window.DTSHCFA.set(c,key,value);if(!r.ok){history=oldHistory;future=oldFuture;window.DTSHistoryUI?.sync(history,future);toast(r.error||'HCFA parametresi değiştirilemedi');updateProperties();return}
     projectChanged();updateProperties();
   }
   $('#hcfaQuickMode').addEventListener('change',e=>hcfaQuickChange('P00.01',e.target.value));
@@ -1514,13 +1699,13 @@
   $('#propContactType').addEventListener('change',e=>{
     if(!guardEdit()){updateProperties();return}
     const c=project.components.find(x=>x.id===selected);if(!c)return;
-    if(!snapshot())return;if(!Components.setContactMode(project,c,e.target.value,byId)){history.pop();return}
+    const oldHistory=[...history],oldFuture=[...future];if(!snapshot())return;if(!Components.setContactMode(project,c,e.target.value,byId)){history=oldHistory;future=oldFuture;window.DTSHistoryUI?.sync(history,future);return}
     resetDraft();projectChanged();toast('Kontak tipi değişti; kablo bağlantıları korundu');
   });
   $('#contactGroups').addEventListener('change',e=>{
     if(!guardEdit()){updateProperties();return}
     const groupId=e.target.dataset.contactGroup,c=project.components.find(x=>x.id===selected);if(!groupId||!c)return;
-    if(!snapshot())return;if(!Components.setContactMode(project,c,e.target.value,byId,groupId)){history.pop();return}
+    const oldHistory=[...history],oldFuture=[...future];if(!snapshot())return;if(!Components.setContactMode(project,c,e.target.value,byId,groupId)){history=oldHistory;future=oldFuture;window.DTSHistoryUI?.sync(history,future);return}
     projectChanged();
   });
   $('#symbolMode').addEventListener('change',e=>{
@@ -1553,12 +1738,13 @@
   const target=$('#dtsWireCheckReport');
   const audit=window.DTSWireDiagnostics;
   if(!audit){toast('Bağlantı denetimi yüklenemedi.');return}
-  const result=audit.scan(project,byId);
+  const result=audit.scanDesign(project,byId,Lines);
   target.innerHTML=audit.markup(result);target.hidden=false;
   const marked=audit.mark(els.scene,result);
-  target.dataset.auditResult=JSON.stringify(result.issues.map(x=>x.wire));
-  toast(result.total?result.total+' kablo referans sorunu bulundu; '+marked+' çizim grubu işaretlendi.':'Kablo terminal kimlikleri kontrol edildi.');
+  target.dataset.auditResult=JSON.stringify([...result.issues.map(x=>x.wire),...result.electrical.wireIds]);
+  toast(result.total?result.total+' bağlantı referans sorunu · '+marked+' çizim grubu işaretlendi.':result.electrical.status==='CONFLICT'?result.electrical.total+' statik hat çakışması · '+marked+' çizim grubu işaretlendi.':result.electrical.status==='CLEAR'?'Statik hat denetimi tamamlandı · Fiziksel güvenlik kabulü değildir.':'Elektriksel hat denetimi tamamlanamadı.');
  };
+ $('#dtsWireCheckClear')?.addEventListener('click',()=>{const target=$('#dtsWireCheckReport');window.DTSWireDiagnostics?.mark(els.scene,null);target.hidden=true;target.textContent='';delete target.dataset.auditResult});
  $('#dtsWireCheckReport').addEventListener('click',e=>{
   const selected=e.target.closest?.('[data-audit-wire]');
   if(!selected)return;
@@ -1605,7 +1791,7 @@
   $('#instrumentSettings').addEventListener('click',e=>{const action=e.target.dataset.instrumentAction,c=project.components.find(c=>c.id===selected);if(!action||!c)return;if(action==='tune'&&!window.DTSInstrumentUI.editable(c,'tune')){toast('Otomatik ayar menüsü kilitli');return}if(action==='reset'&&Number(c.instrumentSettings?.securityCode||0)!==0){toast('Fabrika ayarı için S.Cod değerini 0 yapın');return}if(!snapshot())return;if(action==='reset'){c.instrumentSettings={};delete c._pid;delete c._autoTune}else c._autoTune={active:!c._autoTune?.active};render(true);updateProperties();scheduleSave()});
   $('#instrumentSettings').addEventListener('change',e=>{
     if(e.target.dataset.terminalCount){const c=project.components.find(c=>c.id===selected);if(!c||!guardEdit())return;const d=byId[c.typeId],n=Number(e.target.value),type=d.terminalCount?(n===1?'terminal-2':'terminal-2-array-'+n):(n===2?'splice':'splice-'+n),next=byId[type];if(!next)return;const lost=project.wires.some(w=>[w.from,w.to].some(r=>r.c===c.id&&!next.pins.some(p=>p.id===r.p)))||project.components.some(p=>p.probeTarget?.c===c.id&&!next.pins.some(t=>t.id===p.probeTarget.p));if(lost){toast('Kablolu terminaller kaldırılamaz. Önce bağlantıyı ayırın.');updateProperties();return}if(!snapshot())return;c.typeId=type;c.label=next.name;render();updateProperties();return}
-const c=project.components.find(c=>c.id===selected);if(!c)return;if(e.target.dataset.meterJack){if(!guardEdit())return;if(!snapshot())return;const result=Leads.movePlug(project,byId,c.id,e.target.value);if(!result.ok){history.pop();toast(result.reason)}render();return}const k=e.target.dataset.instrumentParam,t=e.target.dataset.thermalParam;if(!k&&!t)return;if(k&&byId[c.typeId].instrument==='et4420'&&!window.DTSInstrumentUI.editable(c,k)){updateProperties();return}const n=(e.target.type||e.target.getAttribute('type'))==='number',v=(n||e.target.dataset.valueNumber)?Number(e.target.value):e.target.dataset.valueBool?e.target.value==='true':e.target.value;if(n&&(!Number.isFinite(v)||v<Number(e.target.min)||v>Number(e.target.max))){toast('Değer izin verilen aralıkta olmalı');updateProperties();return}if(!snapshot())return;if(t){c[t]=v;if(t==='meterPosition')c.meterHold=false}else c.instrumentSettings={...(c.instrumentSettings||{}),[k]:v};delete c._pid;render(k==='input'?false:true);updateProperties();scheduleSave()});
+const c=project.components.find(c=>c.id===selected);if(!c)return;if(e.target.dataset.meterJack){if(!guardEdit())return;const oldHistory=[...history],oldFuture=[...future];if(!snapshot())return;const result=Leads.movePlug(project,byId,c.id,e.target.value);if(!result.ok){history=oldHistory;future=oldFuture;window.DTSHistoryUI?.sync(history,future);toast(result.reason)}render();return}const k=e.target.dataset.instrumentParam,t=e.target.dataset.thermalParam;if(!k&&!t)return;if(k&&byId[c.typeId].instrument==='et4420'&&!window.DTSInstrumentUI.editable(c,k)){updateProperties();return}const n=(e.target.type||e.target.getAttribute('type'))==='number',v=(n||e.target.dataset.valueNumber)?Number(e.target.value):e.target.dataset.valueBool?e.target.value==='true':e.target.value;if(n&&(!Number.isFinite(v)||v<Number(e.target.min)||v>Number(e.target.max))){toast('Değer izin verilen aralıkta olmalı');updateProperties();return}if(!snapshot())return;if(t){c[t]=v;if(t==='meterPosition')c.meterHold=false}else c.instrumentSettings={...(c.instrumentSettings||{}),[k]:v};delete c._pid;render(k==='input'?false:true);updateProperties();scheduleSave()});
   $('#arduinoSelectedIde').onclick=()=>{const card=project.components.find(c=>c.id===selected);if(card&&byId[card.typeId]?.arduinoBoard)window.DTSArduinoIDE?.open(card.id)};
   const openHC05Guide=()=>{$('#hc05GuideModal').hidden=false};
   const closeHC05Guide=()=>{$('#hc05GuideModal').hidden=true};
@@ -1621,7 +1807,7 @@ const c=project.components.find(c=>c.id===selected);if(!c)return;if(e.target.dat
       const migrated=window.DTSProjects.migrate?.(value)||value,p=window.DTSProjects.clean(window.DTSProjects.validate(migrated));
       if(p.components.some(c=>!byId[c.typeId])||(p.panel?.items||[]).some(c=>!byId[c.typeId]))throw Error('Projedeki bazı malzemeler bu sürümde tanınmıyor. Dosya değiştirilmedi.');
       window.DTSLadderEditor?.close?.();
-      gesture?.cancel();labelCancel?.();resetDraft();running=false;setStatus('Hazır');cancelPressedControls();clearTimeout(saveTimer);
+      gesture?.cancel();labelCancel?.();resetDraft();running=false;liveEditWarningUntil=0;liveEditBlocked=false;setStatus('Hazır');cancelPressedControls();clearTimeout(saveTimer);
       project=migrateProject(p);history=[];future=[];selectedWire=null;hideWireMenu();setSelection([]);category='electrical';group=brand=series='all';els.search.value='';
       modeUI();populateWireMenu();renderLibrary();render(false,true);if(project.workspaceMode==='panel')window.DTSPanelEditor?.fit();else materialLayoutWarning();
     },

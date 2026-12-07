@@ -9,15 +9,23 @@
  const jack=(c,d)=>setting(c,d)[0]==='DCA'&&setting(c,d)[1]===10?'10A':'V';
  const targetOf=(project,id)=>project.components.find(x=>x.id===id)?.probeTarget||null;
  const sameTarget=(a,c,p)=>a?.c===c&&a?.p===p;
+ // Frequency is a property of the actual solved terminal pair, not of
+ // probe graphics or a saved target name. Only a single supported, varying
+ // virtual generator is measured; competing generators are indeterminate.
  function frequencySignal(c,context){
-  const {project,byId,pin}=context,redTarget=targetOf(project,c.id+'-red'),blackTarget=targetOf(project,c.id+'-black');
-  for(const src of project.components){
-   const sd=byId[src.typeId];if(sd?.arduinoRole!=='signal-generator'||src.generatorEnabled===false)continue;
-   const direct=(sameTarget(redTarget,src.id,'OUT')&&sameTarget(blackTarget,src.id,'GND'))||(sameTarget(redTarget,src.id,'GND')&&sameTarget(blackTarget,src.id,'OUT'));
-   const red=pin(c,'V'),black=pin(c,'COM'),wired=(pin(src,'OUT')===red&&pin(src,'GND')===black)||(pin(src,'OUT')===black&&pin(src,'GND')===red);
-   if(direct||wired)return Math.max(.01,Math.min(220000000,Number(src.generatorFrequency??sd.generatorFrequency??src._signalFrequency??1000)));
-  }
-  return null;
+  const {project,byId,pin}=context,red=pin(c,'V'),black=pin(c,'COM');
+  if(red==null||black==null||red===black)return null;
+  const sources=project.components.filter(src=>{
+   const sd=byId[src.typeId];if(sd?.arduinoRole!=='signal-generator')return false;
+   const out=pin(src,'OUT'),gnd=pin(src,'GND');
+   return out!==gnd&&((out===red&&gnd===black)||(out===black&&gnd===red));
+  });
+  if(sources.length!==1)return null;
+  const src=sources[0],sd=byId[src.typeId];if(src.generatorEnabled===false)return null;
+  const f=Number(src.generatorFrequency??sd.generatorFrequency??1000),amp=Number(src.generatorAmplitude??sd.generatorAmplitude??5),offset=Number(src.generatorOffset??sd.generatorOffset??0);
+  if(!Number.isFinite(f)||f<=0||!Number.isFinite(amp)||!Number.isFinite(offset))return null;
+  const low=Math.max(0,Math.min(5,offset)),high=Math.min(5,low+Math.max(0,Math.min(5,amp)));
+  return high-low>1e-4?Math.max(.01,Math.min(20000,f)):null;
  }
  function measure(c,d,context){
   const {branches,fixed,voltages,solveGraph,acNodes,dcNodes,pin,project}=context,[mode,range]=setting(c,d),red=pin(c,jack(c,d)),black=pin(c,'COM'),wired=p=>project.wires.some(w=>[w.from,w.to].some(e=>e.c===c.id&&e.p===p));
@@ -186,6 +194,8 @@
     (project?.tutorialLesson?.id==='dc-circuits-src-01'&&project?.tutorialExplore?.type==='dc-usage'&&c.id==='m')||
     (project?.tutorialLesson?.id==='dc-circuits-src-02'&&project?.tutorialExplore?.type==='dc-source-connections'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='dc-circuits-src-03'&&project?.tutorialExplore?.type==='battery-series'&&c.id==='v1')||
+    (project?.tutorialLesson?.id==='dc-circuits-src-04'&&project?.tutorialExplore?.type==='battery-parallel'&&c.id==='v1')||
+    (project?.tutorialLesson?.id==='dc-battery-types-rich'&&project?.tutorialExplore?.type==='battery-types'&&c.id==='m')||
     (project?.tutorialLesson?.id==='measurement-workshop-src-10'&&c.id==='mm')||
     (project?.tutorialLesson?.id==='electronic-switching-src-04'&&c.id==='v1')||
     (project?.tutorialLesson?.id==='electronic-switching-src-06'&&c.id==='v1')||
@@ -256,7 +266,7 @@
    }else{const a=voltages.get(red),z=voltages.get(black);value=a&&z?mode==='DCV'?a[0]-z[0]:Math.hypot(a[0]-z[0],a[1]-z[1]):null;unit='V';if(!a||!z)warning='Ölçüm noktası açık veya prob teması yok.';else if(mode==='DCV'&&isAC||mode==='ACV'&&isDC)warning='AC/DC ölçüm kademesi devredeki besleme ile uyuşmuyor.';if(Math.abs(value)>600){warning='600 V ölçüm sınırı aşıldı.';beep=true}else if(value!==null&&Math.abs(value)>range&&!warning)warning='Seçilen gerilim ölçüm kademesi aşıldı.';}
   }
   const fmt=format(value,mode,range,c.meterContinuity);unit=fmt.unit;display=warning?'OL':fmt.display;
-  if(c.meterHold&&c._meter?.mode===mode&&c._meter.range===range&&!warning){display=c._meter.display;unit=c._meter.unit;value=c._meter.value}
+  if(c.meterHold&&c._meter?.mode===mode&&c._meter.range===range&&!warning&&fmt.display!=='OL'&&!c._meter.warning&&c._meter.display!=='OL'&&Number.isFinite(c._meter.value)){display=c._meter.display;unit=c._meter.unit;value=c._meter.value}
   c._meter={display,unit,value,warning,beep,mode,range};
  }
  function format(value,mode,range,continuity=false){

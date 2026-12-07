@@ -34,8 +34,14 @@ test('ultrasonic 4-pin NO-compatible switch differs from 3-pin NC output',()=>{
  assert.ok([...NO.phases,...NC.phases].every(p=>p.stable));
  assert.deepEqual(NO.phases.map(p=>p.lampOn),[false,true,false]);
  assert.deepEqual(NC.phases.map(p=>p.lampOn),[true,false,true]);
- assert.ok(r.rows.find(x=>x.id==='sensor-analog-apps-outline-089').reviewReasons.includes('TITLE_LOAD_KIND_MISMATCH'));
- assert.ok(!r.rows.find(x=>x.id==='sensor-analog-apps-outline-089').containsBuzzer);
+ const actual=r.rows.find(x=>x.id==='sensor-analog-apps-outline-089');
+ assert.equal(actual.containsBuzzer,true);assert.ok(!actual.reviewReasons.includes('TITLE_LOAD_KIND_MISMATCH'));
+ const fixture=structuredClone(L),lesson=fixture.lessons.find(x=>x.id===actual.id),load=lesson.project.components.find(x=>x.id==='h1');
+ assert.equal(load.typeId,'buzzer');load.typeId='standard-light';
+ for(const w of lesson.project.wires)for(const ep of [w.from,w.to])if(ep.c===load.id)ep.p=ep.p==='1'?'X1':'X2';
+ const wrong=Audit.run({L:fixture,defs:D}).rows.find(x=>x.id===actual.id);
+ assert.equal(wrong.containsBuzzer,false);assert.ok(wrong.reviewReasons.includes('TITLE_LOAD_KIND_MISMATCH'));assert.equal(wrong.accepted,false);
+ assert.equal(JSON.stringify(L.lessons),snapshot);
 });
 test('catalog and canonical lessons remain unchanged after synthetic test',()=>{
  assert.equal(L.lessons.length,1655);assert.equal(r.wiredLessons,730);

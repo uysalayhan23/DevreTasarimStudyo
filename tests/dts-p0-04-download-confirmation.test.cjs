@@ -22,7 +22,9 @@ async function scenario(result,{saveAs=false,storageFails=false,reject=false}={}
     markClean:()=>{state.clean++},load:()=>{state.loaded++},
     localStorage:{setItem:()=>{state.storage++;if(storageFails)throw Error('quota exceeded')}}
   };
-  await vm.runInNewContext('('+handler+')',context)(saveAs);
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('  let fileOperation=null;'),source.indexOf('  const protectedProject=')),context);
+  await vm.runInContext('('+handler+')',context)(saveAs);
   assert.equal(button.disabled,false);
   return state;
 }
@@ -64,4 +66,25 @@ test('P0-04 unknown save result fails closed',async()=>{
   const s=await scenario({});
   assert.equal(s.clean,0);
   assert.match(s.toasts.join(' '),/Kaydetme sonucu doğrulanamadı/);
+});
+
+test('ordinary download with failed draft backup does not claim recovery',async()=>{
+  const s=await scenario({download:true,cacheWarning:true},{storageFails:true});
+  assert.equal(s.clean,0);assert.equal(s.loaded,0);assert.equal(s.storage,1);
+  assert.match(s.toasts.join(' '),/İndirme isteği/);
+  assert.doesNotMatch(s.toasts.join(' '),/taslağında korunuyor/);
+  assert.match(s.toasts.join(' '),/taslak yedeği doğrulanamadı/);
+});
+test('ordinary download with successful draft retains unconfirmed-disk distinction',async()=>{
+  const s=await scenario({download:true,cacheWarning:false});
+  assert.equal(s.clean,0);assert.match(s.toasts.join(' '),/taslağında korunuyor/);
+  assert.doesNotMatch(s.toasts.join(' '),/Dosya indirildi\./);
+});
+test('download with only one failed backup channel keeps actionable last toast',async()=>{
+  for(const [cacheWarning,storageFails] of [[true,false],[false,true]]){
+    const s=await scenario({download:true,cacheWarning},{storageFails});
+    assert.equal(s.clean,0);assert.equal(s.storage,1);
+    assert.match(s.toasts.at(-1),/İndirme isteği.*taslak yedeği doğrulanamadı/);
+    assert.doesNotMatch(s.toasts.join(' '),/taslağında korunuyor/);
+  }
 });

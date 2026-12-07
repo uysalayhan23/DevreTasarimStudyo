@@ -32,7 +32,7 @@ test('live simulation fast preview only for supported single PLC',()=>{
  assert.match(s,/running&&ids\.length===1&&byId\[c\.typeId\]\?\.isPLC===true&&window\.DTSLadderRuntime\?\.supportedPLC\?\.\(byId\[c\.typeId\]\)===true/);
  assert.match(s,/\(!running\|\|plcLiveMove\|\|passiveLiveMove\)&&window\.DTSDragPreview/);
  assert.match(s,/dragPreview\?dragPreview\.refresh\(\):render\(\)/);
- assert.match(s,/if\(moved\)\{render\(\);scheduleSave\(\)\}/);
+ assert.match(s,/if\(moved\)\{\s*render\(false,true,!cancelled&&dragPreview\?reusableRoutesAfterComponentMove\(ids,plan\):null\);\s*scheduleSave\(\);\s*\}/);
 });
 test('magnetic snapping keeps existing constrain and exact terminals',()=>{
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');

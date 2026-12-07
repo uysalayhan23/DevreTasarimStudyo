@@ -124,9 +124,63 @@
       if(c.id==='rl')delete c._speakerPowerW;
     }
   }
-  const reactiveDt=c=>{const last=Number(c._reactiveNow);return Math.max(.001,Math.min(.25,Number.isFinite(last)?(now-last)/1000:defaultDt))};
-  const sourceFrequency=c=>{for(const p of byId[c.typeId]?.pins||[])for(const v of net.at(c,p.id)||[])if(v?.type==='ac')return Math.max(1,Number(v.frequency)||Number(v.hz)||50);return 50};
-  const isACComponent=(c,d)=>d.pins.some(p=>(net.at(c,p.id)||[]).some(v=>v?.type==='ac'));
+  // A refresh at an already committed (or older) timestamp is a state
+  // observation, not an extra integration step. Use a finite near-zero
+  // companion step for the nodal observation; never commit its energy or
+  // rewind the clock. Keep the existing bounded positive-time step policy.
+  const reactiveCanAdvance=c=>!Number.isFinite(c._reactiveNow)||now>c._reactiveNow;
+  const reactiveDt=c=>{const last=c._reactiveNow;return reactiveCanAdvance(c)?Math.max(.001,Math.min(.25,Number.isFinite(last)?(now-last)/1000:defaultDt)):1e-6};
+  // In an ordinary passive, single-AC-source network, interior RLC
+  // nodes carry the same steady-state frequency even when no source
+  // potential is directly attached to the component. Do not propagate
+  // through tutorial, mixed-source or nonlinear circuits. A wired UT33D+
+  // voltage input is the existing 10 MΩ shunt; OFF is an open input.
+  const passiveAcFrequency=new Map();
+  const passive=d=>d&&(['resistor','lamp','capacitor','reactor'].includes(d.kind)||d.id==='winding')&&d.pins.length===2;
+  const passiveVoltageMeter=(c,d)=>d?.kind==='multimeter'&&d.id==='unit-ut33d-plus'&&['ACV','DCV','OFF'].includes(UT.setting(c,d)[0]);
+  const passiveClamp=(c,d)=>d?.kind==='clamp-meter'&&d.id==='unit-ut200a'&&['ACA','ACV','DCV','OFF'].includes(Clamp.setting(c)[0]);
+  const passiveProbe=(c,d)=>d?.probeColor&&project.components.some(m=>m.id===c.probeFor&&passiveClamp(m,byId[m.typeId]));
+  const acSource=d=>d&&['supply','supply3','ac-virtual-source','bell-transformer'].includes(d.kind);
+  const powerMeterPart=d=>d&&['current-transformer','energy-training-load','energy-analyzer'].includes(d.kind);
+  // Power analyzer extension is restricted to single-phase, linear, non-lesson AC.
+  const nativePowerScope=!project.tutorialLesson&&project.components.filter(c=>acSource(byId[c.typeId])).length===1&&
+    project.components.some(c=>byId[c.typeId]?.kind==='energy-analyzer')&&
+    project.components.every(c=>{const d=byId[c.typeId];return passive(d)||powerMeterPart(d)||d?.kind==='supply'||d?.kind==='ac-virtual-source'});
+  if(!project.tutorialLesson&&project.components.filter(c=>acSource(byId[c.typeId])).length===1&&
+     project.components.every(c=>{const d=byId[c.typeId];return passive(d)||acSource(d)||passiveVoltageMeter(c,d)||passiveClamp(c,d)||passiveProbe(c,d)||(nativePowerScope&&powerMeterPart(d))})){
+    const adj=new Map(),seeds=new Map();
+    const link=(a,b)=>{if(!adj.has(a))adj.set(a,[]);adj.get(a).push(b)};
+    for(const c of project.components){const d=byId[c.typeId];
+      if(passive(d)){const [a,b]=d.pins.map(p=>pin(c,p.id));link(a,b);link(b,a)}
+      else if(passiveVoltageMeter(c,d)){
+        if(UT.setting(c,d)[0]!=='OFF'){const a=pin(c,'V'),b=pin(c,'COM');link(a,b);link(b,a)}
+      }else if(passiveClamp(c,d)){
+        if(['ACV','DCV'].includes(Clamp.setting(c)[0])){const a=pin(c,'V'),b=pin(c,'COM');link(a,b);link(b,a)}
+      }else if(nativePowerScope&&powerMeterPart(d)){
+        // Secondary CT wiring is galvanically isolated from the primary.
+        // The analyzer's voltage shunt also must not establish AC provenance.
+        if(d.kind!=='energy-analyzer'){
+          const [p,q]=d.kind==='current-transformer'?['P1','P2']:['L','N'];
+          const a=pin(c,p),b=pin(c,q);link(a,b);link(b,a);
+        }
+      }else if(!passiveProbe(c,d))for(const p of d.pins)for(const v of net.at(c,p.id)||[])if(v?.type==='ac'){
+        const n=pin(c,p.id),hz=Math.max(1,Number(v.frequency)||Number(v.hz)||50);
+        if(!seeds.has(n))seeds.set(n,new Set());seeds.get(n).add(hz);
+      }
+    }
+    const seen=new Set();
+    for(const start of adj.keys()){
+      if(seen.has(start))continue;
+      const nodes=[],freqs=new Set(),q=[start];
+      while(q.length){const n=q.pop();if(seen.has(n))continue;seen.add(n);nodes.push(n);
+        for(const hz of seeds.get(n)||[])freqs.add(hz);
+        for(const next of adj.get(n)||[])if(!seen.has(next))q.push(next);
+      }
+      if(freqs.size===1){const [hz]=freqs;for(const n of nodes)passiveAcFrequency.set(n,hz)}
+    }
+  }
+  const sourceFrequency=c=>{for(const p of byId[c.typeId]?.pins||[])for(const v of net.at(c,p.id)||[])if(v?.type==='ac')return Math.max(1,Number(v.frequency)||Number(v.hz)||50);for(const p of byId[c.typeId]?.pins||[]){const hz=passiveAcFrequency.get(pin(c,p.id));if(hz!==undefined)return hz}return 50};
+  const isACComponent=(c,d)=>d.pins.some(p=>(net.at(c,p.id)||[]).some(v=>v?.type==='ac')||passiveAcFrequency.has(pin(c,p.id)));
   for(const c of project.components){const d=byId[c.typeId];if(!d)continue;delete c._currentValue;
    for(const p of d.pins){const v=net.at(c,p.id)[0];if(!v)continue;(v.type==='ac'?acNodes:dcNodes).add(pin(c,p.id));const angle=v.type==='ac'?({L1:0,L2:-2*Math.PI/3,L3:2*Math.PI/3}[v.leg]||0):0,mag=['N','0','PE'].includes(v.leg)?0:v.volts;fixed.set(pin(c,p.id),[mag*Math.cos(angle),mag*Math.sin(angle)])}
    if(d.kind==='current-transformer')cts.push(add(c,'P1','P2',1e-6,'ct'));
@@ -160,7 +214,7 @@
      const br=add(c,a,b,1e12,'capacitor-dc');Object.assign(br,{reactiveType:'C',value:cap,dt:1,previous:0});reactive.push(br);
     }
     else if(isACComponent(c,d)){const hz=sourceFrequency(c),br=addY(c,a,b,[0,2*Math.PI*hz*cap],'capacitor-ac');Object.assign(br,{reactiveType:'C',value:cap,hz});reactive.push(br)}
-    else{const dt=reactiveDt(c),r=dt/cap,br=add(c,a,b,r,'capacitor-dc'),vp=Number(c._capacitorVoltage)||0;inject(br.a,br.b,vp/r);Object.assign(br,{reactiveType:'C',value:cap,dt,previous:vp});reactive.push(br)}
+    else{const dt=reactiveDt(c),r=dt/cap,br=add(c,a,b,r,'capacitor-dc'),vp=Number(c._capacitorVoltage)||0;inject(br.a,br.b,vp/br.r);Object.assign(br,{reactiveType:'C',value:cap,dt,previous:vp});reactive.push(br)}
    }
    else if(d.kind==='speaker'){add(c,d.pins[0].id,d.pins[1].id,Math.max(.1,Number(c.impedanceOhm??d.impedanceOhm??8)),'speaker-load')} else if(d.kind==='crystal'){const a=d.pins[0].id,b=d.pins[1].id,m=d.crystalModel||{},rs=Math.max(.01,Number(m.seriesResistance)||40),cm=Math.max(1e-15,Number(m.motionalCapacitance)||2e-14),lm=Math.max(1e-9,Number(m.motionalInductance)||.079),c0=Math.max(0,Number(m.shuntCapacitance)||3e-12);if(isACComponent(c,d)){const hz=sourceFrequency(c),w=2*Math.PI*hz,x=w*lm-1/(w*cm),den=rs*rs+x*x,ys=[rs/den,-x/den],yp=[0,w*c0],br=addY(c,a,b,[ys[0]+yp[0],ys[1]+yp[1]],'crystal-bvd');Object.assign(br,{crystal:true,hz,seriesR:rs,motionalC:cm,motionalL:lm,shuntC:c0});reactive.push(br)}else add(c,a,b,1e12,'crystal-dc-open')} else if(d.kind==='reactor'||d.id==='winding'){
     const ind=Math.max(1e-9,Number(c.inductance??d.inductance??.15)),a=d.pins[0].id,b=d.pins[1].id;
@@ -1362,9 +1416,9 @@
   }
   for(const b of reactive){
    const va=secondary.get(b.a)||[0,0],vb=secondary.get(b.b)||[0,0],vr=[va[0]-vb[0],va[1]-vb[1]],vm=Math.hypot(vr[0],vr[1]);let amps=current(b,secondary);
-   if(b.role==='capacitor-dc'){const signed=(vr[0]-b.previous)/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly&&!(['electronic-switching-src-06','electronic-switching-src-07','electronic-switching-src-09'].includes(project?.tutorialLesson?.id)&&b.c.id==='c1'&&Number.isFinite(b.c._reactiveNow)&&now<=b.c._reactiveNow)){b.c._capacitorVoltage=vr[0];b.c._reactiveNow=now}}
-   else if(b.role==='inductor-dc'){const signed=b.previous+vr[0]/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly){b.c._inductorCurrent=signed;b.c._reactiveNow=now}}
-   else if(!options.sampleOnly)b.c._reactiveNow=now;
+   if(b.role==='capacitor-dc'){const signed=(vr[0]-b.previous)/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly&&reactiveCanAdvance(b.c)){b.c._capacitorVoltage=vr[0];b.c._reactiveNow=now}}
+   else if(b.role==='inductor-dc'){const signed=b.previous+vr[0]/b.r;b._signedFlowCurrent=[signed,0];amps=Math.abs(signed);if(!options.sampleOnly&&reactiveCanAdvance(b.c)){b.c._inductorCurrent=signed;b.c._reactiveNow=now}}
+   else if(!options.sampleOnly&&reactiveCanAdvance(b.c))b.c._reactiveNow=now;
    b.c._currentValue=amps;b.c._voltageValue=vm;b.c._reactiveVoltage=vm;b.c._reactiveCurrent=amps;b.c._reactiveModel=b.reactiveType==='C'?(b.role.endsWith('-ac')?'C · Xc=1/(2πfC)':'C · i=C·dv/dt'):(b.role.endsWith('-ac')?'L · Xl=2πfL':'L · v=L·di/dt');
   }
 
@@ -1410,8 +1464,9 @@
    b.c._currentValue=amps;b.c._voltageValue=vm;b.c._energyLoad={voltageV:vm,currentA:amps,activePowerW:active,reactivePowerVar:reactive,apparentPowerVA:apparent,powerFactor:pf,frequencyHz:b.hz||50,loadCharacter:b.character};
   }
   for(const c of project.components)if(!options.sampleOnly&&byId[c.typeId]?.kind==='multimeter')UT.measure(c,byId[c.typeId],{branches,fixed,voltages:secondary,solveGraph,acNodes,dcNodes,pin,project,byId});
-  for(const c of project.components)if(!options.sampleOnly&&byId[c.typeId]?.kind==='clamp-meter')Clamp.measure(c,byId[c.typeId],{branches,fixed,voltages:secondary,solveGraph,acNodes,dcNodes,pin,project,byId});
-  for(const c of project.components)if(!options.sampleOnly&&byId[c.typeId]?.kind==='energy-analyzer')Analyzer.measure(c,byId[c.typeId],{branches,fixed,voltages:secondary,solveGraph,acNodes,dcNodes,pin,project,byId,now});
+  for(const c of project.components)if(!options.sampleOnly&&byId[c.typeId]?.kind==='clamp-meter')Clamp.measure(c,byId[c.typeId],{branches,fixed,voltages:secondary,solveGraph,acNodes,dcNodes,passiveAcFrequency,pin,project,byId});
+  for(const c of project.components)if(!options.sampleOnly&&byId[c.typeId]?.kind==='energy-analyzer')Analyzer.measure(c,byId[c.typeId],{branches,fixed,voltages:secondary,solveGraph,acNodes,dcNodes,pin,project,byId,now,
+    nativePowerScope,passiveAcFrequency,signedCurrent});
   for(const c of project.components){const d=byId[c.typeId];if(d?.kind==='meter-v'){
     const connected=p=>project.wires.some(w=>w.from?.c===c.id&&w.from?.p===p||w.to?.c===c.id&&w.to?.p===p);
     if(!d.pins.slice(0,2).every(p=>connected(p.id))){delete c._voltageValue;continue}

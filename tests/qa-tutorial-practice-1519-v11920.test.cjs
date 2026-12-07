@@ -5,8 +5,8 @@ const Curriculum=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const mode=()=>fs.readFileSync(path.resolve(__dirname,'../dist/tutorial-mode.js'),'utf8');
 
-test('1519 non-rich practice guides have 2085 source-backed terminal examples and safe UI text',()=>{
- const report=QA.main();
+test('1519 non-rich practice guides have 2085 source-backed terminal examples and safe UI text',async()=>{
+ const report=await QA.main();
  assert.equal(report.total,1655);
  assert.equal(report.rich,136);
  assert.equal(report.examined,1519);

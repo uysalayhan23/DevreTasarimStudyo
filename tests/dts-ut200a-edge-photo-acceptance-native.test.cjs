@@ -87,9 +87,16 @@ test('shipping photos are actual transparent WebP files; 1N5408 retains right-si
 
 test('AC clamp does not invent DC readings on a conductor with no AC evidence',()=>{
  const c={id:'cl',typeId:'unit-ut200a',meterPosition:1,clampedWireId:'wire'};
- const context={project:{components:[c],wires:[{id:'wire',from:{c:'source',p:'L'},to:{c:'load',p:'L'}}]},
-  branches:[],acNodes:new Set(),dcNodes:new Set(),voltages:new Map()};
- const result=Clamp.measure(c,Clamp.definition,context);
+ const byId=require('../scripts/qa-tutorial-1655-simulation-v11920.cjs').catalog();
+ const project={components:[c,{id:'source',typeId:'supply-dc-plus'},{id:'load',typeId:'resistor',resistance:1000}],junctions:[],wires:[{id:'wire',from:{c:'source',p:'P'},to:{c:'load',p:'1'}},{id:'return',from:{c:'load',p:'2'},to:{c:'source',p:'M'}}]};
+ assert.equal(Clamp.wireEligible(project,byId,'wire'),true);
+ const solved=require('../dist/simulation.js').solve(project,byId,{now:1000});
+ assert.equal(solved.blocked,false);assert.equal(solved.shortCircuit,false);
+ const result=c._clamp;
  assert.equal(result.value,null);assert.equal(result.display,'—');
  assert.match(result.warning,/yalnız AC akım ölçer/);
+ project.components.pop();
+ const invalid=Clamp.measure(c,Clamp.definition,{project,byId,branches:[],acNodes:new Set(),dcNodes:new Set(),voltages:new Map()});
+ assert.equal(invalid.value,null);assert.equal(invalid.display,'—');
+ assert.match(invalid.warning,/normal devre iletkenini/);
 });

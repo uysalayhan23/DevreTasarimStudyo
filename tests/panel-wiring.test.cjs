@@ -61,11 +61,20 @@ test('panel UI connects terminals with waypoints and ferrules, cancels drafts, e
   const saved=a.save();a.window.DTSStudio.load(saved);assert.deepEqual(a.save().panel.wires,saved.panel.wires);
   down(a,pin(a,'Q1','4'));a.document.emit('keydown',{key:'Escape'});assert.equal(a.$('#panelCancelWire').hidden,true);assert.equal(a.save().panel.wires.length,1);
 });
-test('adding a rail or duct immediately succeeds in crowded and small panels, selects it, and reveals the interior',()=>{
+test('adding a rail reveals the interior; a full small panel rejects ducts without changing layout or Undo',()=>{
   const project=example();project.panel.rails=Array.from({length:8},(_,i)=>({id:'r'+i,x:30,y:40+i*20,length:140}));project.panel.items=[];project.panel.ducts=[{id:'full',x:20,y:20,width:160,length:160,vertical:true}];project.panel.width=project.panel.height=200;project.panel.doorAngle=0;
   const a=createApp({project,appearance:'material'});a.$('[data-panel-view="door"]').click();const p=a.save().panel;
   a.$('#panelAddRail').click();assert.equal(a.save().panel.rails.length,p.rails.length+1);assert.equal(a.window.DTSPanelEditor.camera.view,'plate');assert.ok(a.$('.panel-selected'));
-  for(let i=0;i<7;i++)a.$('#panelAddDuct').click();assert.equal(a.save().panel.ducts.length,p.ducts.length+7);assert.ok(a.$('.panel-selected'));a.$('#undoBtn').click();assert.equal(a.save().panel.ducts.length,p.ducts.length+6);
+  const afterRail=a.save().panel;
+  for(let i=0;i<7;i++){a.$('#panelAddDuct').click();assert.deepEqual(a.save().panel,afterRail);assert.match(a.$('#toast').textContent,/çakışmasız boş alan/);}
+  a.$('#undoBtn').click();assert.deepEqual(a.save().panel,p);
+});
+test('adding ducts into free lanes selects each duct, reveals the interior and supports Undo',()=>{
+  const project=example();project.panel.width=600;project.panel.height=800;project.panel.items=[];project.panel.rails=[];project.panel.ducts=[];project.panel.doorAngle=0;
+  const a=createApp({project,appearance:'material'});a.$('[data-panel-view="door"]').click();
+  const box=d=>({x:d.x,y:d.y,w:d.vertical?d.width:d.length,h:d.vertical?d.length:d.width});
+  for(let i=0;i<7;i++){a.$('#panelAddDuct').click();const ds=a.save().panel.ducts;assert.equal(ds.length,i+1);assert.equal(a.window.DTSPanelEditor.camera.view,'plate');assert.ok(a.$('.panel-selected'));for(const prev of ds.slice(0,-1))assert.equal(P.overlap(box(prev),box(ds.at(-1)),0),false);}
+  a.$('#undoBtn').click();assert.equal(a.save().panel.ducts.length,6);
 });
 test('panel zoom, pan, orbit and view switches keep saved cable routes byte-identical and do not enable simulation',()=>{
   const p=example();p.panel=P.normalize(p.panel,byId);connect(p.panel,'Q1','2','K1','1');const a=createApp({project:p,appearance:'material'}),before=JSON.stringify(a.save().panel.wires);
