@@ -174,5 +174,117 @@
     "authorized": 5,
     "used": 0,
     "remaining": 5
+  },
+  "integrated_native_acceptance": {
+    "status": "EXACT_DASHBOARD_DIRECT_SCOPE_AND_NATIVE_ACCEPTANCE_PASS_FULL_PRODUCT_OPEN",
+    "base_head": "1a6caf46ce278340b7b7d1188286d5126899a110",
+    "base_main_tree": "94e3d146435c59eb31704af20b8ae9908ddda23f",
+    "tested_candidate_tree": "5f5e93747d35d13aa871e09223d043e96cd7da07",
+    "archive": {
+      "name": "DTS-SEN-R68-R18-R6-Dashboard-Native-Kabul-Artimli.zip",
+      "file_id": "file_00000000c97881f4a8342ce7daf108b0",
+      "bytes": 1849332,
+      "sha256": "242fa553a7fc59d0919fc0601df2717599e47b7dabbfac78415dc401a08a1bf2",
+      "entries": 292,
+      "crc_pass": 292,
+      "sha256_manifest_pass": 291,
+      "physical_source_count": 272,
+      "full_runtime": false,
+      "prior_archive": {
+        "file_id": "file_000000008030820d99e201b3f4811b55",
+        "sha256": "860796d6e61694ba60c2874101eb3e28e027f60e6d5f64ee540b33dfc4341795",
+        "byte_identical_embedded": true
+      }
+    },
+    "exact_scope": {
+      "method": "independent local vs live candidate sorted path-tab-blob-tab-mode-tab-size LF SHA1",
+      "dashboard": {
+        "direct_dependencies": 172,
+        "including_index": 173,
+        "sha1": "88671c4fe8f7266261f4d69ffac0016ec809cee1",
+        "match": true
+      },
+      "protected_projects": {
+        "count": 75,
+        "sha1": "fc044f64d343edef952d259c42f36033f1704c42",
+        "match": true
+      },
+      "native_test_files": {
+        "count": 6,
+        "sha1": "d33dd54b407f5ae883d29f28fe7e99bb4a5be888",
+        "match": true
+      },
+      "historical_188_scope": {
+        "physical_this_session": 184,
+        "missing": [
+          "docs/sen-recovery/candidates/r68-r10/sources/tests/sensor-lab-edu-r68-rc.test.cjs.txt",
+          "docs/sen-recovery/candidates/r68-r4/sources/dist/sensor-lab-edu-r57.css.txt",
+          "docs/sen-recovery/candidates/r68-r5/sources/tests/sensor-lab-edu-r68-jitter.test.cjs.txt",
+          "tests/dts-energy37r4-loop.test.cjs"
+        ],
+        "full_original_manifest_sha256": "ab6edaecb6f4e1d33db812c31b4398b07a2c1a93363bb93dfe6d3f7461b3fc80",
+        "historical_passes_preserved": true
+      }
+    },
+    "native_node": {
+      "version": "22.16.0",
+      "energy37r5_r9": {
+        "original_tests": 5,
+        "pass": 73,
+        "fail": 0,
+        "tap_sha256": "93860d6432a00ff54495f4c84f9c51a521b94f9510ce197c0378a39953d912e9"
+      },
+      "g4_signed_flow": {
+        "pass": 4,
+        "fail": 0,
+        "tap_sha256": "b1cef53db0fabea9f17fd55e036d1be48c026ab5933197906dfcf081ca0be08f"
+      },
+      "scoped_check": {
+        "exit": 0,
+        "version": "1.19.20",
+        "syntaxFiles": 162,
+        "localDependencies": 172,
+        "libraryDefinitions": 749,
+        "protectedProjects": 75,
+        "sha256": "69e720a888aa8512198968bc5944f47b7cee102e08ec29119b5d621865b963d8",
+        "full_candidate_check": false
+      }
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "exact_scripts_inlined": 148,
+      "simulation_loaded": true,
+      "energy37r4_r9_loaded": true,
+      "teach_center_loaded": true,
+      "sen_entry_present": true,
+      "sen_link": "sensor-lab-hub-sen12c.html",
+      "studio_loaded": false,
+      "sen_link_visible": false,
+      "error": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+      "status": "BLOCKED_ABOUT_BLANK_ORIGIN_NO_NATIVE_NAVIGATION",
+      "sha256": "1a6f7661e394eb86899a79dff15ed6303294dbc4d169545eef422328c556e26d"
+    },
+    "package": {
+      "list_exit": 0,
+      "items": 256,
+      "sha256": "edfadf24e2d6a35773e9aff3a2a5af8e3d15ba1e394ff213dc5e54c05463b497",
+      "full_runtime": "NOT_RUN"
+    },
+    "historical_physical_counter": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged_reason": "historical queue membership not reconciled; do not inflate"
+    },
+    "full_regression": "NOT_RUN",
+    "windows_edge_file": "NOT_RUN",
+    "new_product_code_changes": 0,
+    "active_release": "UNCHANGED",
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Restore verified scoped archive directly; preserve prior CMRR acceptance; resolve remaining transitive SEN hub dependencies and complete full candidate physical integration; no repeated R5-R9 or G4 on identical accepted scope."
   }
 }
