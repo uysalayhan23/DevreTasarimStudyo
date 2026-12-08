@@ -1903,5 +1903,1526 @@
       "remaining": 5
     },
     "next": "Use complete physical R68 checkpoint, do not repeat its transfer or accepted tests. Assemble exact candidate dashboard and dependencies; full native runtime only when actually executed; no new experiment. Retain prior DNS/navigation limitations."
+  },
+  "physical_dashboard_native_checkpoint": {
+    "status": "PHYSICAL_DASHBOARD_DELTA_PARTIAL_NATIVE_GUARD_PASS_FULL_RUNTIME_OPEN",
+    "base_head": "3a37e9123a15a0145a8ae51752814254037a2364",
+    "base_main_tree": "dc2905f859c1bdcd65d59114a441a91eb997fb1d",
+    "base_candidate_tree": "f4c969f969216e9d7000d6cf15727aaf50ca11ef",
+    "base_candidate_count": 3015,
+    "physical": {
+      "directory": "/tmp/sen-dashboard",
+      "previous_exact_sources_and_contract": 28,
+      "new_exact_sources": 9,
+      "total_exact_sources_and_contract": 37,
+      "new_bytes": 123864,
+      "original_sources_unchanged": true,
+      "files": [
+        {
+          "path": "dist/index.html",
+          "bytes": 81188,
+          "git_blob": "9f1a3aa8a6d7524be7a85ce3ca89a2ba58bd6e99",
+          "sha256": "0cc1858c60b84f998239692c2ff9a909677d3e236627789fa6c5440518f7c3f9",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/studio.js",
+          "bytes": 26063,
+          "git_blob": "54cf6c1ef64c525517e47e92d2ee327bb91be003",
+          "sha256": "225200345e3143f82204a2a97f39bd3dca020f5220d391bf3999b317b745b609",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-bootstrap.js",
+          "bytes": 2810,
+          "git_blob": "686ab8940ebe9307247b9a3be8c221fa003ffb30",
+          "sha256": "a42788046f93e989d8538d9f6e37468a9e5ea1350fba05ae0810d76776a0b327",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/dashboard-open-requests.js",
+          "bytes": 492,
+          "git_blob": "db9fb66e2996c7b87a8c2b1f4ffd0b1c148351b5",
+          "sha256": "581823224cc9c38915c2c1c21ac6b346297716994bd2252ffd1f16cf49ad082e",
+          "mode": "100644"
+        },
+        {
+          "path": "BASLAT.bat",
+          "bytes": 5859,
+          "git_blob": "40fe8da066cbc50a4c20ec4268384cb0d11c1f22",
+          "sha256": "11f6e46d499d5716ff0ac08698c3520693076252ced9ce57814160a8dd171cd2",
+          "mode": "100644"
+        },
+        {
+          "path": "BASLAT.html",
+          "bytes": 450,
+          "git_blob": "2a73946de39d4c267f722c39017c6781227a19cf",
+          "sha256": "45fa57f80569268dd05d7b76a742dafab7b487a1a2744381c5102a92634da05d",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/workspaces.js",
+          "bytes": 2635,
+          "git_blob": "b44dbad6aba1b59eb1cda7aad8c227cda28b092d",
+          "sha256": "089e8517620662d1022c0c2b9f3fbd318a8ef19e594c846306688f0116ba8072",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/workspace-space.js",
+          "bytes": 791,
+          "git_blob": "ea7d39e0816f16d0a311fd940f011a3952ab643a",
+          "sha256": "8a9815ee089cca87140747dd5ee1d59c7cfcace8ca513a62e47d92feca4b208a",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/safety.js",
+          "bytes": 3576,
+          "git_blob": "fc8b48c9708ea74751d4652361a396a96f9c2afc",
+          "sha256": "a2e2a8cd17f3933c83b2d66ac8b6c3082320e2ebf2ef70a3a2c1f0380a5277aa",
+          "mode": "100644"
+        }
+      ]
+    },
+    "dependencies": {
+      "direct": 167,
+      "direct_physical": 6,
+      "direct_remaining": 161,
+      "lazy": 4,
+      "lazy_physical": 0,
+      "lazy_remaining": 4,
+      "all_present_in_candidate": true,
+      "ledger": [
+        {
+          "path": "dist/assets/dts-shortcut.ico",
+          "git_blob": "5863c86d4c5ea8cd97a6abf4b1ebd24613a61e92",
+          "bytes": 222890,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/styles.css",
+          "git_blob": "ddcbcd728019e211ffd0a1d6159433e437c940a6",
+          "bytes": 39624,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/studio.css",
+          "git_blob": "dec0dd48baac572f0859b7dbd2ffa218ca3f1178",
+          "bytes": 84482,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/v20.css",
+          "git_blob": "fce97658105516905f1d9f7f8640e3b256d35cd1",
+          "bytes": 8271,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/acs800.css",
+          "git_blob": "c05e82dd19451c8f5a7934167b9c04dabbd52869",
+          "bytes": 2204,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/arduino.css",
+          "git_blob": "32d2f029b92f829bcf237c4185a42e5b15a46b38",
+          "bytes": 17098,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial.css",
+          "git_blob": "a2d858e3f6350d6489e9f1c7aed3a00f47d45b6a",
+          "bytes": 121379,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-labs-release.css",
+          "git_blob": "e33b8dd156fd2e37b694dc4b7b9ae8e767f9de0c",
+          "bytes": 924,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-rlc.css",
+          "git_blob": "3d0a93aa8e34c24395ba227640550d5818e8a353",
+          "bytes": 2547,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-energy.css",
+          "git_blob": "e66cb82cec02f679bdbf096e62519cce41fd3e25",
+          "bytes": 799,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-meters.css",
+          "git_blob": "e403b1d1e048873eabfbceac90c083a855bab2f3",
+          "bytes": 1064,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-control.css",
+          "git_blob": "62562b821b03d46124eaf6dfc1195cf4bc9775eb",
+          "bytes": 3699,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-electronics.css",
+          "git_blob": "45baba5db809217e7004ec5db1e0bcecb53fe4b4",
+          "bytes": 1825,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-drives.css",
+          "git_blob": "5fc4ce0d81de19ec4974c2dc26ea983b305fddb9",
+          "bytes": 1505,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-plc.css",
+          "git_blob": "5cc74a9c116a5c82eeca436190553e94bab15136",
+          "bytes": 1385,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-center36.css",
+          "git_blob": "e1bbc1b82a9854121840718cce1fbad731e788c0",
+          "bytes": 1897,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-model37.css",
+          "git_blob": "14f8f74a49c2e3a0f0b30172868ee647c44d2a1c",
+          "bytes": 1171,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r2-circuits.css",
+          "git_blob": "6e0cf0c9393a3391746a32857d80e28966f74c07",
+          "bytes": 673,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r3-loop.css",
+          "git_blob": "99ea37a407ccd7978d5f540ab54b9b772d63cca7",
+          "bytes": 966,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/installation-v118.js",
+          "git_blob": "ba5568a33bbdcf01f859179e485393a8903fedca",
+          "bytes": 13244,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/design-library.js",
+          "git_blob": "7b15bacf5bb4125b475297654e11267bf412eb4c",
+          "bytes": 7711,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/workspace-space.js",
+          "git_blob": "ea7d39e0816f16d0a311fd940f011a3952ab643a",
+          "bytes": 791,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/workspaces.js",
+          "git_blob": "b44dbad6aba1b59eb1cda7aad8c227cda28b092d",
+          "bytes": 2635,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/project-store.js",
+          "git_blob": "23e47b061a6ecaef95a9b08700afffd3797acf83",
+          "bytes": 51312,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/safety.js",
+          "git_blob": "fc8b48c9708ea74751d4652361a396a96f9c2afc",
+          "bytes": 3576,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/design-visuals.js",
+          "git_blob": "8f49ee55009f09a945da28e64486ec53b71f0a9e",
+          "bytes": 14236,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/library.js",
+          "git_blob": "fadd6b41c3bedbfa13a63a4e8fcbbb7630db0b21",
+          "bytes": 1808518,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/siemens-mirror-library.js",
+          "git_blob": "88d064214d00235e975b0a901c6f897be1183e28",
+          "bytes": 1620,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/electronics-library-v119.js",
+          "git_blob": "ea92a5470fd67ba5204bfae7ad54d13c156590f7",
+          "bytes": 3301,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/electronics-ics-v11920.js",
+          "git_blob": "66943ed0dae92da39de14b82980d64b96428c928",
+          "bytes": 24389,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-components.js",
+          "git_blob": "6ae6c30f131b3cbd829dd0638088e29e61303c72",
+          "bytes": 17799,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-0.js",
+          "git_blob": "38fc6854675f5d0b3709e4ac48b239ccafce6746",
+          "bytes": 7055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-1.js",
+          "git_blob": "b1a55351b98e4877092ea62548d126175ebc61ac",
+          "bytes": 7055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-2.js",
+          "git_blob": "5088550c2f3ef9d2def706d49e74ad6e0b05cf54",
+          "bytes": 7055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-3.js",
+          "git_blob": "d21afb629916687ccd21486ba5c399f71e2e7321",
+          "bytes": 7055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-4.js",
+          "git_blob": "6723acd0c962a13a3254c47389e965dfd258e553",
+          "bytes": 7055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-atlas-5.js",
+          "git_blob": "b2f38207837e4f9431adba33f6855813fe8a8c94",
+          "bytes": 2911,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-library.js",
+          "git_blob": "578175bde959305ae3159137f421ff93d02e1a8a",
+          "bytes": 13936,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-x2e.js",
+          "git_blob": "e2fdc50b2e54078ef084055471a5aa7426eba3cf",
+          "bytes": 14693,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-library.js",
+          "git_blob": "3cc5e1e9e3adb577cfbb6ad95aa1d56b45516ff2",
+          "bytes": 9531,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/arduino-library.js",
+          "git_blob": "cda60d36b207d2b96f5fa2d190cc2545e239f7e6",
+          "bytes": 124386,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/arduino-examples.js",
+          "git_blob": "58425f4a7186a1c981107f006747818d954dbec9",
+          "bytes": 303136,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/incremental-encoder.js",
+          "git_blob": "98e2bc1df807080eb0e39bd663c30bf9f2e7dae7",
+          "bytes": 8837,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-safety.js",
+          "git_blob": "38e643b4c4504547ad85f73b5bd822adfe6dc1b9",
+          "bytes": 15131,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/arduino-runtime.js",
+          "git_blob": "4e41de0baac9c28eb288793c49870f77864673e4",
+          "bytes": 101317,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/thermal.js",
+          "git_blob": "7fcf30b05a64dea4c5f5d307436c5da270a12c41",
+          "bytes": 4041,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/multimeter.js",
+          "git_blob": "fa8b36b8efeaea50f7e86411eb4ffc675e6a3bc2",
+          "bytes": 20056,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/clamp-meter.js",
+          "git_blob": "742d2523bbbf9741be98615e19cdae64c4056f56",
+          "bytes": 11040,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy-analyzer.js",
+          "git_blob": "5d855f5ebdf34ba5de7c16a40e253cfb0a432d94",
+          "bytes": 6702,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/instruments.js",
+          "git_blob": "d8a8a60fdbf42c322d16dea5f6b7260d501540a9",
+          "bytes": 14719,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/instrument-ui.js",
+          "git_blob": "70d1bc861a32f135854286ce39fd58811421e938",
+          "bytes": 18545,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/acs800.js",
+          "git_blob": "d764c20902e9f66baa8a3aa556efc5e8eedaffd2",
+          "bytes": 21577,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/acs800-art.js",
+          "git_blob": "9e98094f5441a657e55f7b38958ca72b034e2493",
+          "bytes": 2447,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/acs800-ui.js",
+          "git_blob": "2b64cd6c3e21d933f8212c5c3132ab345571915a",
+          "bytes": 14639,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/v20.js",
+          "git_blob": "b8f5d7012fb10f8613b53f4dc99263316feb222a",
+          "bytes": 18172,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/v20-ui.js",
+          "git_blob": "f1ac1b591d86bb4fd3177ab0c2a62dbf867973ca",
+          "bytes": 16152,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-drive-img-0.js",
+          "git_blob": "6862ed2e7813c2e1d00624dd0aa6041b8234d2e6",
+          "bytes": 5188,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-drive-img-1.js",
+          "git_blob": "a8bc7386c7f5d9e70fd8a0d1700aec3b2dbdf813",
+          "bytes": 5151,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-drive-img-2.js",
+          "git_blob": "28bbe6e526baff7354e7effe4c734ee701036420",
+          "bytes": 5143,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-motor-img-0.js",
+          "git_blob": "4718149a67eab3d31e5772b0f1d3427aa04627ce",
+          "bytes": 4412,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-motor-img-1.js",
+          "git_blob": "b1fdfc8e923acf6fc64dc3e8ab26d055bf17fd06",
+          "bytes": 4375,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-motor-img-2.js",
+          "git_blob": "85295d39befbfbe50d667fd6d511f6df8e7668fb",
+          "bytes": 4375,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-motor-img-3.js",
+          "git_blob": "ec7c5fd216d7cd509950615693d2ff2b768bda30",
+          "bytes": 4375,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-ui.js",
+          "git_blob": "94057f406cadb7cd4c8e5ebedebf5ef37f568116",
+          "bytes": 21638,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/device-behavior.js",
+          "git_blob": "8ac503886f39a3933b5a77a1f3215d07553816b3",
+          "bytes": 12965,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/sensors.js",
+          "git_blob": "138ba61d8bb2d184a969b1ae5a9060d03ed6dd81",
+          "bytes": 8000,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/probe-leads.js",
+          "git_blob": "07307d976f94c6a021ad3505376efc057d407d31",
+          "bytes": 8566,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/conductors.js",
+          "git_blob": "30930181de96ae14bb8a6db9dcdd0bf113283b4c",
+          "bytes": 34487,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/components.js",
+          "git_blob": "8fde5d9262a40b501373796e8dcba7a3d1643bec",
+          "bytes": 6253,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/material-assets.js",
+          "git_blob": "16c937df587541bdd96cbac40e7183da17c629f2",
+          "bytes": 8020,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/product-assets.js",
+          "git_blob": "d526b6a23196120ff0913130ce02c63c5eb264a3",
+          "bytes": 8670,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-material-assets.js",
+          "git_blob": "6c3bfa06c826cc5cdf8ede0b1d675751a5fe13b9",
+          "bytes": 1367,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/plc-assets.js",
+          "git_blob": "190ce0c4707ce66deea315b0a60cb841d14ab376",
+          "bytes": 217036,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/product-assets-v110.js",
+          "git_blob": "d64dcccaa5719f3a569c6cb098d37e82fcc704f6",
+          "bytes": 2883,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/photo-plane.js",
+          "git_blob": "85b52a915110c07be96d3ebd3db6375490236155",
+          "bytes": 1958,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/plc-photo-data.js",
+          "git_blob": "9511f1519407beab15f310f177e33b33a552c052",
+          "bytes": 122138,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/plc-front.js",
+          "git_blob": "91aec46cd450dd9e024bc10555dc278b2fab7e1d",
+          "bytes": 11234,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/materials-v113.js",
+          "git_blob": "a8b68c3a443a809e6e72e72937fac384ab457caf",
+          "bytes": 6464,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/materials-v111.js",
+          "git_blob": "520ac184df739b1519b7950b923f05a6388a25ff",
+          "bytes": 12149,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/modern-materials.js",
+          "git_blob": "559504ceeed67d90768f6e4b40ec5d6a88c271c9",
+          "bytes": 4161,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/materials-v115.js",
+          "git_blob": "fe49aa0cc4a7adbe3df0c9bf7a92f2d6abb2dc71",
+          "bytes": 16808,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/materials.js",
+          "git_blob": "2e9f1dfe429540984e9de54e4b25008869a7ec35",
+          "bytes": 35707,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/book-symbols.js",
+          "git_blob": "d11c1b05654f45787bc32ff57aa1d1ce78586354",
+          "bytes": 15639,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/norms.js",
+          "git_blob": "2d377b4f716c9401e490e66ead7901cf518df8da",
+          "bytes": 25385,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/labels.js",
+          "git_blob": "4bf3c01a70b24efebae4bc3d117e2cc2d0ca9608",
+          "bytes": 1842,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/terminal-navigator.js",
+          "git_blob": "6d9f408371fea475620d79339cbdb00f1f0a3277",
+          "bytes": 3916,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/catalog.js",
+          "git_blob": "78cb04dbed30c670df6d605efea38fbba254c58c",
+          "bytes": 11037,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/assemblies.js",
+          "git_blob": "5776fbe7edfbe63a5152552b787a1015d249b26e",
+          "bytes": 3927,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/symbols.js",
+          "git_blob": "a241898fc50cb7cd2e4c01768f32af35bbac24e7",
+          "bytes": 18207,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/current-model.js",
+          "git_blob": "401666179b716294fc98be85f4e4c64a28f496bd",
+          "bytes": 110303,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/signed-flow.js",
+          "git_blob": "23c46a07da593528675e209212a679fc65f9c775",
+          "bytes": 10500,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-runtime.js",
+          "git_blob": "0cde12f378d603dbe3659699bc360c1c20010e04",
+          "bytes": 16064,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/plc-runtime.js",
+          "git_blob": "63b1206a7e918ef7e0963725f20e85d49f88d0b0",
+          "bytes": 34748,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/digital-ic-runtime-v11920.js",
+          "git_blob": "939d819d9cbfaa036f5e77ae719cee5a86689d4a",
+          "bytes": 7876,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/rlc-visual-model.js",
+          "git_blob": "09b3c8a0791110fd5f443281b05ab0f4623bd2e0",
+          "bytes": 3810,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/scene-ac-scope.js",
+          "git_blob": "491abe713a5bcc4b4ee71af5716eaeb86e5f3ad4",
+          "bytes": 19939,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-rlc.js",
+          "git_blob": "837c2344076a367af8349c6f643db489bb99184f",
+          "bytes": 22991,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-energy.js",
+          "git_blob": "01ddd2ae6a2520d83625271de56c6d29e2722061",
+          "bytes": 24718,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-meters.js",
+          "git_blob": "c4dfb1550261ec58e70143a40b6d71fe0a29f7eb",
+          "bytes": 29386,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-control.js",
+          "git_blob": "5d396b6bbb7ac694b112529256f515611228cbce",
+          "bytes": 34190,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-electronics.js",
+          "git_blob": "bb6c01194cd4409a62ad6d2643ca2d5117dbcc45",
+          "bytes": 26413,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-drives.js",
+          "git_blob": "4c2dda1a7af32a1fcaf6d2fcc90aa5a4dbb29385",
+          "bytes": 25466,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/scene-ac-live.js",
+          "git_blob": "ac3f25a813eb472e37465bdcb7a9cbdf3555f623",
+          "bytes": 8444,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r2-circuits.js",
+          "git_blob": "88febea068a06d7db92df813f16aebd931dede1e",
+          "bytes": 16171,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r3-loop.js",
+          "git_blob": "dce6d42baa84280c6d65af751a0d3075a17a1cf4",
+          "bytes": 14623,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r4-loop.js",
+          "git_blob": "96b4c80d7b37d5e6f90ed94886b0ee2f46e44eec",
+          "bytes": 15524,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r5-control.js",
+          "git_blob": "89d25216a1bc95f2319d9511d8ae3f220516638d",
+          "bytes": 19302,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r8-clock.js",
+          "git_blob": "0b6f8c4480ce0312e23e845a10015092c5ba06e0",
+          "bytes": 32055,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r9-scan.js",
+          "git_blob": "85135fbd7c064bc0b4aeaca9e621de834e2af71d",
+          "bytes": 20324,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r7-adc.js",
+          "git_blob": "0cacc5b6624c42242b90e561f1276cc790c0452e",
+          "bytes": 25265,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/energy37r6-measure.js",
+          "git_blob": "cd558b5668517943f4ebbf4732982a50aafa7dc8",
+          "bytes": 20859,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/simulation.js",
+          "git_blob": "d2c41987b90d0be4a35af307e8b105d4af160cd1",
+          "bytes": 139310,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/viewport.js",
+          "git_blob": "c4d2703483ed46f92d1de4a64b1ff3141a0f8125",
+          "bytes": 1768,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/selection.js",
+          "git_blob": "803083c0ef2515aa0154e1fb25fa6bfc7ba0aeee",
+          "bytes": 5863,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/actuation.js",
+          "git_blob": "b4ed3bab242880974b94d8cf11f17177587880a1",
+          "bytes": 3229,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/audio.js",
+          "git_blob": "c8fc27512f87acbc2fa34852c0ef6859adb50c6c",
+          "bytes": 7393,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/physical-metadata.js",
+          "git_blob": "7faf100aab102ae7b519df1efb9428709f7cc824",
+          "bytes": 58206,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/asset-quality.js",
+          "git_blob": "0d361a6108f601928bf925af5b6d7cbebc4cca34",
+          "bytes": 41700,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/digital-twin.js",
+          "git_blob": "c92242bbd1bcfe6547cc32c83c7f7bc49272c11c",
+          "bytes": 12236,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/panel-wiring.js",
+          "git_blob": "4173e179e23e665033c120a135a06b9c98133472",
+          "bytes": 20832,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/panel-engineering.js",
+          "git_blob": "87d46b72d5206f727b21fc3517a98e231eb06c8f",
+          "bytes": 18293,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/panel.js",
+          "git_blob": "be4624b473852484d0021d5fa5c6de16fcd27adb",
+          "bytes": 32046,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-projects.js",
+          "git_blob": "b1af1bb4f98c20e01f0647d52d339458242ca653",
+          "bytes": 7074,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dold-examples.js",
+          "git_blob": "942721587b837be91d5467374e0ed1d650af01eb",
+          "bytes": 5819,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/hcfa-examples.js",
+          "git_blob": "e712229fd11b26745e8f564e815cd124cf14f0f7",
+          "bytes": 3178,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/component-brief.js",
+          "git_blob": "1eb1f02cbc3d672967f8d94b20f182877b1d1ee2",
+          "bytes": 5749,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/component-terminal-draft.js",
+          "git_blob": "3f1b050ea1a6c4d162f8043e090eebca0a66e683",
+          "bytes": 14309,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/material-list.js",
+          "git_blob": "33216e33c4c894f5d78de07e5363edd4bd4cb7b7",
+          "bytes": 1911,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/connection-list.js",
+          "git_blob": "434d4eeb3c28dcbcae31a37a756a87c0e8fb07b6",
+          "bytes": 6184,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/project-print.js",
+          "git_blob": "16548b29a45867cae298f17e6aec334c99de79a1",
+          "bytes": 6698,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/project-png.js",
+          "git_blob": "d0cb8a0320fb7b6e65860d0decccf5988affa271",
+          "bytes": 9438,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/wire-diagnostics.js",
+          "git_blob": "4200fab9d00a82f52998bfa1d7ce120419c494a9",
+          "bytes": 10789,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/scene-layer-order.js",
+          "git_blob": "423e59de5825fda9c36a1be1c244f7a36ee669a6",
+          "bytes": 959,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/library-preview-lazy.js",
+          "git_blob": "1bc695d1ded96bf871f70d86d1c755bdc0d8342d",
+          "bytes": 1450,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/drag-preview.js",
+          "git_blob": "4bf217dac2496ae4a4bf1b7d1cb2f3ca0a1ed14d",
+          "bytes": 6106,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/history-ui.js",
+          "git_blob": "a7c461324a053c6a7e20ee4201665f25c01f6dad",
+          "bytes": 1005,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/wire-flow-ui.js",
+          "git_blob": "80775bcccaaf2640cf426fd3d50686ad7d792bbe",
+          "bytes": 2724,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/app.js",
+          "git_blob": "ab5de52067b28f1050a228709d9af0c5e20a694a",
+          "bytes": 223837,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/arduino-ide.js",
+          "git_blob": "d16b77735c0e41a0b08102b62b4c44135955de24",
+          "bytes": 23217,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/panel-editor.js",
+          "git_blob": "3180fde6478885c0be41f2ab26fbf673ca7abf92",
+          "bytes": 32426,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v115.js",
+          "git_blob": "ddbd46c46a3b33c00a1bebc34e331a3e48e4990d",
+          "bytes": 9027,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v113.js",
+          "git_blob": "c995342b3af6501b4a697ee31daff43bee3f3099",
+          "bytes": 2191,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v112.js",
+          "git_blob": "65691b77da8dbf3e2f934ec9ddaf222cd66929f7",
+          "bytes": 1179,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v111.js",
+          "git_blob": "1073818c5a57964c2be51beb050e6a5571ce1f74",
+          "bytes": 6981,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v110.js",
+          "git_blob": "46e0b1563fae3da13a082953e95fb962f930890b",
+          "bytes": 6230,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v116.js",
+          "git_blob": "fc40b6b6e175f88e56e57acb1e4b590ce7536e65",
+          "bytes": 12987,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/starter-v117.js",
+          "git_blob": "3b30335509dd8108c298bc1be95820dfbcd06f4d",
+          "bytes": 16655,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/dashboard-open-requests.js",
+          "git_blob": "db9fb66e2996c7b87a8c2b1f4ffd0b1c148351b5",
+          "bytes": 492,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/studio.js",
+          "git_blob": "54cf6c1ef64c525517e47e92d2ee327bb91be003",
+          "bytes": 26063,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/workspace-modes.js",
+          "git_blob": "776cd4a7059055fa4e7da797fd9b7f2c21e0dd41",
+          "bytes": 4245,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-diagram.js",
+          "git_blob": "05722df5df2466a67e5cd082982c4de7109cad34",
+          "bytes": 7645,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-monitor.js",
+          "git_blob": "e3db1675eb228a3d33709187ae10664c028a65e0",
+          "bytes": 6835,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-plc.js",
+          "git_blob": "4bd6b2445853c45ec5ca988835b7316ddd93995a",
+          "bytes": 19046,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-program-io.js",
+          "git_blob": "4268c986cc3c4db44e889c949b937b9e2b86900a",
+          "bytes": 2731,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-examples.js",
+          "git_blob": "bfdc71a054d1db0a0cbe587583e739688ffd82b7",
+          "bytes": 3078,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-timer-guide.js",
+          "git_blob": "28230e8a217307e5e8cc5b34d08d5d14b775422f",
+          "bytes": 6618,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/fbd-view.js",
+          "git_blob": "939441428baf84f80f9952ebb92ef6e34e000bb9",
+          "bytes": 15889,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-toolbox.js",
+          "git_blob": "d543b25dbe7a30f6a7dc807dc1da45fb053e8e70",
+          "bytes": 6030,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-editor.js",
+          "git_blob": "3daeb781cd19e701e369bfdae57bfcba5388af1e",
+          "bytes": 69195,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/ladder-watch.js",
+          "git_blob": "bed35f6c0017ae2bcd2cabc9d95bcf57cb191808",
+          "bytes": 12190,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/plc-operator.js",
+          "git_blob": "fd63ba39eb6e17abd595cb1ece014f781fb2fd7d",
+          "bytes": 5006,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/library-search-ux.js",
+          "git_blob": "dfa80335300b080dcc7813be46d6b0d138ab6338",
+          "bytes": 2036,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-labs.js",
+          "git_blob": "4c60375505c2b451f1800d17633eaa1be00d00bb",
+          "bytes": 151234,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-bootstrap.js",
+          "git_blob": "686ab8940ebe9307247b9a3be8c221fa003ffb30",
+          "bytes": 2810,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": true
+        },
+        {
+          "path": "dist/teach-catalog36.js",
+          "git_blob": "5a5f68c3c6dbc664c0c6a49ca66290c5d023254f",
+          "bytes": 108077,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-model37.js",
+          "git_blob": "730d8b79450cb52f95516b7b1d4514c949576705",
+          "bytes": 15430,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/teach-center36.js",
+          "git_blob": "c027a0094f9152ce48752f9a8bfd0c1ca1cab598",
+          "bytes": 8374,
+          "mode": "100644",
+          "stage": "direct",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-lessons.js",
+          "git_blob": "37217f36e7e7f205b897de81cce2082d0a7c371a",
+          "bytes": 54751,
+          "mode": "100644",
+          "stage": "lazy",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-micro-hints.js",
+          "git_blob": "7ed8e5c763774ab0f48a19578b69948b0e1cde03",
+          "bytes": 7362,
+          "mode": "100644",
+          "stage": "lazy",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-mode.js",
+          "git_blob": "e646b041fd10ed77969b2259ec463255abb8c9ae",
+          "bytes": 422981,
+          "mode": "100644",
+          "stage": "lazy",
+          "physical": false
+        },
+        {
+          "path": "dist/tutorial-enhancements.js",
+          "git_blob": "58b4547441cf8aaa1b2fecc9c747d6a106a0b69f",
+          "bytes": 12407,
+          "mode": "100644",
+          "stage": "lazy",
+          "physical": false
+        }
+      ],
+      "critical_globals_remaining": [
+        "DTSEditor",
+        "DTSProjects"
+      ],
+      "priority_next": [
+        "dist/app.js",
+        "dist/project-store.js"
+      ]
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "startup_probe": {
+        "checks": 13,
+        "static_checks": 5,
+        "chromium_checks": 8,
+        "pageerrors": 0,
+        "scope": "Exact index DOM and three exact modules in isolated set_content fixture with external resources omitted; deliberately incomplete startup, correct error guard and no false DTSStudio ready; no full native navigation or Windows batch execution",
+        "result_sha256": "83942b9b399810e8e69d258730b66919d0fba1243e34812bd041a31785d25eb1",
+        "script_sha256": "fd83934e6a87cb324e4960a9932bd8990bb3b48cc56e1b8925ee8ac853fed273",
+        "screenshot_sha256": "e9248097f9aa083ecb9adfb6f6c42601af9609b9d9cbd40b7895c85917427761"
+      },
+      "prerequisites": {
+        "checks": 10,
+        "pageerrors": 0,
+        "scope": "Exact workspace-space, workspaces, safety scripts executed in isolated original DOM, test-only memory storage; opening warning, Escape protection, acknowledgement, contact warning, simulation disclaimer and workspace geometry",
+        "result_sha256": "20ce3bfd35c13241e2892e53d3f0341fb01495f45794ac48bd9d548a3f7af9db",
+        "script_sha256": "f215db493a26b8009a1a5df9faece8c0e6c1d8efd102636fc3b974ef65c93a61"
+      },
+      "harness_correction": "Default Playwright executable unavailable, existing Chromium used; no product defect established"
+    },
+    "checkpoint": {
+      "filename": "DTS-SEN-R68-R18-R6-Dashboard-Native-Delta.zip",
+      "file_id": "file_00000000bdac8210975d2804b5d90ae4",
+      "bytes": 57642,
+      "sha256": "8d50f6f442d3e6cda6b8698b9028a01d37faf55353256fe9cd6ffbc2a8e6fbc8",
+      "crc_entries": 16,
+      "manifest_entries": 15,
+      "manifest_sha256": "f5e5cfcc8d9412a4de3e39824a8ec3a6a2df776f109571080e579ddf6a4f2003",
+      "independent_extract_verify": "PASS",
+      "requires_previous": {
+        "filename": "DTS-SEN-R68-R18-R6-Fiziksel-Checkpoint-27.zip",
+        "current_file_id": "file_00000000ab5c8210a3b169c72a19478b",
+        "sha256": "1f60460b8d1e3f79097d055280f853fefd0c4a3183918091c1e76073d68a8965"
+      }
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Use exact physical delta and Checkpoint-27; do not repeat transfer or accepted tests. Materialize app.js and project-store.js then remaining dependencies by ledger, retain locked dashboard and safety. Full native acceptance only after complete physical dependencies. No new experiment or active release."
   }
 }
