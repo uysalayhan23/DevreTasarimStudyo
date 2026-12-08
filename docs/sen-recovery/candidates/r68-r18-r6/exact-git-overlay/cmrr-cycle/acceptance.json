@@ -813,5 +813,220 @@
       "used": 0,
       "remaining": 5
     }
+  },
+  "pedagogical_r68_completion": {
+    "status": "ALL_12_R68_PHYSICAL_SOURCE_AND_STATIC_HUB_CLOSURE_PASS_THREE_TARGETED_PRODUCT_IMPROVEMENTS_FULL_RELEASE_OPEN",
+    "base_head": "6df7ab9b93ea750228db30a7b1a36bfc748da346",
+    "base_main_tree": "db88967ecb1ae04f59b310fb2a6745a9cf52ea30",
+    "base_candidate_tree": "2af11370d5b531577851938ef46d8c327ca8f895",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-adc-model.js",
+        "original_blob": "24d68dbbba6078cc8ec6e0c00ec187be9b5ce3e3",
+        "tested_blob": "c823a20c7cebeff4ac6a57f88cff2a25d8dabbab",
+        "bytes": 2959,
+        "sha256": "d3f4b5f3ddf10bcc56e29688781d3bf393b0990393656df5287ab908eebabac7",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-adc-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-adc.html",
+        "original_blob": "3f624f0951fe8c809079793095421083dd15d030",
+        "tested_blob": "87b1b02b3cb487b95c520f124a699d32a1054434",
+        "bytes": 14741,
+        "sha256": "a1fa2a421351da8a5ed2b3c2e0230040b1bfabbaa6953e58fe5f5600071b2544",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-adc.html.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-loop-model.js",
+        "original_blob": "730f38c5a2db477a4ed4f703e6acd21988d039ff",
+        "tested_blob": "3fa8c311212ce6be569d583e40e85dd7aee62dca",
+        "bytes": 2604,
+        "sha256": "4f398ada5bc10dbc7d53073c1c785413f6776cae6f7d74a3dbb08bbe581e862f",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-loop-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-loop.html",
+        "original_blob": "2d45c85a846b94c7347c3e73844c3747e41b950f",
+        "tested_blob": "a444e4971dfa69e9fef83ab593676496c3d83974",
+        "bytes": 15927,
+        "sha256": "7af7e83115b1e47b35d92fb4ffdb57524dc167c88eaf8fdf1aced733f9a3d7d7",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-loop.html.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-noise-model.js",
+        "original_blob": "b961af2e01305d24b25714372b330a96cb0305d2",
+        "tested_blob": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+        "bytes": 3044,
+        "sha256": "a5b52d2c6620e041ccbd5ec2afc6807ab0f1317c4ca5bbc6085d65b7899fedbc",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-noise-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-noise.html",
+        "original_blob": "d6219961b7406161354e337f632027147d8c5ad5",
+        "tested_blob": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+        "bytes": 14166,
+        "sha256": "68a2d836034905f23e2afe08876e0c6d7931db8f909d4e15eeec18a988e8046c",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/dist/sensor-lab-edu-r68-noise.html.txt"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-adc.test.cjs",
+        "original_blob": "a31bb74c13aa7f8b349b5a8fc2ac0a62a01cd80a",
+        "tested_blob": "f961635c2d649c8e54df42d56f86a19e8b4763b7",
+        "bytes": 4234,
+        "sha256": "bdc73cf6994ac44e64d271e75060e0e25d5b6d349e86a35842c9b3f52cb78fff",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/tests/sensor-lab-edu-r68-adc.test.cjs.txt"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-loop.test.cjs",
+        "original_blob": "81833e00ea149a7013dbbcbb14814c9e56496465",
+        "tested_blob": "c21bd8f4204dfefb675625c1571dd07d2af322d7",
+        "bytes": 4495,
+        "sha256": "db2ed4afc1a6237fc2fe6aa23cbbcaaeb544fd0b2a9b7d0210d10d8b0cebd333",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/tests/sensor-lab-edu-r68-loop.test.cjs.txt"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-noise.test.cjs",
+        "original_blob": "3f7fa308ade2ac8d0983c68490494778e035a92b",
+        "tested_blob": "d9a572624e53225a7a19f08fbb1638a0b1baa663",
+        "bytes": 3349,
+        "sha256": "a36331cb50fa526aaabe2e610d8ea7c21502299ded62b1009b63c9744cc89c27",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/loop-adc-noise-pedagogy/tests/sensor-lab-edu-r68-noise.test.cjs.txt"
+      }
+    ],
+    "physical_scope": {
+      "prior": 506,
+      "prior_byte_equal": 506,
+      "new": 9,
+      "total": 515,
+      "new_bytes": 65519,
+      "original_nine_verified": true,
+      "new_path_blob_mode_size_sha1": "b4bad4a6557b4348013b5978140e3c80f44a3f7d",
+      "remote_source_readback": true
+    },
+    "pedagogical_requirement": {
+      "method": [
+        "Öğren",
+        "Tahmin et",
+        "Aynı koşullarda tek değişkenli deney",
+        "Ölç",
+        "Neden-sonuç ilişkisiyle açıkla",
+        "Arıza çöz"
+      ],
+      "model_limits": "Ideal model and device-specific field acceptance kept distinct"
+    },
+    "corrections": {
+      "loop": [
+        "Analytical continuous regulation threshold rather than 1% sampled shading",
+        "Current operating point and full 20mA range separately diagnosed",
+        "Same baseline supply/area/process-only comparison and valid open state"
+      ],
+      "adc": [
+        "Signed nominal analog systematic and quantization contributions",
+        "8 vs 16 bit at same input then calibration comparison",
+        "No fabricated numeric error for open or saturated input"
+      ],
+      "noise": [
+        "MA/EMA mean sample age versus clean 90% step response",
+        "Fixed seeded input and one-parameter changes",
+        "Finite-window RMS and delay criteria without claiming general guarantee"
+      ]
+    },
+    "native": {
+      "version": "22.16.0",
+      "red_new": {
+        "fail": 4,
+        "pass": 0,
+        "sha256": "a0c51115d2dea808532dddbc6182bfefccc893863301d42c3175e338e5b5e644"
+      },
+      "loop_green": {
+        "pass": 3,
+        "fail": 0,
+        "cases": 276480,
+        "sha256": "d41c98d43d1a9b4561687002656094a3ac7fc55d5026c1b1e98a282ba76ab962"
+      },
+      "adc_noise_green": {
+        "pass": 4,
+        "fail": 0,
+        "adc_cases": 131220,
+        "noise_cases": 864,
+        "noise_recurrences": 432000,
+        "sha256": "900c2ec57937427023224fec51540d9f46b8d5328fe370ace764c4febb11f7e3"
+      },
+      "full_R68_contract": {
+        "pass": 13,
+        "fail": 0,
+        "sha256": "09e0ee601b894ee53ab74c7f27b9137822ada595ba836ea0f6a22161e4a6b9cb",
+        "meaning": "once complete 12-page scope assembled, includes prior contracts; not 13 new distinct tests"
+      }
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "pass": 22,
+      "fail": 0,
+      "scope": "exact local models inlined into exact HTML about:blank, no native navigation",
+      "evidence_sha256": "48167f346f88c527fe7b3d593d04e7d658485f18cb39ebbea76606216cb8826c",
+      "screenshots": {
+        "loop": "41299a264d5af7778da79e2c3f83c932a756b21912d299b9e523146a4f192f06",
+        "adc": "5f9c0b3b7475b3d0361d945d647bc42196f8df64dcd314596b4dce549784a303",
+        "noise": "d8d28d74d0ec5c28ba26c81c8ebc96865b24e8034aa13b322a79a51b34027350"
+      }
+    },
+    "hub": {
+      "links": 56,
+      "physical_targets": 56,
+      "ready_r68_pages": [
+        "phase",
+        "jitter",
+        "capture",
+        "hysteresis",
+        "loop",
+        "adc",
+        "rc",
+        "noise",
+        "cmrr",
+        "impedance",
+        "shield",
+        "magnetic"
+      ],
+      "missing_r68_pages": [],
+      "static_sensor_html_pages": 69,
+      "missing_static_local_refs": [],
+      "closure_sha256": "a6a94bc131b67dfe77a7a4a918e97df442c55f978266a472cdfdef28890461c5",
+      "not_full_navigation": true
+    },
+    "archive": {
+      "name": "DTS-SEN-R68-R18-R6-12-Deney-Pedagojik-Butunlesme.zip",
+      "file_id": "file_00000000cf0c81f48d579c15c7cd2931",
+      "bytes": 14185406,
+      "sha256": "7c18e3669eaf7ebfc0ce1927cd2973b6491068fcb2272fc4cb52ece37727e8ac",
+      "crc_pass": 538,
+      "manifest_pass": 537,
+      "prior_archive_byte_equal": true,
+      "prior_file_id": "file_00000000347881f4981e671c5ccb2018",
+      "prior_sha256": "1efc36277b23f38e8f4b7dcaf4c13f3e7f6b146f7d2bd11c23043bc5f81a31fb",
+      "full_runtime": false
+    },
+    "historical_188": {
+      "exact": 188,
+      "missing": 0
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Preserve verified 12 R68 experiments and static SEN closure. Reconcile historical physical queue membership, assemble actual full candidate runtime and required targeted/full acceptance gates. Continue useful pedagogical product improvements; do not repeat already accepted source recovery or same narrow tests."
   }
 }
