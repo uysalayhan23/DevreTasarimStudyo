@@ -1,0 +1,98 @@
+{
+  "status": "TARGETED_PRODUCT_IMPROVEMENT_PASS_FULL_RELEASE_OPEN",
+  "base_head": "eae762aae25c3a405b3e96d8018a3062085563d8",
+  "base_main_tree": "e8ebecf5ee365fdbce4ae6437583571bbc5778b7",
+  "base_combined_tree": "5db1bdbc07e3eb6ff7380d033823ef24243f6297",
+  "scope": "SEN R68 CMRR existing experiment",
+  "sources": [
+    {
+      "path": "dist/sensor-lab-edu-r68-cmrr-model.js",
+      "original_blob": "40acfde193b6fdb4f79b2589a989caa2d6fca009",
+      "original_bytes": 1435,
+      "original_sha256": "63b303f9e6630614ab69fe40bd8c640a49f18ce637b4c3f51bcd93ed6fce4bca",
+      "tested_blob": "2b2b08e341d8b29ef32cf72ed53a826a6267f798",
+      "tested_bytes": 1977,
+      "tested_sha256": "67bbd36933442d3a1db260c17b98f4da95c083cd6c933d86513875c6c1af0da6",
+      "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/cmrr-cycle/dist/sensor-lab-edu-r68-cmrr-model.js.txt"
+    },
+    {
+      "path": "dist/sensor-lab-edu-r68-cmrr.html",
+      "original_blob": "aa8fb4a5ea378686e2be9b9cf1cadb866e63efa7",
+      "original_bytes": 7907,
+      "original_sha256": "b03fffa606834ce826616e15b1e3a19e59c93c36ac16dfdbe378fc0c6c24c614",
+      "tested_blob": "b2460eebec0cf2b0ac77dd02a0023a4e8d8772f5",
+      "tested_bytes": 9400,
+      "tested_sha256": "2f0cf011e3f26a73268cd102d27d978e1f1e4d8514c28c208c8f5239f7067aa0",
+      "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/cmrr-cycle/dist/sensor-lab-edu-r68-cmrr.html.txt"
+    },
+    {
+      "path": "tests/sensor-lab-r68-r12-cmrr.test.cjs",
+      "original_blob": "825f8ec028bda633fcd1a49d93c4297d080d8a24",
+      "original_bytes": 1385,
+      "original_sha256": "766e79f9d91fd231615c8269cc052e86c7c1988476421ac1fed51d94fb8c9491",
+      "tested_blob": "980ac132b753a3ab2fbf4863a653b5d8e0b7a7d6",
+      "tested_bytes": 2652,
+      "tested_sha256": "fd197469a71e2739b84ccdb4be0f097aec2708e40ef1b71918c3115fd302b1f9",
+      "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/cmrr-cycle/tests/sensor-lab-r68-r12-cmrr.test.cjs.txt"
+    }
+  ],
+  "finding": "A cycle could be reported valid when a non-quadrature plotting grid misses a continuous input excursion; default 120 grid already includes quadrature.",
+  "correction": "Analytic sinusoidal extrema, signed headroom, continuous-cycle RMS/peak, 360-degree plot closure, interactive peak-overload scenario and independent feedback.",
+  "node": {
+    "version": "22.16.0",
+    "red": {
+      "pass": 1,
+      "fail": 2
+    },
+    "green": {
+      "pass": 3,
+      "fail": 0
+    },
+    "original_case_matrix": 3240,
+    "red_tap_sha256": "827e6df110e276454e839c86a0bc7148513632d26543607ccb57e97b92fc173c",
+    "green_tap_sha256": "f57b4ee5b470f47597109af7cc57af938975cc8bcc08f01a90b2883f956f2383"
+  },
+  "browser": {
+    "version": "144.0.7559.96",
+    "mode": "about:blank set_content; exact tested local HTML with local model script inlined; no navigation acceptance",
+    "pass": 9,
+    "fail": 0,
+    "checks": [
+      "peak preset instant valid cycle RMS invalid",
+      "peak and signed headroom",
+      "cycle warning",
+      "wrong exercise rejected",
+      "range increase restores RMS",
+      "correct exercise feedback",
+      "plot reaches 360 degrees",
+      "normal preset clears feedback",
+      "zero JS page errors"
+    ],
+    "evidence_sha256": "513cf020f6c409f105363542230e0a4be3916a56e25897918ad45a0a225bf9ed",
+    "file_navigation": "BLOCKED_BY_ADMINISTRATOR",
+    "http_loopback": "BLOCKED_BY_ADMINISTRATOR"
+  },
+  "physical": {
+    "original_sources_recovered_this_turn": 3,
+    "original_bytes": 10727,
+    "prior_queue_count": 2744,
+    "prior_queue_target": 2898,
+    "prior_queue_remaining": 154,
+    "queue_membership_of_three": "NOT_ESTABLISHED; count unchanged",
+    "energy37r5_r9": "NOT_MATERIALIZED_THIS_TURN"
+  },
+  "full_acceptance": {
+    "dashboard": "NOT_RUN",
+    "G4": "NOT_RUN",
+    "check": "NOT_RUN",
+    "package": "NOT_RUN",
+    "regression": "NOT_RUN",
+    "windows_edge_file": "NOT_RUN",
+    "active_product": "UNCHANGED"
+  },
+  "actions": {
+    "authorized": 5,
+    "used": 0,
+    "remaining": 5
+  }
+}
