@@ -1468,5 +1468,277 @@
       "remaining": 5
     },
     "next": "No further scope expansion. Physical candidate assembly, full native integration, targeted residual repair only. Do not repeat accepted navigation or pedagogy tests; previous native navigation policy blocks remain."
+  },
+  "physical_analog_checkpoint": {
+    "status": "PARTIAL_PHYSICAL_CHECKPOINT_TARGETED_ACCEPTANCE_PASS_FULL_RUNTIME_OPEN",
+    "base_head": "28506f65e6c2e3146d0273260bd9f383dd7bdf68",
+    "base_main_tree": "0c3a1b3d1b3656752d3467e7359dfa5bc8ef2036",
+    "base_candidate_tree": "34ff9f22d0e7297afa6bf05a7f0ac2d097ea6a24",
+    "base_candidate_count": 3015,
+    "physical": {
+      "directory": "/tmp/sen-physical",
+      "dist_files": 15,
+      "dist_bytes": 128469,
+      "prior_dist_files": 11,
+      "new_dist_files": 4,
+      "new_dist_bytes": 36231,
+      "source_and_contract_hash_matches": 16,
+      "files": [
+        {
+          "path": "dist/sensor-lab-edu-r68-adc-model.js",
+          "bytes": 2959,
+          "git_blob": "c823a20c7cebeff4ac6a57f88cff2a25d8dabbab",
+          "sha256": "d3f4b5f3ddf10bcc56e29688781d3bf393b0990393656df5287ab908eebabac7",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-adc.html",
+          "bytes": 14741,
+          "git_blob": "87b1b02b3cb487b95c520f124a699d32a1054434",
+          "sha256": "a1fa2a421351da8a5ed2b3c2e0230040b1bfabbaa6953e58fe5f5600071b2544",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-model.js",
+          "bytes": 2334,
+          "git_blob": "f4120d14747ad04e9bcaccf408d4920944bbdab9",
+          "sha256": "cf73a1c8608151d7f5c6e707a0ffcce55febc1c242e5a3246b847ddda1e42167",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-workshop.js",
+          "bytes": 2624,
+          "git_blob": "1e3dbf3b5dd019b500846013073c9400073ec904",
+          "sha256": "03f1ace2d545bc7b221436dbaab9b71fd34234e30e9517fb3061d8834ad2605c",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture.html",
+          "bytes": 19154,
+          "git_blob": "d774d283477ef7dff7bc9f71be16a45b90969c92",
+          "sha256": "f191417ba0f5a6ac1bd5193bf2750a583c6c7214ff01cfbd6c011ee0e0ef655b",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge-model.js",
+          "bytes": 2644,
+          "git_blob": "831f63dc18eccfb706e4985c760ff099201fc6ee",
+          "sha256": "602a1088f114f30ea141aa2558ec4222a23d3351f70129ec76f81f7abcad038c",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge.html",
+          "bytes": 8475,
+          "git_blob": "6ca2fe5102608ef9ddec72a3c5e5a644ad00c32a",
+          "sha256": "cbde556e26457b610b5f35692d9d3467bb5ed99cf5d6fa16ec0dc4d2d4b8b23e",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis-model.js",
+          "bytes": 1989,
+          "git_blob": "71674058e0632e5261f46a9b8831fce5f397cdb1",
+          "sha256": "3807d62a817190c89f87c079ca357a3e215559fc2b83ea6712e5d64791e2abdc",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis.html",
+          "bytes": 12704,
+          "git_blob": "04479cbab884cdc67fbbf77e5d8d84acc43c51a7",
+          "sha256": "870fdaf42a2e9b15ba968b56dbff55290da072279818c99408ff209c8b694a5e",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter-model.js",
+          "bytes": 2792,
+          "git_blob": "68ad76e5531b5dc86e0ff8155e70e86ef3319ec4",
+          "sha256": "462cb6b1d3357bf6354aabc834377c17fbdb57a852c2dd6063018328689d5530",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter.html",
+          "bytes": 13065,
+          "git_blob": "e42a7f8fd82b80f20332290b8f74ffe11e3f2837",
+          "sha256": "4660b43378afdabed2fd9270630cc08c8fa4c45c16488f3c3d9e7b115afc28f8",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop-model.js",
+          "bytes": 2604,
+          "git_blob": "3fa8c311212ce6be569d583e40e85dd7aee62dca",
+          "sha256": "4f398ada5bc10dbc7d53073c1c785413f6776cae6f7d74a3dbb08bbe581e862f",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop.html",
+          "bytes": 15927,
+          "git_blob": "a444e4971dfa69e9fef83ab593676496c3d83974",
+          "sha256": "7af7e83115b1e47b35d92fb4ffdb57524dc167c88eaf8fdf1aced733f9a3d7d7",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-phase.html",
+          "bytes": 11644,
+          "git_blob": "c0355124b794d3b880594d2bff0c817e8fa86b80",
+          "sha256": "48e8e0587acb3b9183b5e98360f9bc3557ae63f406b6d76a1ffd4eb0e743fa50",
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen12c.html",
+          "bytes": 14813,
+          "git_blob": "046b504bdd1a4bd269204d3ab9558c59b6a65a3a",
+          "sha256": "b29d51a2ef2966968aef4bfb002075068716ce72d175559aa45b7be575286e54",
+          "mode": "100644"
+        },
+        {
+          "path": "tests/sensor-lab-r68-r16-integration.test.cjs",
+          "bytes": 1709,
+          "git_blob": "cbcdc2db3ae5a4ab42b1a6c032f0069aa460c28f",
+          "sha256": "62cecdb068c9237c5d2cc09ba0c5d8852431e1c220823a8d24f58860ed68a775",
+          "mode": "100644"
+        }
+      ],
+      "remaining_r68_dist": [
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr-model.js",
+          "sha": "2b2b08e341d8b29ef32cf72ed53a826a6267f798",
+          "size": 1977,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr.html",
+          "sha": "b2460eebec0cf2b0ac77dd02a0023a4e8d8772f5",
+          "size": 9400,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance-model.js",
+          "sha": "ba6ebbfc5767a2c0fb193f6de6ad62725fbda965",
+          "size": 2632,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance.html",
+          "sha": "b3a4d170157d5f7b2257a87cf122e91d39ddf071",
+          "size": 9170,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+          "sha": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+          "size": 2312,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic.html",
+          "sha": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+          "size": 10295,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise-model.js",
+          "sha": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+          "size": 3044,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise.html",
+          "sha": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+          "size": 14166,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc-model.js",
+          "sha": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+          "size": 1994,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc.html",
+          "sha": "1c109322551f5cc614a26b9b54323691826586a4",
+          "size": 12801,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield-model.js",
+          "sha": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+          "size": 2787,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield.html",
+          "sha": "c80ead563a5f285a2050c665dd0ce197c5364386",
+          "size": 11743,
+          "mode": "100644"
+        }
+      ],
+      "full_candidate": false
+    },
+    "transfer": {
+      "direct_git": "DNS_FAILURE_github.com",
+      "ready_action_artifacts": 0,
+      "actions_dispatched": 0,
+      "method": "Exact Git blob UTF-8 transfer; compact lossless LZ byte transfer proven for loop-model; ADC manual text copy initially differed, corrected via per-line FNV comparison and exact Git blob gate. No fabricated source or changed application code."
+    },
+    "native": {
+      "version": "22.16.0",
+      "pass": 2,
+      "fail": 0,
+      "scope": "Previously unselected loop and ADC physical entry/return contracts only; loop initial single selection also passed",
+      "tap_sha256": "a7cb854086ccd38ee1816353da4a4f4d91ebc5b998a636b4446aa81e5dc63123"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "pass": 13,
+      "pageerrors": 0,
+      "scope": "Exact local loop and ADC HTML with verified local scripts inlined via about:blank set_content. Initial harness whitespace assertion corrected; no application defect identified. No native navigation.",
+      "checks": [
+        "loop default",
+        "loop supply insufficiency",
+        "loop partial range",
+        "loop adequate supply",
+        "loop open circuit",
+        "loop reset",
+        "ADC default",
+        "ADC same systematic error 8/16 bits",
+        "ADC calibrated",
+        "ADC saturation",
+        "ADC invalid saturated output",
+        "ADC open circuit",
+        "ADC reset"
+      ],
+      "result_sha256": "2ae2e369f9ac0aa6cf945413a935f0ef2584418a39a3bf85d0eeeafacc176f0a",
+      "script_sha256": "65fad514139ac8803ea215a871d947f75e1bf540a319548154599ed591ff1698",
+      "loop_screenshot_sha256": "aa8a452e2a2df1d4f421d259c477b391a4b67e79e40b37854344f4bae0b571eb",
+      "adc_screenshot_sha256": "8c682fc5780fc652fa0aad2160b239a631e17b9182dd9a764a70cbbe703df491"
+    },
+    "checkpoint": {
+      "filename": "DTS-SEN-R68-R18-R6-Fiziksel-Checkpoint-15.zip",
+      "file_id": "file_00000000d7f081f4856a8559271bae7c",
+      "bytes": 974212,
+      "sha256": "417487a1352e5243bc71c31e74b66285320639c0ec79d501adf02908ed23d295",
+      "crc_entries": 25,
+      "manifest_entries": 24,
+      "manifest_sha256": "84e62f8e85ccb953644aae00defeb2dd962d360b7f9cc9e05bd7feb424ccfcca",
+      "independent_extract_verify": "PASS",
+      "scope": "15 exact dist sources plus existing contract and evidence; not full repository archive. No duplicate product files committed."
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Use physical checkpoint and exact remaining 12 R68 dist paths. Complete physical R68 scope, then dashboard/native assembly. Do not repeat passed pedagogy, connection or analog runtime checks. Full runtime remains open."
   }
 }
