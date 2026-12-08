@@ -10619,5 +10619,381 @@
       "remaining": 5
     },
     "next": "Reuse 419-source Unified10. Restore only remaining 8 exact R68 sources: RC, noise, shield and magnetic HTML/model pairs. Do not retransfer completed files, repeat accepted tests or bypass restrictions. No new experiment or active publication."
+  },
+  "physical_navigation_unified11": {
+    "status": "427_EXACT_PHYSICAL_SOURCES_R68_27_OF_27_SEN_STATIC_945_OF_945_FULL_PRODUCT_ACCEPTANCE_OPEN",
+    "base_head": "cd92418ed144c153c79d40588e7ef4618c424ce9",
+    "base_main_tree": "fcb82df2d5998159d01741911f215d42ef8d3ac3",
+    "base_candidate_tree": "db91a9a4e6ba2ca5c9ec20a40893ab584cc3871a",
+    "base_candidate_count": 3015,
+    "physical": {
+      "previous_sources": 419,
+      "previous_bytes": 16407218,
+      "new_exact_sources": 8,
+      "new_bytes": 59142,
+      "new_identity_fnv64": "1a1fd6292b37e8ec",
+      "simultaneous_exact_sources": 427,
+      "simultaneous_bytes": 16466360,
+      "unified_identity_fnv64": "f6cb0490ccf53fde",
+      "source_ledger_sha256": "1918d416912ef9cd4699023fbc9877ae65b9bc157c3be34b04165573326eccdc",
+      "new_ledger_sha256": "9f295444e8ad889e2e4e68378f5fa94622dbb6dc398cce05432c5da697c74bf0",
+      "new_ledger": [
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+          "git_blob": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+          "bytes": 2312,
+          "mode": "100644",
+          "sha256": "4e3cf67fb9ff9e8bc4de1570f9f68c094fd4e7a41bd59787a0d1958d7d2622dd"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic.html",
+          "git_blob": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+          "bytes": 10295,
+          "mode": "100644",
+          "sha256": "1f5f5b6b487133d78f382d6d8c5dcb74a80e0ecfabdf65fe526b40637baa940e"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise-model.js",
+          "git_blob": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+          "bytes": 3044,
+          "mode": "100644",
+          "sha256": "a5b52d2c6620e041ccbd5ec2afc6807ab0f1317c4ca5bbc6085d65b7899fedbc"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise.html",
+          "git_blob": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+          "bytes": 14166,
+          "mode": "100644",
+          "sha256": "68a2d836034905f23e2afe08876e0c6d7931db8f909d4e15eeec18a988e8046c"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc-model.js",
+          "git_blob": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+          "bytes": 1994,
+          "mode": "100644",
+          "sha256": "e16b9c6fed287b763f3122fe89d03487d46502942aaa415998667271fff86572"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc.html",
+          "git_blob": "1c109322551f5cc614a26b9b54323691826586a4",
+          "bytes": 12801,
+          "mode": "100644",
+          "sha256": "acf86be0f40621827094f1cc4cbaa98cc495cb555a0ef75ed603746acce97809"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield-model.js",
+          "git_blob": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+          "bytes": 2787,
+          "mode": "100644",
+          "sha256": "a1932fd41bc3c8131858125b39e377f54327c467e2c8bbab469737b34236dbc0"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield.html",
+          "git_blob": "c80ead563a5f285a2050c665dd0ce197c5364386",
+          "bytes": 11743,
+          "mode": "100644",
+          "sha256": "8352b554fa88c18150a5e7b673a35b37d806f7e8ba7da17c0b47314e9bde5b75"
+        }
+      ],
+      "previous_419_byte_equal": true,
+      "remote_candidate_identity_match": 427,
+      "new_product_code_changes": 0,
+      "r68_hub_and_sources": 27,
+      "r68_bytes": 210790,
+      "r68_ledger": [
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr-model.js",
+          "git_blob": "2b2b08e341d8b29ef32cf72ed53a826a6267f798",
+          "bytes": 1977,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr.html",
+          "git_blob": "b2460eebec0cf2b0ac77dd02a0023a4e8d8772f5",
+          "bytes": 9400,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen12c.html",
+          "git_blob": "046b504bdd1a4bd269204d3ab9558c59b6a65a3a",
+          "bytes": 14813,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge-model.js",
+          "git_blob": "831f63dc18eccfb706e4985c760ff099201fc6ee",
+          "bytes": 2644,
+          "mode": "100644",
+          "sha256": "602a1088f114f30ea141aa2558ec4222a23d3351f70129ec76f81f7abcad038c"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge.html",
+          "git_blob": "6ca2fe5102608ef9ddec72a3c5e5a644ad00c32a",
+          "bytes": 8475,
+          "mode": "100644",
+          "sha256": "cbde556e26457b610b5f35692d9d3467bb5ed99cf5d6fa16ec0dc4d2d4b8b23e"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance-model.js",
+          "git_blob": "ba6ebbfc5767a2c0fb193f6de6ad62725fbda965",
+          "bytes": 2632,
+          "mode": "100644",
+          "sha256": "65e1a35cd16ef3b6075eb348d0f9f59b7ab0baf85c068f319b6ab91bafd29687"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance.html",
+          "git_blob": "b3a4d170157d5f7b2257a87cf122e91d39ddf071",
+          "bytes": 9170,
+          "mode": "100644",
+          "sha256": "b218bfebda315df4258fed2a2f7e685c2cb70638f38389bd16cb78efc9d40d33"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-model.js",
+          "git_blob": "f4120d14747ad04e9bcaccf408d4920944bbdab9",
+          "bytes": 2334,
+          "mode": "100644",
+          "sha256": "cf73a1c8608151d7f5c6e707a0ffcce55febc1c242e5a3246b847ddda1e42167"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-workshop.js",
+          "git_blob": "1e3dbf3b5dd019b500846013073c9400073ec904",
+          "bytes": 2624,
+          "mode": "100644",
+          "sha256": "03f1ace2d545bc7b221436dbaab9b71fd34234e30e9517fb3061d8834ad2605c"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture.html",
+          "git_blob": "d774d283477ef7dff7bc9f71be16a45b90969c92",
+          "bytes": 19154,
+          "mode": "100644",
+          "sha256": "f191417ba0f5a6ac1bd5193bf2750a583c6c7214ff01cfbd6c011ee0e0ef655b"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis-model.js",
+          "git_blob": "71674058e0632e5261f46a9b8831fce5f397cdb1",
+          "bytes": 1989,
+          "mode": "100644",
+          "sha256": "3807d62a817190c89f87c079ca357a3e215559fc2b83ea6712e5d64791e2abdc"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis.html",
+          "git_blob": "04479cbab884cdc67fbbf77e5d8d84acc43c51a7",
+          "bytes": 12704,
+          "mode": "100644",
+          "sha256": "870fdaf42a2e9b15ba968b56dbff55290da072279818c99408ff209c8b694a5e"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-adc-model.js",
+          "git_blob": "c823a20c7cebeff4ac6a57f88cff2a25d8dabbab",
+          "bytes": 2959,
+          "mode": "100644",
+          "sha256": "d3f4b5f3ddf10bcc56e29688781d3bf393b0990393656df5287ab908eebabac7"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-adc.html",
+          "git_blob": "87b1b02b3cb487b95c520f124a699d32a1054434",
+          "bytes": 14741,
+          "mode": "100644",
+          "sha256": "a1fa2a421351da8a5ed2b3c2e0230040b1bfabbaa6953e58fe5f5600071b2544"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter-model.js",
+          "git_blob": "68ad76e5531b5dc86e0ff8155e70e86ef3319ec4",
+          "bytes": 2792,
+          "mode": "100644",
+          "sha256": "462cb6b1d3357bf6354aabc834377c17fbdb57a852c2dd6063018328689d5530"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter.html",
+          "git_blob": "e42a7f8fd82b80f20332290b8f74ffe11e3f2837",
+          "bytes": 13065,
+          "mode": "100644",
+          "sha256": "4660b43378afdabed2fd9270630cc08c8fa4c45c16488f3c3d9e7b115afc28f8"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop-model.js",
+          "git_blob": "3fa8c311212ce6be569d583e40e85dd7aee62dca",
+          "bytes": 2604,
+          "mode": "100644",
+          "sha256": "4f398ada5bc10dbc7d53073c1c785413f6776cae6f7d74a3dbb08bbe581e862f"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop.html",
+          "git_blob": "a444e4971dfa69e9fef83ab593676496c3d83974",
+          "bytes": 15927,
+          "mode": "100644",
+          "sha256": "7af7e83115b1e47b35d92fb4ffdb57524dc167c88eaf8fdf1aced733f9a3d7d7"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-phase.html",
+          "git_blob": "c0355124b794d3b880594d2bff0c817e8fa86b80",
+          "bytes": 11644,
+          "mode": "100644",
+          "sha256": "48e8e0587acb3b9183b5e98360f9bc3557ae63f406b6d76a1ffd4eb0e743fa50"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+          "git_blob": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+          "bytes": 2312,
+          "mode": "100644",
+          "sha256": "4e3cf67fb9ff9e8bc4de1570f9f68c094fd4e7a41bd59787a0d1958d7d2622dd"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic.html",
+          "git_blob": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+          "bytes": 10295,
+          "mode": "100644",
+          "sha256": "1f5f5b6b487133d78f382d6d8c5dcb74a80e0ecfabdf65fe526b40637baa940e"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise-model.js",
+          "git_blob": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+          "bytes": 3044,
+          "mode": "100644",
+          "sha256": "a5b52d2c6620e041ccbd5ec2afc6807ab0f1317c4ca5bbc6085d65b7899fedbc"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise.html",
+          "git_blob": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+          "bytes": 14166,
+          "mode": "100644",
+          "sha256": "68a2d836034905f23e2afe08876e0c6d7931db8f909d4e15eeec18a988e8046c"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc-model.js",
+          "git_blob": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+          "bytes": 1994,
+          "mode": "100644",
+          "sha256": "e16b9c6fed287b763f3122fe89d03487d46502942aaa415998667271fff86572"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc.html",
+          "git_blob": "1c109322551f5cc614a26b9b54323691826586a4",
+          "bytes": 12801,
+          "mode": "100644",
+          "sha256": "acf86be0f40621827094f1cc4cbaa98cc495cb555a0ef75ed603746acce97809"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield-model.js",
+          "git_blob": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+          "bytes": 2787,
+          "mode": "100644",
+          "sha256": "a1932fd41bc3c8131858125b39e377f54327c467e2c8bbab469737b34236dbc0"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield.html",
+          "git_blob": "c80ead563a5f285a2050c665dd0ce197c5364386",
+          "bytes": 11743,
+          "mode": "100644",
+          "sha256": "8352b554fa88c18150a5e7b673a35b37d806f7e8ba7da17c0b47314e9bde5b75"
+        }
+      ],
+      "checkpoint27_original_archive_accessible": false,
+      "checkpoint27_reconstructed_exact_source_scope_not_original_archive": true,
+      "full_candidate": false
+    },
+    "navigation": {
+      "scope": "New static HTML references and previous missing targets, not browser runtime",
+      "dashboard_link_targets": {
+        "present": 5,
+        "total": 5
+      },
+      "sen_hub_legacy_and_return_targets": {
+        "present": 44,
+        "total": 44
+      },
+      "r68_hub_targets": {
+        "present": 13,
+        "total": 13
+      },
+      "r57_source_targets": {
+        "present": 3,
+        "total": 3
+      },
+      "sen_html_references": {
+        "present": 945,
+        "total": 945,
+        "missing_edges": 0,
+        "missing_distinct_targets": 0,
+        "previous_missing_edges": 5,
+        "resolved_previous_edges": 5,
+        "new_edges": 11,
+        "new_missing_edges": 0
+      },
+      "other_sampled_navigation_missing_edges": 34,
+      "missing_r68_sources": [],
+      "remaining_r68_source_count": 0,
+      "remaining_r68_source_bytes": 0,
+      "result_sha256": "e8fa00075f2fa6ea56ca1569751682b48217208a445b72aa3ce412f1df20c19f"
+    },
+    "native": {
+      "node": "v22.16.0",
+      "pass": 8,
+      "fail": 0,
+      "syntax_pass": 8,
+      "scope": "Actual restored RC, noise, shield and magnetic models, not DOM/browser/full regression",
+      "result_sha256": "d794bc5f1cc3eae49baf098c11b40a33d09b6313076e642cfee07ae52a7b95c8",
+      "rc_example": {
+        "alias40": 10,
+        "alias200": 50,
+        "noiseRms10Hz": 0.11094003924504582,
+        "noiseRms5Hz": 0.05628780357842335
+      },
+      "noise_example": {
+        "plateauCount": 569,
+        "rawRms": 1.8275662307157974,
+        "maRms": 0.5409961450277595,
+        "emaRms": 0.5812878550371707,
+        "ma90N10": 0.08,
+        "ma90N30": 0.26,
+        "ema90Alpha02": 0.1,
+        "ema90Alpha005": 0.44,
+        "emptyWindow": 0
+      },
+      "shield_example": {
+        "kclMax": 4.3810524406937404e-16,
+        "receiverOnlySourcePeak": 0,
+        "balancedDiff": 0,
+        "crossMeanSquare": -1.9955468603907045e-8
+      },
+      "magnetic_example": {
+        "straightRms": 0.0001255381679756161,
+        "fullTurnsRms": 4.8936935030863274e-21,
+        "partialRms": 0.0000019980019980019977,
+        "partialReductionDb": 36.17807467499776,
+        "zeroReference": "NO_REFERENCE"
+      }
+    },
+    "checkpoint": {
+      "filename": "DTS-SEN-R68-R18-R6-Navigation-Unified-11.zip",
+      "bytes": 14754274,
+      "sha256": "df4d6834fa4f852b047823e02b41bf5b615d9376321dcdd8f2ff3f15a7ffe8d5",
+      "crc_entries": 441,
+      "manifest_entries": 440,
+      "manifest_sha256": "6e1833117b89b568704405136c773895e550875fea1e19904a8715082b778362",
+      "independent_extract_verify": "PASS",
+      "embedded_original_unified10_sha256": "13edea4daefc8397df877d6f9c462046bd9f31ed51f66d9254cd741d604a2cca",
+      "integration_sha256": "687561d79d65a7fd42fbcec25eb33fb15fdf87e7b2b01458d5a9cbe68689b6e6",
+      "handoff_sha256": "fbfb7776b3a4468b151af6a0dadeef5fed301b1bab10a2bcb89689af844e185f",
+      "full_repo": false
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "membership": "NOT_RECONCILED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Reuse 427-source Unified11. R68 exact physical scope complete, SEN static links closed; do not retransfer or reopen R57/R68. Address remaining 34 sampled LAB/SEC navigation edges with exact original sources while respecting ownership, then true native integrated acceptance only in newly available authorized environment. Do not repeat accepted tests or bypass restrictions. No new experiment or active publication."
   }
 }
