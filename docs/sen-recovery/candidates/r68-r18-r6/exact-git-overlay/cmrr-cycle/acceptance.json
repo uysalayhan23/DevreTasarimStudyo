@@ -1094,5 +1094,86 @@
       "remaining": 5
     },
     "next": "Use exact candidate tree and passive sources; recover full physical candidate, no repeated source restoration or completed tests."
+  },
+  "jitter_workshop_integration": {
+    "status": "TARGETED_PRODUCT_CANDIDATE_PASS_FULL_ACCEPTANCE_OPEN",
+    "base_head": "792aeebbe4ab890fa4e826e2d3f69252284e36df",
+    "base_main_tree": "7c1b9fd27ea49527859e79a479c70441acda7588",
+    "base_candidate_tree": "445752d3f1481b5c5529377ce9fcb7b4bdb0c303",
+    "base_candidate_count": 2996,
+    "original_model_and_html_local_git_hash_verified": true,
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-jitter-model.js",
+        "previous_blob": "cb78ffbf355a5ee43be0afeeb1fd74200655b615",
+        "tested_blob": "68ad76e5531b5dc86e0ff8155e70e86ef3319ec4",
+        "bytes": 2792,
+        "sha256": "462cb6b1d3357bf6354aabc834377c17fbdb57a852c2dd6063018328689d5530",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/jitter-workshop/dist/sensor-lab-edu-r68-jitter-model.js.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-jitter.html",
+        "previous_blob": "d30f043d6cb5027c88e4667ce6ec1256f4d6f485",
+        "tested_blob": "e42a7f8fd82b80f20332290b8f74ffe11e3f2837",
+        "bytes": 13065,
+        "sha256": "4660b43378afdabed2fd9270630cc08c8fa4c45c16488f3c3d9e7b115afc28f8",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/jitter-workshop/dist/sensor-lab-edu-r68-jitter.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-jitter-workshop.test.cjs",
+        "previous_blob": null,
+        "tested_blob": "7d5a40e913b94960441b88c396b2dbf6176669a8",
+        "bytes": 2229,
+        "sha256": "ab517d36e7346c52f2162d54b9e6d972239cb698063b6ecfe869fd646de0d803",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/jitter-workshop/tests/sensor-lab-edu-r68-jitter-workshop.test.cjs.txt",
+        "mode": "100644"
+      }
+    ],
+    "change": "Preserve original evaluate, graph and phase links; frozen four-variable baseline with prediction, separate filter/nominal/jitter/guaranteed outcomes, bounded single-variable engineering limits, constructive missed sample sequence SVG. Reject invalid 2J<T rather than silently change another parameter. Fix hidden SVG in guaranteed case.",
+    "native": {
+      "version": "22.16.0",
+      "red": {
+        "pass": 0,
+        "fail": 3
+      },
+      "green": {
+        "pass": 3,
+        "fail": 0
+      },
+      "scope": "new workshop only, constructive witness check for more than 500 failing configurations"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "exact HTML and exact model inlined via about:blank set_content; prediction, all four diagnoses, invalid period, recapture, SVG visibility, no page errors",
+      "file_navigation": "BLOCKED_BY_ADMINISTRATOR",
+      "localhost_http_navigation": "BLOCKED_BY_ADMINISTRATOR",
+      "windows_edge": "NOT_RUN"
+    },
+    "physical_scope": {
+      "exact_local_phase_blob": "c0355124b794d3b880594d2bff0c817e8fa86b80",
+      "exact_jitter_original_model": "cb78ffbf355a5ee43be0afeeb1fd74200655b615",
+      "exact_jitter_original_html": "d30f043d6cb5027c88e4667ce6ec1256f4d6f485",
+      "physical_full_candidate": false
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Assemble physical candidate using available exact Git tree and prior verified physical archives, then real runtime acceptance. Continue phase-jitter-capture transfer and hardware capture pedagogy; do not repeat accepted tests."
   }
 }
