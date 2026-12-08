@@ -1175,5 +1175,104 @@
       "remaining": 5
     },
     "next": "Assemble physical candidate using available exact Git tree and prior verified physical archives, then real runtime acceptance. Continue phase-jitter-capture transfer and hardware capture pedagogy; do not repeat accepted tests."
+  },
+  "capture_workshop_integration": {
+    "status": "TARGETED_PRODUCT_CANDIDATE_PASS_FULL_ACCEPTANCE_OPEN",
+    "base_head": "10f088ecc0cabaaf9ed5bf463c67d77447af34cf",
+    "base_main_tree": "d4a18c415d92b2dc6f7e4e89cdbb8bc821a72b40",
+    "base_candidate_tree": "80a27ddfbbbd6a0048efccfae1f006ca57370db0",
+    "base_candidate_count": 3000,
+    "original_model_unchanged": "f4120d14747ad04e9bcaccf408d4920944bbdab9",
+    "original_model_and_html_local_git_hash_verified": true,
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-capture-workshop.js",
+        "previous_blob": null,
+        "tested_blob": "1e3dbf3b5dd019b500846013073c9400073ec904",
+        "bytes": 2624,
+        "sha256": "03f1ace2d545bc7b221436dbaab9b71fd34234e30e9517fb3061d8834ad2605c",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/capture-workshop/dist/sensor-lab-edu-r68-capture-workshop.js.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-capture.html",
+        "previous_blob": "45df4535967d761684cd72806e6a4f362ca43c25",
+        "tested_blob": "63be5b611d9a8aa1b40b18b77d8cb17c6410b26d",
+        "bytes": 19057,
+        "sha256": "a9af55b88b67da49ea290684077c187a24c0aa162cab98e7ea1297fd21aedd11",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/capture-workshop/dist/sensor-lab-edu-r68-capture.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-capture-workshop.test.cjs",
+        "previous_blob": null,
+        "tested_blob": "7c12ed8ea2234e41987f8c18fcb09a4f561a50a8",
+        "bytes": 2212,
+        "sha256": "0f2ecac6125a62efc2c2dd6d5433686ee51f99dca8d93539869719e93941f5b2",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/capture-workshop/tests/sensor-lab-edu-r68-capture-workshop.test.cjs.txt",
+        "mode": "100644"
+      }
+    ],
+    "change": "Independent fast input with explicitly inclusive minimum high/low qualification, initially rearmed, finite modulo counter, atomically read latch with multiplicity loss, conservative read bound and per-read ambiguity, two mandatory predictions and frozen single-variable comparison, function block SVG and event/read trace. Existing capture model and animation preserved; small bit sizes educational only.",
+    "native": {
+      "version": "22.16.0",
+      "green": {
+        "pass": 3,
+        "fail": 0
+      },
+      "parameter_combinations": 2187,
+      "tap_sha256": "ef93545f1bdc887e182db0e0ea2d1009f90ba485fdb104ee6cdf71b3516c9196",
+      "red": "NOT_RUN_NEW_MODULE",
+      "scope": "new workshop only"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "exact HTML and exact two local models inlined via set_content; original page startup, prediction gate, 4-bit count, fast rejection, same-value rejection, hidden trace, recapture",
+      "pageerrors": 0,
+      "screenshot_sha256": "abef7d00c44828c0ad016bc208e30c757575717f6f6744c79006365064bc9b63",
+      "file_navigation": "NOT_RERUN_PREVIOUS_ADMIN_BLOCK",
+      "windows_edge": "NOT_RUN"
+    },
+    "physical_scope": {
+      "files": 6,
+      "html_pages": 3,
+      "local_script_dependencies": 3,
+      "adjacent_bidirectional_links": 4,
+      "scope": "phase-jitter-capture local files and static link closure between these three pages only",
+      "full_candidate": false,
+      "hub_hysteresis": "outside this physical scope",
+      "runtime_navigation": "NOT_RUN"
+    },
+    "example": {
+      "physical": 12,
+      "fast": 12,
+      "normal_rises": 1,
+      "stretch_rises": 1,
+      "latch_reads": 2,
+      "coalesced": 10,
+      "two_bit_modular_total": 4,
+      "two_bit_ambiguous_reads": 5,
+      "two_bit_wraps": 3,
+      "four_bit_modular_total": 12,
+      "four_bit_ambiguous_reads": 0
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Prioritize physical full candidate and runtime assembly; transfer from pulse capture to hysteresis and industrial noisy edge discrimination, no repeated tests."
   }
 }
