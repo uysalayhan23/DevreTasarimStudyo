@@ -286,5 +286,180 @@
       "remaining": 5
     },
     "next": "Restore verified scoped archive directly; preserve prior CMRR acceptance; resolve remaining transitive SEN hub dependencies and complete full candidate physical integration; no repeated R5-R9 or G4 on identical accepted scope."
+  },
+  "magnetic_and_experiment_integration": {
+    "status": "TARGETED_PRODUCT_IMPROVEMENT_PASS_PARTIAL_R68_INTEGRATION_FULL_RELEASE_OPEN",
+    "base_head": "fcf707d88fb521c1b4f7e2ada0201846f9790024",
+    "base_main_tree": "1f4e271538f490c8de3fd3c226d691b0b9504ed6",
+    "base_candidate_tree": "7e68f1335b89c6867c7d194985b6ccd568553ea3",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+        "original_blob": "e6cc2c87b5bb3b21eda6b91fd48fe3c29d379c8c",
+        "tested_blob": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+        "bytes": 2312,
+        "sha256": "4e3cf67fb9ff9e8bc4de1570f9f68c094fd4e7a41bd59787a0d1958d7d2622dd",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/magnetic-comparison/dist/sensor-lab-edu-r68-magnetic-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-magnetic.html",
+        "original_blob": "325a88d654df39f07b7af0d94edc838b9ac3bb30",
+        "tested_blob": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+        "bytes": 10295,
+        "sha256": "1f5f5b6b487133d78f382d6d8c5dcb74a80e0ecfabdf65fe526b40637baa940e",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/magnetic-comparison/dist/sensor-lab-edu-r68-magnetic.html.txt"
+      },
+      {
+        "path": "tests/sensor-lab-r68-r15-magnetic.test.cjs",
+        "original_blob": "9f4ccbe612b453b618b1de0880e36af920f18e82",
+        "tested_blob": "5b5da4305c61ba68471cf284fcdacb89401cb3c6",
+        "bytes": 2899,
+        "sha256": "c66ecd517d6464f527702d142ca97b6600a457725bd608a617dc3bb514b41773",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/magnetic-comparison/tests/sensor-lab-r68-r15-magnetic.test.cjs.txt"
+      }
+    ],
+    "physical_original_restored": [
+      {
+        "path": "dist/sensor-lab-edu-r68-jitter-model.js",
+        "blob": "cb78ffbf355a5ee43be0afeeb1fd74200655b615",
+        "bytes": 1412
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-jitter.html",
+        "blob": "d30f043d6cb5027c88e4667ce6ec1256f4d6f485",
+        "bytes": 7574
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-phase.html",
+        "blob": "8890b6a337a1ab763e6b56c29c725442c83959a1",
+        "bytes": 6236
+      },
+      {
+        "path": "docs/sen-recovery/candidates/r68-r5/sources/tests/sensor-lab-edu-r68-jitter.test.cjs.txt",
+        "blob": "2c3b2b8a1b25674b0e23f020eaeb98aa86f6151e",
+        "bytes": 2447
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-jitter.test.cjs",
+        "blob": "2c3b2b8a1b25674b0e23f020eaeb98aa86f6151e",
+        "bytes": 2447
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-phase.test.cjs",
+        "blob": "1b83ba23c885e6a64d1088517b37eff8c97bec1b",
+        "bytes": 2047
+      },
+      {
+        "path": "tests/sensor-lab-r68-r16-integration.test.cjs",
+        "blob": "8d4afacf1bc5483d3910abc915b70c8fd66e1106",
+        "bytes": 1247
+      }
+    ],
+    "old_scope_preserved": 272,
+    "new_scope_paths": 10,
+    "physical_scope_count": 282,
+    "findings": [
+      "Original exercise could accept an angular null or incomplete turn instead of demonstrating full-turn cancellation.",
+      "Separate autoscaling obscured the actual suppression comparison."
+    ],
+    "corrections": [
+      "Signed uniform/gradient area contributions",
+      "Same-parameter straight-pair RMS and common-scale waveform",
+      "Finite suppression ratio and dB, explicit no-reference and ideal-null states",
+      "Full-turn exercise requires integer turns, uniform field, nonzero reference",
+      "Geometry assumption caution; illustrative not certified threshold"
+    ],
+    "node": {
+      "version": "22.16.0",
+      "magnetic_red": {
+        "pass": 2,
+        "fail": 2,
+        "sha256": "56c5090d7af87f7691ba8edd2f3d98416a7e95c5a35e2e17976f91ae75eecd05"
+      },
+      "magnetic_green": {
+        "pass": 4,
+        "fail": 0,
+        "sha256": "6c303e5c885568531116dcf4c049178802390c4f09223fd97f615749cc6d85d1"
+      },
+      "phase_jitter": {
+        "pass": 10,
+        "fail": 0,
+        "sha256": "c2a69d36be88a53e01f7182dc3946d47a208cd63599b306c386c7ab8083c539e"
+      },
+      "hub_scope": {
+        "pass": 5,
+        "fail": 0,
+        "sha256": "fe641bdcb5abd6a1be67b3bc265271404f125616ed7d8a8875dc6cbda3e27d50",
+        "pattern": "R68 center|R68 (phase|jitter|cmrr|magnetic):",
+        "full_integration_not_run": true
+      }
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "about:blank exact HTML with exact local model inlined; no native navigation",
+      "pass": 10,
+      "fail": 0,
+      "evidence_sha256": "e24daa6344a9ca3548b48e4c8381d84734e18375b45228669048fdcd694c5d03",
+      "screenshot_sha256": "606469b115bf0a06c439de192b19baa3f5705cea3cdaadb394a365e8284d69d0",
+      "native_navigation": "NOT_RUN"
+    },
+    "hub": {
+      "links_total": 56,
+      "physical_local_targets": 5,
+      "missing_local_targets": 51,
+      "ready_r68_pages": [
+        "phase",
+        "jitter",
+        "cmrr",
+        "magnetic"
+      ],
+      "missing_r68_pages": [
+        "capture",
+        "hysteresis",
+        "loop",
+        "adc",
+        "rc",
+        "noise",
+        "impedance",
+        "shield"
+      ],
+      "meaning": "Physical pages and script dependencies, not all cross-page navigation acceptance."
+    },
+    "archive": {
+      "name": "DTS-SEN-R68-R18-R6-Manyetik-ve-Deney-Butunlesmesi.zip",
+      "file_id": "file_00000000a85c8210b6c136b06d144475",
+      "bytes": 3937972,
+      "sha256": "ccf5686808d39a94ed893e459a24b702d9e58b89b6a7d3669bf6bec1b42a0204",
+      "crc_pass": 295,
+      "manifest_pass": 294,
+      "prior_archive_byte_equal": true,
+      "prior_file_id": "file_00000000ce3882108121782500d39868",
+      "full_runtime": false
+    },
+    "historical_188_scope": {
+      "physical": 185,
+      "missing": [
+        "docs/sen-recovery/candidates/r68-r10/sources/tests/sensor-lab-edu-r68-rc.test.cjs.txt",
+        "docs/sen-recovery/candidates/r68-r4/sources/dist/sensor-lab-edu-r57.css.txt",
+        "tests/dts-energy37r4-loop.test.cjs"
+      ]
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    }
   }
 }
