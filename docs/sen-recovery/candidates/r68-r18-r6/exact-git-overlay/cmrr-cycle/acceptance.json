@@ -1380,5 +1380,93 @@
       "remaining": 5
     },
     "next": "Prioritize real physical candidate assembly and runtime. No repeat of accepted phase/jitter/capture/edge tests. Continue independently referenced industrial sensor diagnosis only where real deficiency exists."
+  },
+  "navigation_workshop_integration": {
+    "status": "TARGETED_NAVIGATION_CANDIDATE_PASS_FULL_ACCEPTANCE_OPEN",
+    "base_head": "3ec5c14c80b126216d905d1c920ee3ae68bec81d",
+    "base_main_tree": "62faccdadde4d84e332a6a36cb325253d7d1916a",
+    "base_candidate_tree": "a292c492aa77f29f86cfcf64a3e5253fbbedc5fc",
+    "base_candidate_count": 3012,
+    "sources": [
+      {
+        "path": "dist/sensor-lab-hub-sen12c.html",
+        "previous_blob": "f73a112e183daf94902af45b6eade55c920f27df",
+        "tested_blob": "046b504bdd1a4bd269204d3ab9558c59b6a65a3a",
+        "bytes": 14813,
+        "sha256": "b29d51a2ef2966968aef4bfb002075068716ce72d175559aa45b7be575286e54",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/navigation-integration/dist/sensor-lab-hub-sen12c.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-hysteresis.html",
+        "previous_blob": "2c04620af8ffff5d4c731705b6f751050f12dbba",
+        "tested_blob": "04479cbab884cdc67fbbf77e5d8d84acc43c51a7",
+        "bytes": 12704,
+        "sha256": "870fdaf42a2e9b15ba968b56dbff55290da072279818c99408ff209c8b694a5e",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/navigation-integration/dist/sensor-lab-edu-r68-hysteresis.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-r68-r16-integration.test.cjs",
+        "previous_blob": "8d4afacf1bc5483d3910abc915b70c8fd66e1106",
+        "tested_blob": "cbcdc2db3ae5a4ab42b1a6c032f0069aa460c28f",
+        "bytes": 1709,
+        "sha256": "62cecdb068c9237c5d2cc09ba0c5d8852431e1c220823a8d24f58860ed68a775",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/navigation-integration/tests/sensor-lab-r68-r16-integration.test.cjs.txt",
+        "mode": "100644"
+      }
+    ],
+    "change": "Existing center retains twelve ordered experiments and adds 04A supplemental card after hysteresis; hysteresis navigation and end-of-lesson transfer paragraph link to existing edge workshop. Contract intentionally updated from 56 to 57 anchors with original twelve order preserved; no new experiment, model or active main publication.",
+    "native": {
+      "version": "22.16.0",
+      "pass": 7,
+      "fail": 0,
+      "scope": "selected physical navigation contract: center, phase, jitter, capture, hysteresis, edge, direct and return routes; other eight experiment contract cases not selected",
+      "tap_sha256": "60b7fd0d5f83139a2fb308162f3aac3d8b4d6fbe57f707616c86ac7f4e5e9806"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "exact local center/hysteresis/capture/edge HTML loaded via set_content with exact local scripts inline; seven real link clicks intercepted to assert href and existence, destination pages separately loaded; not native navigation",
+      "click_targets": 7,
+      "pageerrors": 0,
+      "hub_screenshot_sha256": "c63e76ee5f6f92ecf1809fb78bb9ece3c76cd865555fe385a7a1707ab7ce781f",
+      "native_navigation": "NOT_RUN_PREVIOUS_ADMIN_BLOCK",
+      "windows_edge": "NOT_RUN"
+    },
+    "physical_scope": {
+      "directory": "/tmp/sen-nav/dist",
+      "files": 11,
+      "previous_files": 8,
+      "html": 6,
+      "js": 5,
+      "all_dist_blobs_local_hash_match": true,
+      "full_candidate": false
+    },
+    "remote_static": {
+      "html_pages": 14,
+      "hub_links": 57,
+      "experiment_returns": 13,
+      "script_dependencies": 13,
+      "missing": 0,
+      "scope": "actual Git blob text and exact tree path membership; not physical full runtime"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "No further scope expansion. Physical candidate assembly, full native integration, targeted residual repair only. Do not repeat accepted navigation or pedagogy tests; previous native navigation policy blocks remain."
   }
 }
