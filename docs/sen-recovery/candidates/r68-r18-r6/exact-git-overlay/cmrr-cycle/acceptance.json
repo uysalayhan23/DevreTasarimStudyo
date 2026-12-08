@@ -8270,5 +8270,1612 @@
       "remaining": 5
     },
     "next": "Reuse verified Unified06, no further startup dependency transfers. Recover original Checkpoint27 only via accessible verified archive, integrate physical R68 hub and recursive navigation assets/full candidate as needed; real native browser acceptance requires authorized environment with working standard localStorage and offline navigation. Do not bypass administrator restrictions, repeat old tests, create new experiments or publish active product."
+  },
+  "physical_navigation_unified07": {
+    "status": "400_EXACT_PHYSICAL_SOURCES_NAVIGATION_SCOPE_PARTIAL_FULL_ACCEPTANCE_OPEN",
+    "base_head": "70ca0ee2023dd5491c50e58e967207154aad1734",
+    "base_main_tree": "b280fc3c024ca6ea9adc94495b29ceef8e70154e",
+    "base_candidate_tree": "a1d933f7ddda8c1443e26ba93448b6e27232d514",
+    "base_candidate_count": 3015,
+    "physical": {
+      "base_startup_sources": 174,
+      "base_startup_bytes": 6250246,
+      "new_exact_sources": 226,
+      "new_bytes": 10006330,
+      "new_identity_fnv64": "92d05dbec4d270ce",
+      "simultaneous_exact_sources": 400,
+      "simultaneous_bytes": 16256576,
+      "unified_identity_fnv64": "cd02ee30390cc449",
+      "source_ledger_sha256": "d01b34ff1b445eefc65e12f9c6763e7f0ffd9a4fef6c02629cf15b34259b1ee6",
+      "new_ledger_sha256": "0d2a0960fc4332ec25bf5d7ed21d7a814d073a1ea263f000734952d2d0eaa7bb",
+      "new_ledger": [
+        {
+          "path": "dist/measurement-widgets.js",
+          "git_blob": "647b3d8f8f1cbee71837cb2285043ec983e9c84e",
+          "bytes": 2635,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/normlar.html",
+          "git_blob": "7f36c157af83aa67ed7591d0a4671427ffb53fb3",
+          "bytes": 5259352,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/rlc-explorer.css",
+          "git_blob": "7e033eefe305f0eac4e6827b60c590bb3036014e",
+          "bytes": 7137,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/rlc-explorer.html",
+          "git_blob": "994d592377b730dbf3bd8a96d7790fe36b8c759c",
+          "bytes": 11162,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/rlc-explorer.js",
+          "git_blob": "db963b0b7731dfb10ec54ff5087ca900fc15d484",
+          "bytes": 17178,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-academy-teaching.css",
+          "git_blob": "53c67db259dcaa424f611eedcde6bfb285420662",
+          "bytes": 2202,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-academy-teaching.js",
+          "git_blob": "0a60864b0e1ba899ab3d72a5e039047a2b6a4455",
+          "bytes": 50132,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-academy.html",
+          "git_blob": "e558e41aed49538806be3bf5f731932006e914e4",
+          "bytes": 8592,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-academy.js",
+          "git_blob": "b302f5d6fffa93abb979ed25c623685f5d1cecb8",
+          "bytes": 16928,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-guided-experiment.js",
+          "git_blob": "7b9bae4f1019716601b130e13ff2667e1754fbe8",
+          "bytes": 8377,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/security-terminal-model.js",
+          "git_blob": "099ff0b9a0de1c147c73b86ad0099cc1d511cd35",
+          "bytes": 4423,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN03-PNP-hazir.odsdevre",
+          "git_blob": "bc4312554e46a999d47953a8cce03820899daab6",
+          "bytes": 2534,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN03-PNP-kablola.odsdevre",
+          "git_blob": "b8b64e3a3f741dc9a18740666ee8cea1f477e41d",
+          "bytes": 1279,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN10-V20-measure.odsdevre",
+          "git_blob": "c7799dc294d0eeccce8e55efb657d90ac60622b5",
+          "bytes": 7229,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN10-V20-ready.odsdevre",
+          "git_blob": "82b63ebcc7022c102e4461e34c2489d011a81390",
+          "bytes": 7434,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN10-V20-reference.odsdevre",
+          "git_blob": "cd8f9030d21866ac4b40dbe2c8662a6ce2346187",
+          "bytes": 7225,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN10-V20-signal.odsdevre",
+          "git_blob": "ade23feeda3fb8ec0d37c0120250d8dbf433bee2",
+          "bytes": 7224,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN11-V20-ao-reversed.odsdevre",
+          "git_blob": "902311d36d27694463a265b13d05760d2384f9db",
+          "bytes": 7433,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sen11-projects/SEN11-V20-return-open.odsdevre",
+          "git_blob": "304a6a7c40247d537ce8f20b640e1c8c9aee04d6",
+          "bytes": 7008,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-catalog-r33.js",
+          "git_blob": "5ce532308957c9344057698bd0073ccaccb70fb8",
+          "bytes": 41221,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-center.html",
+          "git_blob": "252414ef1b16cea3725177ce3d6327be5aeaf94d",
+          "bytes": 2541,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r24.js",
+          "git_blob": "1caf1b33762b8961903500bce007c25e33e437dd",
+          "bytes": 140876,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r25.js",
+          "git_blob": "682319095f196832d11a876114978b6e1f9ac9a3",
+          "bytes": 63960,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r26.js",
+          "git_blob": "6311e070d01f76672ee3ecb3e759697360636051",
+          "bytes": 28940,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r27.js",
+          "git_blob": "c2fb7db109809c4793b21a616bc17287659213a0",
+          "bytes": 26847,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r28.js",
+          "git_blob": "03571008a3cdc1aab331be176702781648048f3f",
+          "bytes": 20761,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r29.js",
+          "git_blob": "ac6ca021b10b14d0c3d3e44f833de3fcbbe07f37",
+          "bytes": 16869,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r30.js",
+          "git_blob": "06b0e41bf9cfca965a36dc6b5eb149a39dcde6c5",
+          "bytes": 26327,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r31.js",
+          "git_blob": "10e112d4d0a1e172c9ac73dea690ca8d2673e4b1",
+          "bytes": 8692,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-content-r32.js",
+          "git_blob": "0c3c4424b4fd71d371daae52490990402492f6b5",
+          "bytes": 11862,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r24.css",
+          "git_blob": "e4e477298e298b3907bf44eb80fe89318205dc85",
+          "bytes": 4261,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r24.js",
+          "git_blob": "9e59aabf1f9696192284222df0186c8fb1e2b4f7",
+          "bytes": 11029,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r25.css",
+          "git_blob": "ef25c7842e161465fe607195ff5162bec7f3043a",
+          "bytes": 2500,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r25.js",
+          "git_blob": "855ce82fee9cb61742cd6a5a2f4492c256724d0a",
+          "bytes": 12373,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r26.css",
+          "git_blob": "9d8373fd5b7bcfa4921f39b8f2b065d34e0e55bb",
+          "bytes": 1820,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r26.js",
+          "git_blob": "f23d6badb9b27bc17cb252465094fe4a158d5038",
+          "bytes": 8803,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r27.css",
+          "git_blob": "3612693850e99b029b27447bb7a61ee2e458c59e",
+          "bytes": 2170,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r27.js",
+          "git_blob": "a7661e3f81f50ef829ed3de8bb61439cf8c87386",
+          "bytes": 6959,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r28.css",
+          "git_blob": "d1b78bcd32cc68b196e2b8b6b9a09e08929ceba6",
+          "bytes": 1344,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r28.js",
+          "git_blob": "61447fdc067b3f43c0dca2d7e0dcd5378c859086",
+          "bytes": 6282,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r29.css",
+          "git_blob": "0259ad1ec482a3756425c67a5df9b67b20ca3be3",
+          "bytes": 1601,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r29.js",
+          "git_blob": "6f988b984f2e86195cee38bf197bffa1d67f7fb6",
+          "bytes": 6843,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r30.css",
+          "git_blob": "9179daf2987eb9e68b84eed3d76732c038a884f7",
+          "bytes": 1691,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r30.js",
+          "git_blob": "2f37d1e62550c236a3c246aaa33d4631c6329228",
+          "bytes": 7722,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r31.css",
+          "git_blob": "39018794477df74ab245625e04f4eb86caba625b",
+          "bytes": 1914,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r31.js",
+          "git_blob": "425e7b13f5617eba86a45eeaa70118206c47a01b",
+          "bytes": 5529,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r32.css",
+          "git_blob": "a9fa0ff8f9e22b238c8ae7fc77568928548b8689",
+          "bytes": 1347,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r32.js",
+          "git_blob": "5797a8916e241b649299d5f6b4eb184b319fa5de",
+          "bytes": 4619,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r33.css",
+          "git_blob": "94717154615d3b53a6b1b7c9c7126318049effc2",
+          "bytes": 2261,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r33.js",
+          "git_blob": "1b4f5b0ae023396e445b386712db34f526a2bf7e",
+          "bytes": 6571,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr-model.js",
+          "git_blob": "2b2b08e341d8b29ef32cf72ed53a826a6267f798",
+          "bytes": 1977,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr.html",
+          "git_blob": "b2460eebec0cf2b0ac77dd02a0023a4e8d8772f5",
+          "bytes": 9400,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen04.html",
+          "git_blob": "650ef516ba55731d968b411e4300d13316eca369",
+          "bytes": 1498,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen05.html",
+          "git_blob": "18e19c7e5ff3c436cc3bb834d00188cf35b82132",
+          "bytes": 1770,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen06.html",
+          "git_blob": "0ca1a20b24765aebd3b7730608fdb11aa4095ce4",
+          "bytes": 1982,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen07.html",
+          "git_blob": "aa7ffdc053d6b1c8b2f20ad1d06ce802120dcee7",
+          "bytes": 2126,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen07b.html",
+          "git_blob": "7ddf2e55c5c293e6b6d5cb2a13cc3e14b268bf70",
+          "bytes": 2348,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen08b.html",
+          "git_blob": "c8b6ded7ac26dbea2a1ef7650d0239de9fa5957d",
+          "bytes": 682,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen11.html",
+          "git_blob": "679d6c8c15063e5db0ef1b70e3696478a909dd41",
+          "bytes": 4486,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen11b.html",
+          "git_blob": "947ff2c46be2545d2e0e142522430103d9336e85",
+          "bytes": 4740,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen12a.html",
+          "git_blob": "9f8cb48e6b36d0a89c277334da3daa3ee546cd06",
+          "bytes": 5033,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen12b.html",
+          "git_blob": "0043ea8bc20cf90288cbc45e7d8995d1379a34fa",
+          "bytes": 5234,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub-sen12c.html",
+          "git_blob": "046b504bdd1a4bd269204d3ab9558c59b6a65a3a",
+          "bytes": 14813,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-hub.html",
+          "git_blob": "cbd661dadd3c4ff957f6091c64914268abcd23e2",
+          "bytes": 1515,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen01.html",
+          "git_blob": "19e5aff9bb228fc62a0b6770dea8c9284a761a24",
+          "bytes": 23949,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen03-models.js",
+          "git_blob": "3e28d7db5ca405f5338cb35f8ed110fda4473457",
+          "bytes": 3307,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen03.html",
+          "git_blob": "5a2a211678b6cde3d551f2baf12e5843053f5515",
+          "bytes": 11764,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen03.js",
+          "git_blob": "af631ea9dffca4f7c4a993318f2d146751e7e755",
+          "bytes": 9209,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen04-models.js",
+          "git_blob": "7fe4a6d223abbda94a3dde7542e231af13a77014",
+          "bytes": 2589,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen04.html",
+          "git_blob": "874cdd6cfecf280d12252faad9b40eb9b32d4ae8",
+          "bytes": 2215,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen04.js",
+          "git_blob": "881ad8b60f54e946fba1869f4c23eb32a28ca546",
+          "bytes": 13871,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen05-models.js",
+          "git_blob": "908f169131520d46819162f6e03503851c74d42b",
+          "bytes": 7295,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen05-project.js",
+          "git_blob": "ad6a108c1db53fa95160008be0fd576e50eb8130",
+          "bytes": 3258,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen05.html",
+          "git_blob": "958a9f0bdf5fd186e5e5b35dfc92d052be67ba6d",
+          "bytes": 8452,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen05.js",
+          "git_blob": "66af8a7d5a9c7bf90cfe716eb3635eff3bb2f1b2",
+          "bytes": 10060,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen06-models.js",
+          "git_blob": "d73be816324a597b89a536fa7f8e1a610b782918",
+          "bytes": 1577,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen06.html",
+          "git_blob": "8c86770760374be9a310dabd5544c0f5717a579c",
+          "bytes": 4369,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen06.js",
+          "git_blob": "ed3e86c9f8f7c8d57cbbf8f60a506976c93ccd48",
+          "bytes": 3863,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07-models.js",
+          "git_blob": "577e3f2110c6b8759f7166033c8b7480f2ed363d",
+          "bytes": 1572,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07.html",
+          "git_blob": "d4fb1555fd18b4d6d0de685664450de09c232d12",
+          "bytes": 3214,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07.js",
+          "git_blob": "27d04034ecd2ec28490cce24971eee2a3691f9fc",
+          "bytes": 2341,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07b-models.js",
+          "git_blob": "2f4271c9a6462bdbc96b590dc869a2b1952d386b",
+          "bytes": 3189,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07b.html",
+          "git_blob": "1885830368241db1423ac15ad5a62d49acc26c00",
+          "bytes": 6384,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen07b.js",
+          "git_blob": "65440a95165c74b683af6f23cff4331aed91d946",
+          "bytes": 10510,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen08-legacy.html",
+          "git_blob": "9000a559327d7080ed89cef20da5866fc48e02cc",
+          "bytes": 6949,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen08b-models.js",
+          "git_blob": "e05fa8b60e9691d728762003e8c8b43d027b6d8f",
+          "bytes": 2834,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen08b.html",
+          "git_blob": "a4dea7b52244ca2faf55c76019ffc9746b296aea",
+          "bytes": 7710,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen08b.js",
+          "git_blob": "00e233e023b6fdb5e5309be688bd3b184ad106b5",
+          "bytes": 4583,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09a-model.js",
+          "git_blob": "b92aa7921d95b628b7eaa9088ee2d9cf6fa98e86",
+          "bytes": 871,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09a.html",
+          "git_blob": "f4b2a2f36e25e15fd62276ea19ab8678db171598",
+          "bytes": 4597,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09b-model.js",
+          "git_blob": "8bb8956c722d44bf981e709fd7a819563b866692",
+          "bytes": 1074,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09b.html",
+          "git_blob": "f204053885ab0d0e1bb8d8383b5837694e9ef270",
+          "bytes": 6192,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09c-model.js",
+          "git_blob": "2717d53a1114f1bd1ad6753d74eae1aae4382163",
+          "bytes": 4051,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09c.html",
+          "git_blob": "8c0879909c25630e57f5a9ead1341894c1550d40",
+          "bytes": 10052,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen09c.js",
+          "git_blob": "8d0e25cd16ba63c6143ea1216d7092bee4bd87c3",
+          "bytes": 5718,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen10-model.js",
+          "git_blob": "1d238fdea1dfa690ca3d0f80d9841ef4f230ac84",
+          "bytes": 5168,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen10-native.js",
+          "git_blob": "f90e029c86aa7856baca77b74dd67694df902414",
+          "bytes": 704,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen10.html",
+          "git_blob": "712a8c44ae63c4511da10d9501fb7e1fb9d97056",
+          "bytes": 6763,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen10.js",
+          "git_blob": "86c8cb470831435884cf0a5d13a3af864aa71036",
+          "bytes": 7095,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11-model.js",
+          "git_blob": "fd85e9d2d338151186ffb37a21cc1bd95fa06b74",
+          "bytes": 3106,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11-projects.html",
+          "git_blob": "3bb5a4c33b31de66ea346fa8988b2df65cb09242",
+          "bytes": 2691,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11-projects.js",
+          "git_blob": "b766a3295dc51d4be8f8b98ff0e6281b0a580e14",
+          "bytes": 63963,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11.html",
+          "git_blob": "f88875b4f3d626e56ff887012737bbacdfaf9379",
+          "bytes": 6772,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11.js",
+          "git_blob": "8405edf74c92585726e99f0330892f73f6adb3bd",
+          "bytes": 4314,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11b-guard.js",
+          "git_blob": "3a90c60c3191365a767c8b518819498cf8dc27aa",
+          "bytes": 5183,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11b-runtime.js",
+          "git_blob": "1517a6574bba26508cdf59bc227797742c74bb06",
+          "bytes": 3027150,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11b-ui.js",
+          "git_blob": "0da34a836ba09a71dc3d8dce948cc3cfce80cb54",
+          "bytes": 4918,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11b.html",
+          "git_blob": "9527a9c5544906050f34b3fe06d070bbf38dfe6f",
+          "bytes": 5957,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11c-bridge.css",
+          "git_blob": "ee20b91c5a9da45f3b0de0639b2c7a93deffe719",
+          "bytes": 1251,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen11c-bridge.js",
+          "git_blob": "e188f1515dca1014b08ed1eb326ea1cbf2a2a094",
+          "bytes": 2606,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12a-model.js",
+          "git_blob": "3b8e2653cfcae3e1db28e4ad81acf4158255ced8",
+          "bytes": 4920,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12a-ui.js",
+          "git_blob": "5914b1f90244a2dda2403d6ba9e1279ac1eaa508",
+          "bytes": 2830,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12a.html",
+          "git_blob": "ad01468dd32fd5505665d112f5d3ea67322879ee",
+          "bytes": 7601,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12b-model.js",
+          "git_blob": "f13c8ce4fc6938dc87679f056569da1090e31a86",
+          "bytes": 10106,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12b-ui.js",
+          "git_blob": "80e07172036bc135afce73d85745544a9a425e15",
+          "bytes": 3098,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12b.html",
+          "git_blob": "e419224b2f445c85b1359d647a87f02b6091c1ba",
+          "bytes": 6841,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12c-model.js",
+          "git_blob": "ecd67fe2a497def0cd76f761e72a36a89a29cf77",
+          "bytes": 7995,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12c-ui.js",
+          "git_blob": "652278026ad2f94c0f413570c1ac1095bf3c7549",
+          "bytes": 4279,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen12c.html",
+          "git_blob": "658928176fd3b51bf6eca9be0dba04f7c0f3bfdc",
+          "bytes": 5314,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen13-bridge.js",
+          "git_blob": "b72ee86c12d99092ce6ab458fbb13b7697b894a7",
+          "bytes": 2809,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14-model.js",
+          "git_blob": "9c7b50b4755d6f6c03101b34d9f90b7bb6a2c0f8",
+          "bytes": 1878,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14.css",
+          "git_blob": "20f225defc0daff024a44074848155fe662ac923",
+          "bytes": 3702,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14.html",
+          "git_blob": "846160e2eddc439f32e00727b86358fd0156b450",
+          "bytes": 4110,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14.js",
+          "git_blob": "cb57b06581a8b7e0ea6d4bafd10b096cc7574ef2",
+          "bytes": 10186,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r10-model.js",
+          "git_blob": "ea053d1315c82b63d4f56e0c51bd126b66094a4c",
+          "bytes": 3174,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r10.css",
+          "git_blob": "65f2bf087071f395467899fe0c960ac0c1907949",
+          "bytes": 2699,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r10.html",
+          "git_blob": "c1de604576a95fae005e95837b4968aa5f422dc3",
+          "bytes": 3777,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r10.js",
+          "git_blob": "b884d643f5e45a8a7cf391dfb7ccddaf66d1edd1",
+          "bytes": 9581,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r11-model.js",
+          "git_blob": "8b7c8743c6a19e7245b30c2c7e14d42b5c2ee521",
+          "bytes": 2923,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r11.css",
+          "git_blob": "15a8912045cf3104b311e3c5603f97b03fb18791",
+          "bytes": 2817,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r11.html",
+          "git_blob": "5a66127a2a382821c05fd6c9dbb3d447e09c8162",
+          "bytes": 2808,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r11.js",
+          "git_blob": "6817ef6a283b249d0eaefc63811b94b71c37daab",
+          "bytes": 14917,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r12-model.js",
+          "git_blob": "1198949e6b88d0117606e9387f77ef86c7e7f025",
+          "bytes": 2665,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r12.css",
+          "git_blob": "453e40fdd2fe11caa166bcda293176500193e0b3",
+          "bytes": 2995,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r12.html",
+          "git_blob": "3e0a077df833674b73ec2b6df27f4af9298339ca",
+          "bytes": 2990,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r12.js",
+          "git_blob": "d1453064a0b6de834f43ef9ba0d7eb2daeb509cd",
+          "bytes": 14557,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r13-model.js",
+          "git_blob": "bdf4d6fd08c5e31026bf01e8e64b6dec5bfed747",
+          "bytes": 3284,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r13.css",
+          "git_blob": "f9f9248fd887345d99538548d33b4d0677b880b6",
+          "bytes": 3450,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r13.html",
+          "git_blob": "1a5fca90d51b34a34efccc3d99af9991b996f283",
+          "bytes": 4872,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r13.js",
+          "git_blob": "a1e3a6c5889ba8210a669bd413ba83a58061a417",
+          "bytes": 13478,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r14-model.js",
+          "git_blob": "bbaf3a7ea1db23df2c3e56de35fffc14cdecb630",
+          "bytes": 4978,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r14.css",
+          "git_blob": "2eec57cdba9e2577224da659b759829fa612ac9f",
+          "bytes": 3956,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r14.html",
+          "git_blob": "d64a573e5c291ff5169848acb31cb12384c18f3f",
+          "bytes": 5580,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r14.js",
+          "git_blob": "72e81de16c4a3fa9e7dcc724e73eeaa66eb0acd0",
+          "bytes": 12423,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r15-model.js",
+          "git_blob": "2bb3b0062150b249871f9baac3d38fd89b5609cb",
+          "bytes": 4299,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r15.css",
+          "git_blob": "505e11cd3791c0e6302fb113a751b5d65ad9e5f0",
+          "bytes": 630,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r15.html",
+          "git_blob": "f71b1ff65aac21ec54cd687fe4cc40da460f69e7",
+          "bytes": 5284,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r15.js",
+          "git_blob": "246b2eb16d690906c369db812a0a3bcda34a9d53",
+          "bytes": 9295,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r16-model.js",
+          "git_blob": "4ff2553fb0a87420ab08ef6374190588713069f9",
+          "bytes": 5249,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r16.css",
+          "git_blob": "6851a4baac2a9d667029bc0d90afef9cd391859b",
+          "bytes": 1449,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r16.html",
+          "git_blob": "9290dd6ac3f6ef0bca2798a7e2d7432212f43ee1",
+          "bytes": 6198,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r16.js",
+          "git_blob": "9fe3a635eb1b4f1d139e010bdde539daee32168c",
+          "bytes": 11447,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r17-model.js",
+          "git_blob": "c9c5ee7ded6baf0158ab39ae13cd6759f4aba0b3",
+          "bytes": 4373,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r17.css",
+          "git_blob": "3a4f9e7f567dc6b6af1abbe8a31f69a5e10096ca",
+          "bytes": 3231,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r17.html",
+          "git_blob": "a63f16b94b43e9132b79cce08bd009679ef90418",
+          "bytes": 4758,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r17.js",
+          "git_blob": "35a62844fc43df067533967b0555d359cc7b7ec7",
+          "bytes": 9144,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r18-model.js",
+          "git_blob": "72ac9162492fbf4c0fc7ed32bf093e2e8932dc82",
+          "bytes": 5387,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r18.css",
+          "git_blob": "3895ce17eaf7ba4168e31992006524b3dbc13cd8",
+          "bytes": 3838,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r18.html",
+          "git_blob": "1d5172e580638f11a962ade47a0b6ac3376db42b",
+          "bytes": 4862,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r18.js",
+          "git_blob": "f4b628b09412403bfcafa8332fc39c40c39b2a0b",
+          "bytes": 9902,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r19-model.js",
+          "git_blob": "7ae1b5219b975e6ab66d0bf211815c13f8db6eaf",
+          "bytes": 3792,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r19.css",
+          "git_blob": "250cf75a5c2b2a8053324f4794735794c2b22a22",
+          "bytes": 2156,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r19.html",
+          "git_blob": "95ab4bc7e8064ae0b88ab9520f2a4b5aa0db87eb",
+          "bytes": 4507,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r19.js",
+          "git_blob": "f5b1fcb318f117cac9970cd2182ed034a0af5ef7",
+          "bytes": 7196,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r2-model.js",
+          "git_blob": "09bcdaf35bfe9045ebb0ba19420b52bf0d39c97e",
+          "bytes": 2851,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r2.css",
+          "git_blob": "f47d55f2b69e6c94f01dba2699cd3a42b4c6cecb",
+          "bytes": 4223,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r2.html",
+          "git_blob": "0ddb1e98d8b82ec4993d08f02a358bf44f8c4787",
+          "bytes": 5039,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r2.js",
+          "git_blob": "eb204b98737cf1464f56b565fa500a50255484a7",
+          "bytes": 21119,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r20-model.js",
+          "git_blob": "2e2da2465813b4d883a9402ff95f30681711b95e",
+          "bytes": 3261,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r20.css",
+          "git_blob": "9e4777136458c94527e9f04dd6066f13838a7865",
+          "bytes": 2751,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r20.html",
+          "git_blob": "ebeb395d01d082d60528a28d306b0c583e2913f7",
+          "bytes": 5000,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r20.js",
+          "git_blob": "221acc6adc4920fe158b20dfee00e827782333f6",
+          "bytes": 8355,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r21-model.js",
+          "git_blob": "a07315f072cecbd10dff3a0f064c1ec7ce43bfcc",
+          "bytes": 6416,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r21.css",
+          "git_blob": "da5c5088349d837be7c1f014ab87a4c7bb7be690",
+          "bytes": 3151,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r21.html",
+          "git_blob": "972d2e28e26a2dd2e20de70b952883fc65b9778b",
+          "bytes": 5516,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r21.js",
+          "git_blob": "b6b1bad4852cf256d26673b3406d65bc25f2f8d9",
+          "bytes": 9322,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r22-model.js",
+          "git_blob": "87b6b934d47ea176847dfb2c72cf68c5f344d63f",
+          "bytes": 8715,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r22.css",
+          "git_blob": "9156056835097098fe245c7b67483ce4a8f62ba4",
+          "bytes": 3593,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r22.html",
+          "git_blob": "5bbc20e81bd67f1d5ca7b28dd3d6b7d5e964fb16",
+          "bytes": 5540,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r22.js",
+          "git_blob": "1caebc4f62764112ac3ef77b3a2ae113bca8b61f",
+          "bytes": 11014,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r23-model.js",
+          "git_blob": "27a6f366c3c5af41448daf0b1582bef18a68dace",
+          "bytes": 5595,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r23.css",
+          "git_blob": "11271669d878bd2c5661a36813432c333a235172",
+          "bytes": 4229,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r23.html",
+          "git_blob": "b007ca9714e78c55f49441721273c89c676aaa91",
+          "bytes": 4937,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r23.js",
+          "git_blob": "2118cde32b572ca54d69d1a5c3bab126491e1392",
+          "bytes": 8554,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r3-model.js",
+          "git_blob": "d3e69cbfab83c7ca640f8f4883a634bda94072c1",
+          "bytes": 2899,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r3.css",
+          "git_blob": "2d35b5b90d3b69398f49997f74c2e18cb0fba752",
+          "bytes": 3524,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r3.html",
+          "git_blob": "33e45665095e1dc332c7a824b618d3fa017066e1",
+          "bytes": 3521,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r3.js",
+          "git_blob": "dc3eeafe55bda55c69a4112ad4653d2476c6c70d",
+          "bytes": 16430,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r4-model.js",
+          "git_blob": "968c0d02260ce4deb01117ae669c87cba74b8d48",
+          "bytes": 3244,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r4.css",
+          "git_blob": "d84bca1745704ecbf439fb2f51169793dc39714d",
+          "bytes": 3412,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r4.html",
+          "git_blob": "7d6f45fedeebc2166e701deb9378b9cc90826cd3",
+          "bytes": 3921,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r4.js",
+          "git_blob": "32cb7d5137555ce20f79d814592d7c1b39a2e80d",
+          "bytes": 9460,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r5-model.js",
+          "git_blob": "9a5cd059854d518177153e961c7d23ff16300b12",
+          "bytes": 4512,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r5.css",
+          "git_blob": "93b479f71a6c2507c4f3fa158ddc777b80af1662",
+          "bytes": 3936,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r5.html",
+          "git_blob": "be02ceb9a3c95b1d45c41a2753ee7f097e7acf9b",
+          "bytes": 3618,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r5.js",
+          "git_blob": "e9f6b58812b310a7bf9135efee2224dcb282861f",
+          "bytes": 12245,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r6-model.js",
+          "git_blob": "bc78d95d7711f4240cfb3c28610e240c82c4cd76",
+          "bytes": 3306,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r6.css",
+          "git_blob": "29d33bdd8c09f6696612d7346888b69f1bae92d8",
+          "bytes": 2542,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r6.html",
+          "git_blob": "99d99d534afa4326da7bdabb2eabed3c03c75e98",
+          "bytes": 3677,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r6.js",
+          "git_blob": "251ae2827b7740565f2e1a89faf8c018db68ff84",
+          "bytes": 9971,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r7-model.js",
+          "git_blob": "7c0634007f5f38edd7661822e10d2026df22fb06",
+          "bytes": 3643,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r7.css",
+          "git_blob": "22b5a41e68b7268790371fcae9d35bdce141449f",
+          "bytes": 3545,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r7.html",
+          "git_blob": "b100ba398c970d07beb02ff8767953cf71a74bb3",
+          "bytes": 3953,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r7.js",
+          "git_blob": "7c177e435cf655e92d7322297a4ecd6ed91eb8ec",
+          "bytes": 11893,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r8-model.js",
+          "git_blob": "3683b5c0713ca9ed9e2e46eb1fe7ab98239ead80",
+          "bytes": 3893,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r8.css",
+          "git_blob": "172cb97cb5af0efd2896684fbc87f211f89e88e8",
+          "bytes": 4375,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r8.html",
+          "git_blob": "e55328b581c6828b7894131b753b6e353ce4a1f5",
+          "bytes": 4739,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r8.js",
+          "git_blob": "cb60d2f9f074f4ec2e40086facbe097046f34119",
+          "bytes": 13003,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r9-model.js",
+          "git_blob": "8ebbff0a5fd4c3c027158a1c25661567e111a2dc",
+          "bytes": 3152,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r9.css",
+          "git_blob": "094df7e8a3645fd8ef62d80a80025a65fecfca09",
+          "bytes": 3061,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r9.html",
+          "git_blob": "0b9e5eaf3bcbd22c7a027d82c32873d9e7898ae3",
+          "bytes": 4614,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-sen14r9.js",
+          "git_blob": "1c53faadb996c3d41371703e795bbaa4464db029",
+          "bytes": 12332,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-student-sen12c.html",
+          "git_blob": "1bf696087824069e35f900d2cf420f11b4b842a3",
+          "bytes": 3492,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab.css",
+          "git_blob": "2126652c3255668f5e75b6ac699afdc9da990472",
+          "bytes": 4391,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab.html",
+          "git_blob": "ea26d50e3dcfb4592106d920c008f35d78604fb4",
+          "bytes": 12863,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab.js",
+          "git_blob": "690feae6a6d1471ffea928d63f543a826323f7a4",
+          "bytes": 17339,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-models.js",
+          "git_blob": "13ec47ac665728143be9e870e6be4301b4545734",
+          "bytes": 3839,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-dynamic-motor.html",
+          "git_blob": "151fddbdaf219e3aa09643ce3d3a87a4ac07fbdb",
+          "bytes": 8046,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-threephase.html",
+          "git_blob": "7b9b3e03de57ea43c6150aa0d6f46889da0ea0d6",
+          "bytes": 6495,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-visual14-model.js",
+          "git_blob": "f8cdf5450d67ca0f5a3acb2ef60b25e4c4f6b980",
+          "bytes": 1713,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-visual14.css",
+          "git_blob": "d1207de7b390e2f1a903f8375a6e28fe66683b0c",
+          "bytes": 1741,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-visual14.js",
+          "git_blob": "9160473068284f265d0fc2d89e79dae90d0ea44b",
+          "bytes": 13826,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-wiring-model.js",
+          "git_blob": "abf42aeef18e497e63149a2f7168e0b5e657a6a8",
+          "bytes": 5558,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-wiring.css",
+          "git_blob": "025a0ac6e64726b3fb62e89009c1a12723d6b9ae",
+          "bytes": 4493,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-wiring.html",
+          "git_blob": "c883212010ffabde11206abcfa7082969a67df0d",
+          "bytes": 4529,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/tutorial-labs-wiring.js",
+          "git_blob": "f271e0d67bd6c50f3965fbb7de8c28c162c5e115",
+          "bytes": 10930,
+          "mode": "100644"
+        }
+      ],
+      "previous_startup_byte_equal": true,
+      "new_product_code_changes": 0,
+      "checkpoint27_original_archive_accessible": false,
+      "full_candidate": false
+    },
+    "navigation": {
+      "scope": "Exact static local HTML references, not full native browser or recursive dynamic asset acceptance",
+      "dashboard_link_targets": {
+        "present": 5,
+        "total": 5
+      },
+      "sen_hub_legacy_and_return_targets": {
+        "present": 44,
+        "total": 44
+      },
+      "r68_hub_targets": {
+        "present": 1,
+        "total": 13
+      },
+      "sen_html_references": {
+        "present": 881,
+        "total": 902,
+        "missing_edges": 21,
+        "missing_distinct_targets": 15
+      },
+      "cmrr_forward_back_and_model": "PASS_STATIC",
+      "other_sampled_navigation_missing_edges": 34,
+      "missing_r57_r68_sources": [
+        {
+          "path": "dist/sensor-lab-edu-r57-model.js",
+          "git_blob": "7ac318c65a5f6d3b8d14fb1fd6e66e1745aee8d6",
+          "bytes": 11911,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r57.css",
+          "git_blob": "ce6714570f1440d1b6af1175535cccce37d9e0c8",
+          "bytes": 3196,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r57.js",
+          "git_blob": "73253fb047dc42a2d62302bed610d1a84f480e93",
+          "bytes": 10077,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-adc-model.js",
+          "git_blob": "c823a20c7cebeff4ac6a57f88cff2a25d8dabbab",
+          "bytes": 2959,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-adc.html",
+          "git_blob": "87b1b02b3cb487b95c520f124a699d32a1054434",
+          "bytes": 14741,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-model.js",
+          "git_blob": "f4120d14747ad04e9bcaccf408d4920944bbdab9",
+          "bytes": 2334,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture-workshop.js",
+          "git_blob": "1e3dbf3b5dd019b500846013073c9400073ec904",
+          "bytes": 2624,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-capture.html",
+          "git_blob": "d774d283477ef7dff7bc9f71be16a45b90969c92",
+          "bytes": 19154,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge-model.js",
+          "git_blob": "831f63dc18eccfb706e4985c760ff099201fc6ee",
+          "bytes": 2644,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-edge.html",
+          "git_blob": "6ca2fe5102608ef9ddec72a3c5e5a644ad00c32a",
+          "bytes": 8475,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis-model.js",
+          "git_blob": "71674058e0632e5261f46a9b8831fce5f397cdb1",
+          "bytes": 1989,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-hysteresis.html",
+          "git_blob": "04479cbab884cdc67fbbf77e5d8d84acc43c51a7",
+          "bytes": 12704,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance-model.js",
+          "git_blob": "ba6ebbfc5767a2c0fb193f6de6ad62725fbda965",
+          "bytes": 2632,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance.html",
+          "git_blob": "b3a4d170157d5f7b2257a87cf122e91d39ddf071",
+          "bytes": 9170,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter-model.js",
+          "git_blob": "68ad76e5531b5dc86e0ff8155e70e86ef3319ec4",
+          "bytes": 2792,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-jitter.html",
+          "git_blob": "e42a7f8fd82b80f20332290b8f74ffe11e3f2837",
+          "bytes": 13065,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop-model.js",
+          "git_blob": "3fa8c311212ce6be569d583e40e85dd7aee62dca",
+          "bytes": 2604,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-loop.html",
+          "git_blob": "a444e4971dfa69e9fef83ab593676496c3d83974",
+          "bytes": 15927,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+          "git_blob": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+          "bytes": 2312,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic.html",
+          "git_blob": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+          "bytes": 10295,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise-model.js",
+          "git_blob": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+          "bytes": 3044,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise.html",
+          "git_blob": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+          "bytes": 14166,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-phase.html",
+          "git_blob": "c0355124b794d3b880594d2bff0c817e8fa86b80",
+          "bytes": 11644,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc-model.js",
+          "git_blob": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+          "bytes": 1994,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc.html",
+          "git_blob": "1c109322551f5cc614a26b9b54323691826586a4",
+          "bytes": 12801,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield-model.js",
+          "git_blob": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+          "bytes": 2787,
+          "mode": "100644"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield.html",
+          "git_blob": "c80ead563a5f285a2050c665dd0ce197c5364386",
+          "bytes": 11743,
+          "mode": "100644"
+        }
+      ],
+      "remaining_r68_and_r57_source_count": 27,
+      "result_sha256": "3b6fb54cfc3fcfb719b17a2b3879683cd3aa0b1952905702a576db6d636a563d"
+    },
+    "native": {
+      "new_original_sen11_project_files_parsed": 8,
+      "pass": 8,
+      "fail": 0,
+      "scope": "Real project-store.js parse only, not editor execution",
+      "result_sha256": "dbdc428147353ed99785bda3f94cd8e9072b16b3b610d20394e2b6615d906d1a"
+    },
+    "checkpoint": {
+      "filename": "DTS-SEN-R68-R18-R6-Navigation-Unified-07.zip",
+      "bytes": 4178104,
+      "sha256": "e78d65c16ff2f7052192bf2e269875e09dcbd6f96d54e0c5776a75fa31a67f20",
+      "crc_entries": 411,
+      "manifest_entries": 410,
+      "manifest_sha256": "7ef1539fe77142181cb7fc44a69a4963c21b093e09bf936eb9bbd8ad0d44eac3",
+      "independent_extract_verify": "PASS",
+      "embedded_original_unified06_sha256": "35df5b46a5ad7b2380797574b379d30bb3c4d6a445add7018bbcd7e735a798bf",
+      "integration_sha256": "2a8b5e38b787b884d9920266edd95acd9b6053aeb418c762dbb0540474df9a00",
+      "full_repo": false
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "membership": "NOT_RECONCILED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Reuse 400-source Unified07 with exact embedded Unified06. Materialize remaining R68/R57 exact sources via new verifiable access, prioritizing full R68 hub closure. Do not retransfer existing 400, repeat accepted tests, or bypass restricted browser environment. No new experiment or active publication."
   }
 }
