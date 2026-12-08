@@ -1740,5 +1740,168 @@
       "remaining": 5
     },
     "next": "Use physical checkpoint and exact remaining 12 R68 dist paths. Complete physical R68 scope, then dashboard/native assembly. Do not repeat passed pedagogy, connection or analog runtime checks. Full runtime remains open."
+  },
+  "physical_r68_complete_checkpoint": {
+    "status": "R68_PHYSICAL_SCOPE_COMPLETE_FULL_DTS_RUNTIME_OPEN",
+    "base_head": "c57ea736b182b47c5c979c5526e7ca438224aad6",
+    "base_main_tree": "ffc180a7620e728c07487fffe882e4272fbd3df9",
+    "base_candidate_tree": "44e0ebebd46a4c7f0951d1c7b632fefcb9e07073",
+    "base_candidate_count": 3015,
+    "physical": {
+      "directory": "/tmp/sen-physical-next",
+      "dist_files": 27,
+      "dist_bytes": 210790,
+      "previous_dist_files": 15,
+      "new_dist_files": 12,
+      "new_dist_bytes": 82321,
+      "source_and_contract_hash_matches": 28,
+      "remaining_r68_dist": [],
+      "new_files": [
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr-model.js",
+          "git_blob": "2b2b08e341d8b29ef32cf72ed53a826a6267f798",
+          "bytes": 1977,
+          "mode": "100644",
+          "sha256": "67bbd36933442d3a1db260c17b98f4da95c083cd6c933d86513875c6c1af0da6"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-cmrr.html",
+          "git_blob": "b2460eebec0cf2b0ac77dd02a0023a4e8d8772f5",
+          "bytes": 9400,
+          "mode": "100644",
+          "sha256": "2f0cf011e3f26a73268cd102d27d978e1f1e4d8514c28c208c8f5239f7067aa0"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance-model.js",
+          "git_blob": "ba6ebbfc5767a2c0fb193f6de6ad62725fbda965",
+          "bytes": 2632,
+          "mode": "100644",
+          "sha256": "65e1a35cd16ef3b6075eb348d0f9f59b7ab0baf85c068f319b6ab91bafd29687"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-impedance.html",
+          "git_blob": "b3a4d170157d5f7b2257a87cf122e91d39ddf071",
+          "bytes": 9170,
+          "mode": "100644",
+          "sha256": "b218bfebda315df4258fed2a2f7e685c2cb70638f38389bd16cb78efc9d40d33"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic-model.js",
+          "git_blob": "ca57f2dff99f54f6576244ee24e1437824bdc2c6",
+          "bytes": 2312,
+          "mode": "100644",
+          "sha256": "4e3cf67fb9ff9e8bc4de1570f9f68c094fd4e7a41bd59787a0d1958d7d2622dd"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-magnetic.html",
+          "git_blob": "66541e56b96e8a4e16cecda0d9eaf77298de1720",
+          "bytes": 10295,
+          "mode": "100644",
+          "sha256": "1f5f5b6b487133d78f382d6d8c5dcb74a80e0ecfabdf65fe526b40637baa940e"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise-model.js",
+          "git_blob": "b3c076f1fd26fb622c931ec31f30b6f88c600ede",
+          "bytes": 3044,
+          "mode": "100644",
+          "sha256": "a5b52d2c6620e041ccbd5ec2afc6807ab0f1317c4ca5bbc6085d65b7899fedbc"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-noise.html",
+          "git_blob": "a28f7f17ef2bc95b88164dd070d1bc9ce9e6253d",
+          "bytes": 14166,
+          "mode": "100644",
+          "sha256": "68a2d836034905f23e2afe08876e0c6d7931db8f909d4e15eeec18a988e8046c"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc-model.js",
+          "git_blob": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+          "bytes": 1994,
+          "mode": "100644",
+          "sha256": "e16b9c6fed287b763f3122fe89d03487d46502942aaa415998667271fff86572"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-rc.html",
+          "git_blob": "1c109322551f5cc614a26b9b54323691826586a4",
+          "bytes": 12801,
+          "mode": "100644",
+          "sha256": "acf86be0f40621827094f1cc4cbaa98cc495cb555a0ef75ed603746acce97809"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield-model.js",
+          "git_blob": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+          "bytes": 2787,
+          "mode": "100644",
+          "sha256": "a1932fd41bc3c8131858125b39e377f54327c467e2c8bbab469737b34236dbc0"
+        },
+        {
+          "path": "dist/sensor-lab-edu-r68-shield.html",
+          "git_blob": "c80ead563a5f285a2050c665dd0ce197c5364386",
+          "bytes": 11743,
+          "mode": "100644",
+          "sha256": "8352b554fa88c18150a5e7b673a35b37d806f7e8ba7da17c0b47314e9bde5b75"
+        }
+      ],
+      "all_original_sources_unchanged": true,
+      "full_candidate": false
+    },
+    "native": {
+      "version": "22.16.0",
+      "new_pass": 6,
+      "new_fail": 0,
+      "cumulative_contract_pass": 15,
+      "scope": "Only six previously unselected RC, noise, CMRR, impedance, shield, magnetic physical entry/return contracts; previous results retained",
+      "tap_sha256": "07332a4ab4bb0e3cac8cacf151ff062ec4211010c63c0bf13b08e44d3ae8e3b5"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "pass": 20,
+      "pageerrors": 0,
+      "scope": "Six newly physical exact local HTML and scripts loaded inline via set_content; no native navigation. First harness SVG inner_text failed; changed to text_content, no product defect.",
+      "result_sha256": "416ffb45b46ba6820d6ff5639961f31d429e582f9050395fb02d85298f86ca13",
+      "script_sha256": "6e06237731531bffd342c31ca0b55f0c9bfbd3ee723ca026193b63e84b2e9012"
+    },
+    "dashboard": {
+      "index_blob": "9f1a3aa8a6d7524be7a85ce3ca89a2ba58bd6e99",
+      "index_bytes": 81188,
+      "unique_script_link_dependencies": 167,
+      "missing_remote": 0,
+      "sen_entry_count": 1,
+      "sen_entry_href": "sensor-lab-hub-sen12c.html",
+      "hub_blob": "046b504bdd1a4bd269204d3ab9558c59b6a65a3a",
+      "candidate_dist_files": 940,
+      "evidence_sha256": "8900a6d0541d403f7959f1d6163d40163278dfbc40ba1484dcb4fcfa926eae1d",
+      "scope": "Remote exact Git blob and path membership; index and native dashboard not physically restored or executed"
+    },
+    "checkpoint": {
+      "filename": "DTS-SEN-R68-R18-R6-Fiziksel-Checkpoint-27.zip",
+      "file_id": "file_000000000cb482439dff3af0a9cde42e",
+      "bytes": 101887,
+      "sha256": "1f60460b8d1e3f79097d055280f853fefd0c4a3183918091c1e76073d68a8965",
+      "crc_entries": 35,
+      "manifest_entries": 34,
+      "manifest_sha256": "00c3e8bb3716158606d051c69431d22d75618b0ffd3172a55524997989bd16a0",
+      "independent_extract_verify": "PASS",
+      "previous_checkpoint_sha256": "417487a1352e5243bc71c31e74b66285320639c0ec79d501adf02908ed23d295",
+      "scope": "27 exact dist sources plus contract and new evidence; original prior manifest included; previous large screenshots retained in Checkpoint-15; not full repository archive"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Use complete physical R68 checkpoint, do not repeat its transfer or accepted tests. Assemble exact candidate dashboard and dependencies; full native runtime only when actually executed; no new experiment. Retain prior DNS/navigation limitations."
   }
 }
