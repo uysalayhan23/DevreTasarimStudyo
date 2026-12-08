@@ -1274,5 +1274,111 @@
       "remaining": 5
     },
     "next": "Prioritize physical full candidate and runtime assembly; transfer from pulse capture to hysteresis and industrial noisy edge discrimination, no repeated tests."
+  },
+  "edge_workshop_integration": {
+    "status": "TARGETED_PRODUCT_CANDIDATE_PASS_FULL_ACCEPTANCE_OPEN",
+    "base_head": "6a3443c4cb9a345a838306548b713f43f44986a5",
+    "base_main_tree": "2eceb94d19c4751c4e8f4545bbd41ef2081940c4",
+    "base_candidate_tree": "4a7d0b6e1a1f6e3e5b138eeee6ee8cc2aabd4a71",
+    "base_candidate_count": 3005,
+    "original_hysteresis_model": "71674058e0632e5261f46a9b8831fce5f397cdb1",
+    "original_hysteresis_html": "2c04620af8ffff5d4c731705b6f751050f12dbba",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-edge-model.js",
+        "previous_blob": null,
+        "tested_blob": "831f63dc18eccfb706e4985c760ff099201fc6ee",
+        "bytes": 2644,
+        "sha256": "602a1088f114f30ea141aa2558ec4222a23d3351f70129ec76f81f7abcad038c",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/edge-workshop/dist/sensor-lab-edu-r68-edge-model.js.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-edge.html",
+        "previous_blob": null,
+        "tested_blob": "6ca2fe5102608ef9ddec72a3c5e5a644ad00c32a",
+        "bytes": 8475,
+        "sha256": "cbde556e26457b610b5f35692d9d3467bb5ed99cf5d6fa16ec0dc4d2d4b8b23e",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/edge-workshop/dist/sensor-lab-edu-r68-edge.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-edge.test.cjs",
+        "previous_blob": null,
+        "tested_blob": "ab15dc3ae9571e1711126424fb6a596ff14e93e1",
+        "bytes": 2022,
+        "sha256": "13f3f38e22196149ad190f5d5d5ad88a7e480000afd828ec43daa3603891e66d",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/edge-workshop/tests/sensor-lab-edu-r68-edge.test.cjs.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-capture.html",
+        "previous_blob": "63be5b611d9a8aa1b40b18b77d8cb17c6410b26d",
+        "tested_blob": "d774d283477ef7dff7bc9f71be16a45b90969c92",
+        "bytes": 19154,
+        "sha256": "f191417ba0f5a6ac1bd5193bf2750a583c6c7214ff01cfbd6c011ee0e0ef655b",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/edge-workshop/dist/sensor-lab-edu-r68-capture.html.txt",
+        "mode": "100644"
+      }
+    ],
+    "change": "New independent reference-object windows, noisy distance, hysteresis, symmetric normal filter, sampled PLC and independent fast high/low qualification. Correct/duplicate/outside/missed separate. Frozen baseline, two predictions, single variable, graph, recapture. Capture nav-only link; prior capture and hysteresis behavior unchanged. Discrete 1ms cells and attribution window limitations explicit. Fixed low-rearm exact boundary during implementation.",
+    "native": {
+      "version": "22.16.0",
+      "green": {
+        "pass": 3,
+        "fail": 0
+      },
+      "parameter_combinations": 729,
+      "tap_sha256": "1583fe80122d47cca0031acc5c7c574c2f819e2ecf350873c335868157e6ea12",
+      "red": "NOT_RUN_NEW_MODULE",
+      "scope": "new workshop only; independent tick rearm and event accounting"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "exact local capture and new edge page set_content, local scripts inline; reciprocal link presence, two prediction gate, hysteresis 2/10, recapture and hidden graph",
+      "pageerrors": 0,
+      "screenshot_sha256": "987e3eac650bb6ce959567eaead606add9c2502afcd06bc3401ad1176c81532b",
+      "intercepted_https_navigation": "ERR_BLOCKED_BY_ADMINISTRATOR",
+      "windows_edge": "NOT_RUN"
+    },
+    "physical_scope": {
+      "files": 8,
+      "html_pages": 4,
+      "script_dependencies": 4,
+      "internal_directed_links": 6,
+      "scope": "phase-jitter-capture-edge local files and static internal links only",
+      "full_candidate": false,
+      "hub_hysteresis": "outside physical scope",
+      "runtime_navigation": "NOT_RUN"
+    },
+    "example": {
+      "objects": 3,
+      "default_fast_total": 12,
+      "default_duplicate": 9,
+      "hysteresis_2_total": 3,
+      "hysteresis_2_missed": 0,
+      "hysteresis_10_total": 1,
+      "hysteresis_10_missed": 2,
+      "minLow_4_total": 3,
+      "minHigh_4_total": 0
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Prioritize real physical candidate assembly and runtime. No repeat of accepted phase/jitter/capture/edge tests. Continue independently referenced industrial sensor diagnosis only where real deficiency exists."
   }
 }
