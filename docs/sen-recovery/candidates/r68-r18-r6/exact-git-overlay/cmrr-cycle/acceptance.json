@@ -461,5 +461,153 @@
       "used": 0,
       "remaining": 5
     }
+  },
+  "shield_and_legacy_integration": {
+    "status": "SHIELD_PHASOR_TARGETED_ACCEPTANCE_PASS_LEGACY_AND_CAPTURE_SCOPE_RESTORED_FULL_PRODUCT_OPEN",
+    "base_head": "8a75493afc88f46ad6041c17a9769a2e344c0ede",
+    "base_main_tree": "42bde7151a6c6eb20d70277481cfcf4b017fc66d",
+    "base_candidate_tree": "37d38bee892e29e44ae4beb63115a635bf56af79",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-shield-model.js",
+        "original_blob": "4c41453d11edb8bd45432c7e9e1bf537b493097b",
+        "tested_blob": "b6e40350c1d94e6899cdabfa224ea491c485bdaf",
+        "bytes": 2787,
+        "sha256": "a1932fd41bc3c8131858125b39e377f54327c467e2c8bbab469737b34236dbc0",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/shield-phasor/dist/sensor-lab-edu-r68-shield-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-shield.html",
+        "original_blob": "011b144f887fb1822862868835c08b2b34d240b2",
+        "tested_blob": "c80ead563a5f285a2050c665dd0ce197c5364386",
+        "bytes": 11743,
+        "sha256": "8352b554fa88c18150a5e7b673a35b37d806f7e8ba7da17c0b47314e9bde5b75",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/shield-phasor/dist/sensor-lab-edu-r68-shield.html.txt"
+      },
+      {
+        "path": "tests/sensor-lab-r68-r14-shield.test.cjs",
+        "original_blob": "81a1d7aae9ecaf75d3382b313b01ba82df5727c4",
+        "tested_blob": "ba4d63070267e90f620ea59a281c5553b371775d",
+        "bytes": 2613,
+        "sha256": "0b7aaa9545896a9923f6be8eeca7c19a58af7d9ade82e7c200e4a7796cb52b25",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/shield-phasor/tests/sensor-lab-r68-r14-shield.test.cjs.txt"
+      }
+    ],
+    "physical_scope": {
+      "prior": 282,
+      "prior_byte_equal": 282,
+      "new": 214,
+      "total": 496,
+      "new_bytes": 4584159,
+      "new_path_blob_mode_size_sha1": "a27e96d468999418b4c50867c89538561d1611f9",
+      "remote_match": true,
+      "exact_legacy_191": {
+        "bytes": 4470816,
+        "sha1": "2a152ee21f0dca36aa25dd91b9ffb2dea20aee18",
+        "source": "R44 immutable archive",
+        "archive_sha256": "c42658d8612e594a9637e5948d918fd082a8d84f8fdd6f98689ea9e256ebb858"
+      },
+      "new_original_paths": 211,
+      "improved_paths": 3
+    },
+    "historical_188": {
+      "exact": 188,
+      "missing": 0,
+      "manifest_sha256": "ab6edaecb6f4e1d33db812c31b4398b07a2c1a93363bb93dfe6d3f7461b3fc80"
+    },
+    "hub": {
+      "links": 56,
+      "physical_targets": 50,
+      "ready_r68_pages": [
+        "phase",
+        "jitter",
+        "capture",
+        "cmrr",
+        "shield",
+        "magnetic"
+      ],
+      "missing_r68_pages": [
+        "hysteresis",
+        "loop",
+        "adc",
+        "rc",
+        "noise",
+        "impedance"
+      ],
+      "remaining_known_script_dependencies": [
+        "dist/sensor-lab-edu-r57-model.js",
+        "dist/sensor-lab-edu-r57.js"
+      ],
+      "not_full_navigation": true
+    },
+    "corrections": [
+      "Separate differential and CMRR RMS contributions and signed mean-square cross term",
+      "Relative phase undefined for zero contribution",
+      "Common-scale vector addition diagram with head-to-tail leakage",
+      "Selected frequency and exact selected-topology RMS marker",
+      "Signed peak ground potential label and explicit RMS formula"
+    ],
+    "native": {
+      "version": "22.16.0",
+      "shield_red": {
+        "pass": 1,
+        "fail": 2,
+        "sha256": "428aef069f414e75190df43f567fa91ce0baecef2370cd22c35f92865c660887"
+      },
+      "shield_green": {
+        "pass": 3,
+        "fail": 0,
+        "sha256": "d5e9dac432d3788fe0dda500ae0c42db59f01dd17d0060c96d01befe57431481"
+      },
+      "capture": {
+        "pass": 1,
+        "fail": 0,
+        "cases": 48960,
+        "sha256": "97d73e8a5bb12c46b945c7e50d8243f01c0bbc57288fa253cfde8a6a987acc58"
+      },
+      "scope_contracts": {
+        "pass": 2,
+        "fail": 0,
+        "shield_sha256": "40818077deefdb37acb62f13ad435024bdeabb007fc16c63963b221a24513ffb",
+        "capture_sha256": "bd4fbaea0efbeb9c3685a4596a3a22c7f712ea99156c893ad6baaad7e054621f"
+      }
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "pass": 11,
+      "fail": 0,
+      "scope": "exact shield HTML and model inline about:blank; native navigation NOT_RUN",
+      "evidence_sha256": "bc081486ef27601ccd303724a734a5170a1c2645ad085c3aaa5e55a62580c612",
+      "screenshot_sha256": "b82ebfe6e5e687e204f32f1bb68378db65d4ce5b608cf4ff4c0719007d6b9f16"
+    },
+    "archive": {
+      "name": "DTS-SEN-R68-R18-R6-Ekranlama-ve-Tarihsel-Butunlesme.zip",
+      "file_id": "file_000000007eb481f4b8f784e37247b21c",
+      "bytes": 6977615,
+      "sha256": "b8a6ff481b940432f3ef1d014c3146c3f861a5d418d4dfe65068caedcaeb9792",
+      "crc_pass": 512,
+      "manifest_pass": 511,
+      "prior_archive_byte_equal": true,
+      "prior_archive_sha256": "ccf5686808d39a94ed893e459a24b702d9e58b89b6a7d3669bf6bec1b42a0204",
+      "prior_file_id": "file_00000000f47082108c8cf30a6f7c9cbe",
+      "full_runtime": false
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    }
   }
 }
