@@ -79,7 +79,87 @@
     "prior_queue_target": 2898,
     "prior_queue_remaining": 154,
     "queue_membership_of_three": "NOT_ESTABLISHED; count unchanged",
-    "energy37r5_r9": "NOT_MATERIALIZED_THIS_TURN"
+    "energy37r5_r9": {
+      "status": "PHYSICAL_EXACT_10_OF_10",
+      "modules_bytes": 117805,
+      "tests_bytes": 33280,
+      "total_bytes": 151085,
+      "files": [
+        {
+          "path": "dist/energy37r5-control.js",
+          "bytes": 19302,
+          "blob": "89d25216a1bc95f2319d9511d8ae3f220516638d",
+          "sha256": "f8070f1bb384481c974f2fcbb929f9d391b6cc1c68b7bb8f180eeb242e58c991"
+        },
+        {
+          "path": "dist/energy37r6-measure.js",
+          "bytes": 20859,
+          "blob": "cd558b5668517943f4ebbf4732982a50aafa7dc8",
+          "sha256": "08bd26eb150c2f67569bdde04f0481883fb13aaf6dd871483a52704024466f47"
+        },
+        {
+          "path": "dist/energy37r7-adc.js",
+          "bytes": 25265,
+          "blob": "0cacc5b6624c42242b90e561f1276cc790c0452e",
+          "sha256": "eedf30ea5f3cb835c34b822ef9cebef87c75cbf335886275b60bcd76ecb15c3e"
+        },
+        {
+          "path": "dist/energy37r8-clock.js",
+          "bytes": 32055,
+          "blob": "0b6f8c4480ce0312e23e845a10015092c5ba06e0",
+          "sha256": "4d193cb5034cb747f97735a7862463c01a52ab76af5345fdd2910d33e3023c81"
+        },
+        {
+          "path": "dist/energy37r9-scan.js",
+          "bytes": 20324,
+          "blob": "85135fbd7c064bc0b4aeaca9e621de834e2af71d",
+          "sha256": "1c0ae3b4dc96b12e4ea78bbc634bfb689ccd749e762c90f97ecb498aadd37a8c"
+        },
+        {
+          "path": "tests/dts-energy37r5-control.test.cjs",
+          "bytes": 7177,
+          "blob": "2b1f9e3e40b68ba8c119b44d5de07a75b0873bef",
+          "sha256": "c09d2b11a79df50c2d4d3e4dbb565c94485b1167ee9d97f3980c2ee2475bf978"
+        },
+        {
+          "path": "tests/dts-energy37r6-measure.test.cjs",
+          "bytes": 6475,
+          "blob": "09179de3f7788bb87fa48ecb147dcc0424fa4a17",
+          "sha256": "e4ae1c9d4c4880809fb9c8f689241257ea6620a525de94f7e4c439177e01f692"
+        },
+        {
+          "path": "tests/dts-energy37r7-adc.test.cjs",
+          "bytes": 5867,
+          "blob": "15e8d6823106639c4f20449a06a4130b978feeb4",
+          "sha256": "93a2b4accbe0af5af6cd13da873ea0f4c81f21c0ff36d901a12af16a22b534fd"
+        },
+        {
+          "path": "tests/dts-energy37r8-clock.test.cjs",
+          "bytes": 7393,
+          "blob": "e494043f4899287a216450ddffa5fe4370aa655a",
+          "sha256": "459b33df44e445a4aedaf8e1538f5ab20b3212695fe8ff8f8c1d8e979eaf9a04"
+        },
+        {
+          "path": "tests/dts-energy37r9-scan.test.cjs",
+          "bytes": 6368,
+          "blob": "8fe1f388c8053b4b823ef16d49b35c51596aad5b",
+          "sha256": "139ed4de987109fb12d5fc4fbbd955b823c24842763394be33becdaeb8cd8a25"
+        }
+      ],
+      "full_same_directory_dashboard": "NOT_VERIFIED",
+      "prior_queue_count_unchanged": "membership not reconciled",
+      "native_tests": "NOT_RUN"
+    },
+    "incremental_zip": {
+      "name": "DTS-SEN-R68-R18-R6-CMRR-Energy37-R5-R9-Artimli.zip",
+      "bytes": 77787,
+      "sha256": "860796d6e61694ba60c2874101eb3e28e027f60e6d5f64ee540b33dfc4341795",
+      "file_id": "file_00000000acf481f994e929c3cba575e0",
+      "entries": 21,
+      "crc_pass": 21,
+      "manifest_sha256_pass": 20,
+      "full_product": false
+    }
   },
   "full_acceptance": {
     "dashboard": "NOT_RUN",
