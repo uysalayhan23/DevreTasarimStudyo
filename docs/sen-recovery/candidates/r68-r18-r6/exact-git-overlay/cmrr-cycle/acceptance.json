@@ -1028,5 +1028,71 @@
       "remaining": 5
     },
     "next": "Preserve verified 12 R68 experiments and static SEN closure. Reconcile historical physical queue membership, assemble actual full candidate runtime and required targeted/full acceptance gates. Continue useful pedagogical product improvements; do not repeat already accepted source recovery or same narrow tests."
+  },
+  "phase_workshop_integration": {
+    "status": "TARGETED_PRODUCT_CANDIDATE_PASS_FULL_ACCEPTANCE_OPEN",
+    "base_head": "0617b30828765c5a847a5c584501bfafbe6f6784",
+    "base_main_tree": "e8dd4d1e72e4d3d30692954a763f4bcef89fbd53",
+    "base_candidate_tree": "0780a3d137cefb80d770789debd1953d2b25d86b",
+    "base_candidate_count": 2993,
+    "original_phase_blob_verified_local": true,
+    "source_archive_materialize": "NOT_VISIBLE; exact original phase source recovered from Git blob and local git hash-object matched",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-phase.html",
+        "previous_blob": "8890b6a337a1ab763e6b56c29c725442c83959a1",
+        "tested_blob": "c0355124b794d3b880594d2bff0c817e8fa86b80",
+        "bytes": 11644,
+        "sha256": "48e8e0587acb3b9183b5e98360f9bc3557ae63f406b6d76a1ffd4eb0e743fa50",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/phase-workshop/dist/sensor-lab-edu-r68-phase.html.txt",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-phase-workshop.test.cjs",
+        "previous_blob": null,
+        "tested_blob": "2c3d69c8335d65478d0a48828ffd5ba367cf8eec",
+        "bytes": 2041,
+        "sha256": "05681b8f29f2a783cbf49b956713feca703106ffee7340ef0e3e94c266fb04d0",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/phase-workshop/tests/sensor-lab-edu-r68-phase-workshop.test.cjs.txt",
+        "mode": "100644"
+      }
+    ],
+    "change": "Existing phase animation and model retained; frozen baseline, four one-variable interventions, prediction gate, measured comparison, analytical scan/speed/width bounds, counterexample phase and separate no-pulse/phase-loss diagnostics",
+    "native": {
+      "version": "22.16.0",
+      "red": {
+        "pass": 0,
+        "fail": 3
+      },
+      "green": {
+        "pass": 3,
+        "fail": 0
+      },
+      "scope": "new workshop only"
+    },
+    "browser": {
+      "version": "144.0.7559.96",
+      "scope": "about:blank set_content exact HTML; prediction gate, measurement, immutable baseline, fault diagnosis, invalid value, recapture; no page errors",
+      "file_navigation": "BLOCKED_BY_ADMINISTRATOR",
+      "windows_edge": "NOT_RUN"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    },
+    "next": "Use exact candidate tree and passive sources; recover full physical candidate, no repeated source restoration or completed tests."
   }
 }
