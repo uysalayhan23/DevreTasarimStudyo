@@ -609,5 +609,209 @@
       "used": 0,
       "remaining": 5
     }
+  },
+  "hysteresis_r57_integration": {
+    "status": "TARGETED_PEDAGOGICAL_IMPROVEMENT_PASS_PARTIAL_INTEGRATION_FULL_RELEASE_OPEN",
+    "base_head": "f13a9087f61680ab1656e6fa0a844a224ed4c58c",
+    "base_main_tree": "fdf54571547254df8d187aafce1e2969e55e4e2a",
+    "base_candidate_tree": "3cf78f31e5567a13c73c246caee6c4b116fd8c9a",
+    "sources": [
+      {
+        "path": "dist/sensor-lab-edu-r68-hysteresis-model.js",
+        "original_blob": "9696a89d92d4c42313a5adcf1815c6d3bc4774f6",
+        "tested_blob": "71674058e0632e5261f46a9b8831fce5f397cdb1",
+        "bytes": 1989,
+        "sha256": "3807d62a817190c89f87c079ca357a3e215559fc2b83ea6712e5d64791e2abdc",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/hysteresis-memory/dist/sensor-lab-edu-r68-hysteresis-model.js.txt"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-hysteresis.html",
+        "original_blob": "c0e5915568596987db9c41fbe9cf1a6e900005ff",
+        "tested_blob": "2c04620af8ffff5d4c731705b6f751050f12dbba",
+        "bytes": 12302,
+        "sha256": "3aa4b93ba0b58b9ba67de075bae3c91f773cb74b436f0dbfcfd4dece62188848",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/hysteresis-memory/dist/sensor-lab-edu-r68-hysteresis.html.txt"
+      },
+      {
+        "path": "tests/sensor-lab-edu-r68-hysteresis.test.cjs",
+        "original_blob": "c5b99c437c37721817869cfb2deefab534341f76",
+        "tested_blob": "d43436d66056694df0dcf8f84235fe1eb23fc6fb",
+        "bytes": 3990,
+        "sha256": "8192fcc6bd8827ef8125c8965cb646e9dda5609f12670f1a9a7ad7f544590c4c",
+        "passive_path": "docs/sen-recovery/candidates/r68-r18-r6/exact-git-overlay/hysteresis-memory/tests/sensor-lab-edu-r68-hysteresis.test.cjs.txt"
+      }
+    ],
+    "physical_exact_restored": [
+      {
+        "path": "dist/sensor-lab-edu-r57-model.js",
+        "sha": "7ac318c65a5f6d3b8d14fb1fd6e66e1745aee8d6",
+        "size": 11911,
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r57.js",
+        "sha": "73253fb047dc42a2d62302bed610d1a84f480e93",
+        "size": 10077,
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-impedance-model.js",
+        "sha": "ba6ebbfc5767a2c0fb193f6de6ad62725fbda965",
+        "size": 2632,
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-impedance.html",
+        "sha": "b3a4d170157d5f7b2257a87cf122e91d39ddf071",
+        "size": 9170,
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-rc-model.js",
+        "sha": "07f0a08c014c570465bf0a8dfdb1915cdb1166ed",
+        "size": 1994,
+        "mode": "100644"
+      },
+      {
+        "path": "dist/sensor-lab-edu-r68-rc.html",
+        "sha": "1c109322551f5cc614a26b9b54323691826586a4",
+        "size": 12801,
+        "mode": "100644"
+      },
+      {
+        "path": "tests/sensor-lab-r68-r13-impedance.test.cjs",
+        "sha": "34efabcbe824b431aaa3bf35b08beb7b6224e653",
+        "size": 2597,
+        "mode": "100644"
+      }
+    ],
+    "physical_scope": {
+      "prior": 496,
+      "prior_byte_equal": 496,
+      "new": 10,
+      "total": 506,
+      "new_bytes": 69463,
+      "new_path_blob_mode_size_sha1": "ed46c455bd3020a517924e240f6936e7e41c1cd8"
+    },
+    "pedagogical_requirement": {
+      "user_reaffirmed": "devam et ve pedagojik yaklaşımdan şaşma.",
+      "method": [
+        "Önce amaç ve fiziksel neden",
+        "Tahmin",
+        "Aynı koşullarda tek değişkenli deney ve karşılaştırma",
+        "Gerçek hesaplanmış ölçümü oku",
+        "Sonucu neden-sonuç ilişkisiyle açıkla",
+        "Model varsayımı ve gerçek donanım sınırlarını ayır"
+      ],
+      "acceptance": "Do not replace teaching with report/test-only work; technically and pedagogically correct, readable explanations, meaningful animation, no unsupported full PASS"
+    },
+    "corrections": [
+      "Same fixed distance, opposite settled initial states inside strict hysteresis band",
+      "Initial state applied to sensor, filter and held PLC image before t=0; no fictitious rising edge",
+      "Explicit memory presets, control and explanation; release delay preserved"
+    ],
+    "native": {
+      "hysteresis_red": {
+        "pass": 1,
+        "fail": 2,
+        "sha256": "2396ed06aabe54038ddfa2c18c50a4baa885cc083ce5ce55cb4cda12c21f08b8"
+      },
+      "hysteresis_green": {
+        "pass": 3,
+        "fail": 0,
+        "sha256": "c84cf5ba111432aa1853172196156549c5ec91cadb5526945baec2cd64ffd086"
+      },
+      "impedance": {
+        "pass": 2,
+        "fail": 0,
+        "sha256": "7ee8fc556507f95a72fcfb3670add2d8e79df911ce63b21a93ccce15b5214898"
+      },
+      "rc": {
+        "pass": 1,
+        "fail": 0,
+        "sha256": "5040d379f74d137ff50dbb885e98a211cf92dd95081e085b5d5fad8c4a96b89a"
+      },
+      "new_integration": {
+        "pass": 3,
+        "fail": 0,
+        "sha256": [
+          "646be38cc523de4403d72a88b1fb85ecb7f8eb1ca56dc1a1d431fb75842e60bf",
+          "1a5bfe32a8174f5797ce05031f29e2a442c717a04e3a5180bcc54e56aaa0310c",
+          "049f1c1e0569c7e4af01f287493c49a52a5307a380874fc10f4c7f0894773aaf"
+        ]
+      },
+      "r57_variants": {
+        "lessons": 9,
+        "variants": 18,
+        "sha256": "a1d81cd0f07f345eda26d9c8a83437f9c84a94fae2ac0e395860823bc147c4ef"
+      }
+    },
+    "browser": {
+      "hysteresis_inline": 10,
+      "r57_pages_inline": 3,
+      "native_navigation": "NOT_RUN",
+      "hysteresis_sha256": "bcaad227d49714da597ff5b6e63f4f0f7c1c378e1fccb12f115f18dea5367f8f",
+      "r57_sha256": "92990e8259dc3cc703d4a89b6cbc43cd32a0632ce2bbe13d4b59ba463aad83ac",
+      "screenshot_sha256": "c080a367f363d8727f6edfe86dc644fdb95d35a1169a1bbf077b012c2ed88617"
+    },
+    "hub": {
+      "links": 56,
+      "physical_targets": 53,
+      "ready_r68_pages": [
+        "phase",
+        "jitter",
+        "capture",
+        "hysteresis",
+        "rc",
+        "cmrr",
+        "impedance",
+        "shield",
+        "magnetic"
+      ],
+      "missing_r68_pages": [
+        "loop",
+        "adc",
+        "noise"
+      ],
+      "r57_dependencies_present": true,
+      "missing_sen_html_local_refs": [
+        "sensor-lab-edu-r68-adc.html",
+        "sensor-lab-edu-r68-loop.html",
+        "sensor-lab-edu-r68-noise.html"
+      ],
+      "not_full_navigation": true
+    },
+    "archive": {
+      "name": "DTS-SEN-R68-R18-R6-Histerezis-R57-Butunlesme.zip",
+      "bytes": 10018668,
+      "sha256": "1efc36277b23f38e8f4b7dcaf4c13f3e7f6b146f7d2bd11c23043bc5f81a31fb",
+      "crc_pass": 527,
+      "manifest_pass": 526,
+      "prior_archive_byte_equal": true,
+      "prior_sha256": "b8a6ff481b940432f3ef1d014c3146c3f861a5d418d4dfe65068caedcaeb9792",
+      "prior_file_id": "file_0000000065dc81f4bfccd10ddefdaf54",
+      "full_runtime": false
+    },
+    "historical_188": {
+      "exact": 188,
+      "missing": 0
+    },
+    "historical_queue": {
+      "verified": 2744,
+      "target": 2898,
+      "open": 154,
+      "unchanged": "membership not reconciled"
+    },
+    "full_acceptance": {
+      "runtime": "NOT_RUN",
+      "full_regression": "NOT_RUN",
+      "windows_edge_file": "NOT_RUN",
+      "active_release": "UNCHANGED"
+    },
+    "actions": {
+      "authorized": 5,
+      "used": 0,
+      "remaining": 5
+    }
   }
 }
