@@ -28,5 +28,5 @@ function validateCatalog(c){
 
 function bookTopics(c,bookId){const e=validateCatalog(c);if(e.length)throw new Error(e.join(";"));return c.topics.filter(t=>t.bookId===bookId).slice().sort((a,b)=>a.order[0]-b.order[0]||a.order[1]-b.order[1]||a.order[2]-b.order[2])}
 
-function courseGrades(c,familyId){const e=validateCatalog(c);if(e.length)throw new Error(e.join(";"));return [9,10,11,12].map(grade=>({grade,books:c.books.filter(b=>b.grade===grade&&b.familyId===familyId).map(b=>({book:b,topics:bookTopics(c,b.id)}))}))}
+function courseGrades(c,familyId){const e=validateCatalog(c);if(e.length)throw new Error(e.join(";"));return [9,10,11,12].map(grade=>({grade,books:c.books.filter(b=>(Array.isArray(b.applicableGrades)?b.applicableGrades.includes(grade):b.grade===grade)&&b.familyId===familyId).map(b=>({book:b,topics:bookTopics(c,b.id)}))}))}
 module.exports={validateCatalog,bookTopics,courseGrades};
