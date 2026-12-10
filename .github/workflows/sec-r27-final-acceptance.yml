@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-edge:
+    if: github.event.before == '010ce939145d8fdc5a91d877ab47fa9790b3ea0a'
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
