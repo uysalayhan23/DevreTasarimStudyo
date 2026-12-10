@@ -27,8 +27,8 @@ jobs:
           $tree = git rev-parse "$($env:GITHUB_SHA):$candidate"
           if ($LASTEXITCODE -ne 0 -or $tree -ne 'b401414b034498fc1ff986d6b22621ed050e07ca') { throw "Unexpected candidate tree: $tree" }
           New-Item -ItemType Directory -Path evidence -Force | Out-Null
-          git archive --format=zip -o evidence/SEN-Runtime-Candidate.zip "$($env:GITHUB_SHA):$candidate"
-          if ($LASTEXITCODE -ne 0) { throw 'Git archive failed' }
+          python docs/dts-recovery/candidates/sen-final-acceptance/pack_raw_git.py "$tree" evidence/SEN-Runtime-Candidate.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Raw Git blob archive failed' }
           Get-FileHash evidence/SEN-Runtime-Candidate.zip -Algorithm SHA256
       - name: Real Windows Edge offline file acceptance and screenshots
         shell: pwsh
