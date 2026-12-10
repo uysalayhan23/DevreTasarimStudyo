@@ -12,7 +12,7 @@ async function check(name,fn){try{await fn();results.push({name,pass:true});cons
 async function main(){
  assert.equal(os.platform(),'win32');
  assert.equal(git('rev-parse','HEAD:'+prefix).toString().trim(),tree);
- const records=git('ls-tree','-r','-z',tree).toString('utf8').split('\0').filter(Boolean);
+ const records=git('ls-tree','--full-tree','-r','-z',tree).toString('utf8').split('\0').filter(Boolean);
  assert.equal(records.length,53);
  for(const entry of records){const [meta,name]=entry.split('\t'),[mode,type,blob]=meta.split(' ');assert.equal(mode,'100644');assert.equal(type,'blob');assert(!name.includes('..'));const b=git('cat-file','blob',blob);assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),blob);const dest=path.join(runtime,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,b);files.push({name,blob,bytes:b.length,sha256:sha(b)})}
  assert.equal(files.reduce((n,x)=>n+x.bytes,0),641872);
