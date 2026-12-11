@@ -73,13 +73,36 @@ rem Browser paths can contain "(x86)" and the index path can contain "(1)".
 rem Do not expand either variable inside a parenthesized IF block.
 if not defined BROWSER goto :try_default_html
 echo Tarayici dogrudan baslatiliyor: "%BROWSER%"
+for %%I in ("%BROWSER%") do set "BROWSER_NAME=%%~nxI"
+if /I "%BROWSER_NAME%"=="msedge.exe" goto :chromium_launch
+if /I "%BROWSER_NAME%"=="chrome.exe" goto :chromium_launch
 start "" "%BROWSER%" --new-window "%INDEX%"
+goto :check_direct_launch
+
+:chromium_launch
+rem Avoid first-run and default-browser prompts; keep the normal browser profile.
+start "" "%BROWSER%" --no-first-run --no-default-browser-check --disable-background-mode --new-window "%INDEX%"
+:check_direct_launch
 if errorlevel 1 goto :direct_launch_failed
 call :confirm_browser_window
 if not errorlevel 1 exit /b 0
 
 :direct_launch_failed
 echo UYARI: Tarayici baslatma hatasi veya DTS penceresi dogrulanamadi.
+rem A locked or uninitialized Chromium profile can prevent a real window.
+rem Do not delete, reset, or migrate the user's existing browser data.
+if /I "%BROWSER_NAME%"=="msedge.exe" goto :isolated_chromium
+if /I "%BROWSER_NAME%"=="chrome.exe" goto :isolated_chromium
+goto :try_default_html
+
+:isolated_chromium
+set "DTS_PROFILE=%LocalAppData%\DTS\R60-%BROWSER_NAME%"
+echo Yedek DTS profili kullaniliyor: "%DTS_PROFILE%"
+echo Normal tarayici taslaklari bu profilde gorunmeyebilir; kayitli dosyalar korunur.
+start "" "%BROWSER%" --user-data-dir="%DTS_PROFILE%" --no-first-run --no-default-browser-check --disable-background-mode --new-window "%INDEX%"
+if errorlevel 1 goto :try_default_html
+call :confirm_browser_window
+if not errorlevel 1 exit /b 0
 
 :try_default_html
 

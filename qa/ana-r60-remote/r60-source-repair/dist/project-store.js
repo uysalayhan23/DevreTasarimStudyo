@@ -323,7 +323,19 @@
     async function permission(handle,mode='read',request=false){
       if(!handle?.queryPermission)return true;
       // Request directly in the user gesture; querying first adds an async hop.
-      if(request&&typeof handle.requestPermission==='function')return await handle.requestPermission({mode})==='granted';
+      if(request&&typeof handle.requestPermission==='function'){
+        // A browser permission bubble can remain unresolved. Bound the permission
+        // phase only, never an actual file write. Late grants cannot resume Save.
+        const pending=handle.requestPermission({mode});
+        if(mode!=='readwrite')return await pending==='granted';
+        let timer;
+        try{
+          const result=await Promise.race([pending,new Promise((_,reject)=>{
+            timer=env.setTimeout(()=>reject(Error('Dosya yazma izni zamanında yanıtlanmadı. Tarayıcı izin penceresini kapatın; Kaydet ile yeniden deneyin veya Farklı Kaydet ile yeni bir kopya oluşturun.')),30000);
+          })]);
+          return result==='granted';
+        }finally{if(timer!=null)env.clearTimeout(timer)}
+      }
       return await handle.queryPermission({mode})==='granted';
     }
     async function restoreFolder(){
