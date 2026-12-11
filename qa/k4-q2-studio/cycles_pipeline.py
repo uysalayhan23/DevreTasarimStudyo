@@ -117,9 +117,26 @@ def render(work,key):
     bpy.context.view_layer.update();xy={}
     for name,pos in m['labels'].items():
         c=world_to_camera_view(scene,cam,Vector(pos));need(0<c.x<1 and 0<c.y<1,key+' label outside image');xy[name]=[float(c.x*W),float((1-c.y)*H)]
-    scene.render.filepath=str((work/(key+'.png')).resolve());bpy.ops.render.render(write_still=True)
-    path=work/(key+'.png');need(path.is_file() and path.stat().st_size>1000,'render missing')
-    put(work/(key+'-cycles.json'),{'engine':scene.render.engine,'blender':bpy.app.version_string,'resolution':[W,H],'samples_max':scene.cycles.samples,'adaptive_threshold':scene.cycles.adaptive_threshold,'denoise':scene.cycles.use_denoising,'labels':xy,'png_sha256':sha(path.read_bytes()),'mesh_npz_sha256':sha((work/(key+'.npz')).read_bytes()),'geometry_status':'unchanged instructional mesh; ABB nominal dimensions only; not original vendor CAD or measured material'})
+    path=work/(key+'.png');scene.render.filepath=str(path.resolve())
+    denoise_fallback=False
+    print('CYCLES RENDER START',key,bpy.app.version_string,flush=True)
+    try:
+        result=bpy.ops.render.render(write_still=True)
+    except RuntimeError as exc:
+        if 'Build without OpenImageDenoiser' not in str(exc):
+            raise
+        # Debian/Ubuntu Blender can have Cycles but lack the OIDN backend.
+        # Preserve native light transport; compensate with more samples.
+        denoise_fallback=True
+        scene.cycles.use_denoising=False
+        scene.cycles.samples=96
+        scene.cycles.adaptive_threshold=.02
+        scene.cycles.adaptive_min_samples=16
+        print('OIDN unavailable; native Cycles sampling fallback',key,flush=True)
+        result=bpy.ops.render.render(write_still=True)
+    need('FINISHED' in result and path.is_file() and path.stat().st_size>1000,'render missing or incomplete')
+    print('CYCLES RENDER COMPLETE',key,sha(path.read_bytes()),flush=True)
+    put(work/(key+'-cycles.json'),{'engine':scene.render.engine,'blender':bpy.app.version_string,'resolution':[W,H],'samples_max':scene.cycles.samples,'adaptive_threshold':scene.cycles.adaptive_threshold,'denoise':scene.cycles.use_denoising,'denoise_fallback':denoise_fallback,'labels':xy,'png_sha256':sha(path.read_bytes()),'mesh_npz_sha256':sha((work/(key+'.npz')).read_bytes()),'geometry_status':'unchanged instructional mesh; ABB nominal dimensions only; not original vendor CAD or measured material'})
 
 def integrate(product,work,out):
     from PIL import Image,ImageDraw,ImageFont
