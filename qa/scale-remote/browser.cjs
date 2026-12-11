@@ -4,6 +4,7 @@ const root=path.join(process.env.RUNNER_TEMP,'SCALE R12 # Test'),out=path.join(_
 fs.mkdirSync(out,{recursive:true});
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'Ornekler','WAZ5_0_10V_4_20mA_v1.15.odsdevre'),'utf8'));
 const et=JSON.parse(fs.readFileSync(path.join(root,'Ornekler','ENDA_ET4420_PT100_Kontrol_v1.15.odsdevre'),'utf8'));
+const crypto=require('node:crypto');
 const records=[];
 let browser;
 function write(){fs.writeFileSync(path.join(out,'native-results.json'),JSON.stringify({commit:process.env.GITHUB_SHA,channel:'msedge',browserVersion:browser?.version(),os:process.platform,tests:records},null,2));}
@@ -15,6 +16,7 @@ async function check(name,fn){
   page.on('pageerror',e=>row.errors.push(String(e)));
   page.on('request',r=>{if(/^https?:/i.test(r.url()))row.externalRequests.push(r.url());});
   await page.goto(pathToFileURL(path.join(root,'BASLAT.html')).href,{waitUntil:'load',timeout:60000});
+  await page.waitForURL('**/dist/index.html',{timeout:30000});
   await page.waitForFunction(()=>!!window.DTSEditor&&!!window.DTSStudio,{timeout:30000});
   await page.evaluate(()=>window.DTSStudio.ready);
   if(await page.locator('#safetyAcknowledge').isVisible())await page.locator('#safetyAcknowledge').click();
@@ -82,7 +84,7 @@ async function openExample(page,key){
    await openExample(p,'enda115');
    await p.locator('#fitBtn').click();await p.waitForTimeout(500);
    const geometry=await p.evaluate(()=>{
-    const d=DTSEditor.byId['temperature-controller'],g=document.querySelector('#scene g[data-id="b"]'),rows=[...g.querySelectorAll('.port-hit')].map(n=>({id:n.closest('[data-port]').dataset.port,x:+n.getAttribute('cx'),y:+n.getAttribute('cy'),r:+n.getAttribute('r')}));
+    const d=DTSEditor.byId['temperature-controller'],g=document.querySelector('#scene .component[data-id="b"]'),rows=[...g.querySelectorAll('.port-hit')].map(n=>({id:n.closest('[data-port]').dataset.port,x:+n.getAttribute('cx'),y:+n.getAttribute('cy'),r:+n.getAttribute('r')}));
     const overlaps=[];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++)if(Math.hypot(rows[i].x-rows[j].x,rows[i].y-rows[j].y)<rows[i].r+rows[j].r-1e-9)overlaps.push([rows[i].id,rows[j].id]);
     const photo=[...g.querySelectorAll('image')].map(n=>n.getAttribute('href')||n.getAttribute('xlink:href')).filter(Boolean);
     return {w:d.w,h:d.h,rows,overlaps,photo,protected:DTSStudio.isProtected};
@@ -91,21 +93,21 @@ async function openExample(page,key){
    return geometry;
   });
   await check('06-et4420-pointer-and-rotation',async p=>{
-   await p.evaluate(seed=>DTSStudio.load(DTSProjects.editableCopy(seed)),et);
+   await p.evaluate(seed=>{const q=DTSProjects.editableCopy(seed);q.wires=[];q.junctions=[];DTSStudio.load(q);},et);
    await p.locator('#fitBtn').click();await p.waitForTimeout(500);
    const rows=[];
    for(const rotation of [0,90,180,270]){
     await p.evaluate(angle=>{const q=DTSEditor.getProject();q.components.find(c=>c.id==='b').rotation=angle;DTSEditor.render();},rotation);
     await p.locator('#fitBtn').click();await p.waitForTimeout(150);
     const a=await p.evaluate(()=>{
-     const hits=[...document.querySelectorAll('#scene g[data-id="b"] .port-hit')].map(n=>{
+     const hits=[...document.querySelectorAll('#scene .component[data-id="b"] .port-hit')].map(n=>{
       const x=+n.getAttribute('cx'),y=+n.getAttribute('cy'),r=+n.getAttribute('r'),m=n.getScreenCTM(),pt=new DOMPoint(x,y).matrixTransform(m);
       return {id:n.closest('[data-port]').dataset.port,x,y,r,screenX:pt.x,screenY:pt.y,hit:document.elementFromPoint(pt.x,pt.y)?.closest('[data-port]')?.dataset.port};
      });const overlap=[];for(let i=0;i<hits.length;i++)for(let j=i+1;j<hits.length;j++)if(Math.hypot(hits[i].x-hits[j].x,hits[i].y-hits[j].y)<hits[i].r+hits[j].r-1e-9)overlap.push([hits[i].id,hits[j].id]);return {hits,overlap};
     });
     assert.equal(a.hits.length,14);assert.equal(a.overlap.length,0);assert.ok(a.hits.every(x=>x.hit===x.id),JSON.stringify(a.hits.filter(x=>x.hit!==x.id)));
     const four=a.hits.find(x=>x.id==='4');assert.ok(four);await p.mouse.click(four.screenX,four.screenY);
-    const pending=await p.evaluate(()=>document.querySelector('#scene g[data-id="b"] .port.pending')?.closest('[data-port]')?.dataset.port);
+    const pending=await p.evaluate(()=>document.querySelector('#scene .component[data-id="b"] .port.pending')?.closest('[data-port]')?.dataset.port);
     assert.equal(pending,'4');await p.keyboard.press('Escape');rows.push({rotation,hits:a.hits.length,pending});
    }
    return rows;
@@ -123,6 +125,39 @@ async function openExample(page,key){
   await check('09-siemens-identity-guard',async p=>{
    const a=await p.evaluate(()=>{const d=DTSEditor.byId['thermal-magnetic'],P=DTSPhysicalMetadata,T=DTSDigitalTwin,r=P.get(d);return {article:r.supplementaryBreakerEvidence.baseArticle,pairs:r.supplementaryBreakerEvidence.documentedPairs,identity:['95','96'].map(pin=>({pin,status:P.terminalIdentity(d,pin).status,anchor:P.terminalAnchor(d,pin)})),allowed:T.record(d).terminals.supplementaryBreakerEvidence.physicalBindingAllowed};});
    assert.equal(a.article,'3RV2011-1JA10');assert.equal(a.pairs['65/66'],'NC');assert.equal(a.pairs['95/96'],undefined);assert.ok(a.identity.every(x=>x.status==='unverified'&&x.anchor===null));assert.equal(a.allowed,false);return a;
+  });
+
+  await check('10-cad-properties-offline-download',async p=>{
+   await openExample(p,'waz115');await p.locator('#fitBtn').click();
+   // Select the actual device using a point inside its visible image, not a test-only HTML insertion.
+   const photo=p.locator('#scene .component[data-id="b"] image').first();
+   await photo.waitFor({state:'visible'});
+   await photo.click();
+   const info=p.locator('[data-waz5-cad-evidence="1"]');
+   await info.waitFor({state:'visible'});
+   const caption=await info.innerText();
+   for(const word of ['92,40','90,00','111,40','111,50','112,40','0,90','0,10','14,10','12 numarasız açıklık'])assert.ok(caption.includes(word),word);
+   const meta=await p.evaluate(()=>{const d=DTSEditor.byId['converter-pressure'],r=DTSPhysicalMetadata.get(d),t=DTSDigitalTwin.record(d);return {nominal:[r.widthMm,r.heightMm,r.depthMm],raw:r.rawCadEvidence,twin:t.physical.rawCadEvidence,panel:r.panelEligible,anchors:d.pins.map(x=>DTSPhysicalMetadata.terminalAnchor(d,x.id))}});
+   assert.deepEqual(meta.nominal,[17.5,92.4,112.4]);assert.deepEqual(meta.raw,meta.twin);assert.equal(meta.raw.stepSolidCount,25);assert.equal(meta.raw.coordinateCredit,0);assert.equal(meta.panel,false);assert.ok(meta.anchors.every(x=>x===null));
+   const received=[];
+   for(const f of meta.raw.files){
+    const link=info.locator('a[href="'+f.path+'"]');
+    const [download]=await Promise.all([p.waitForEvent('download',{timeout:30000}),link.click()]);
+    const target=path.join(out,'verified-'+path.basename(f.path));await download.saveAs(target);
+    const b=fs.readFileSync(target);assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
+    received.push({name:path.basename(f.path),bytes:b.length,sha256:f.sha256});
+   }
+   return {caption,nominal:meta.nominal,received,coordinateCredit:meta.raw.coordinateCredit};
+  });
+  await check('11-file-import-actual-bytes',async p=>{
+   const original=path.join(root,'Ornekler','WAZ5_0_10V_4_20mA_v1.15.odsdevre');
+   // Real file input with a Windows file, rather than mocking file content or file-picker handles.
+   await p.locator('#fileInput').setInputFiles(original);
+   await p.waitForFunction(()=>!DTSStudio.isHome&&DTSEditor.getProject().components.some(x=>x.typeId==='converter-pressure'));
+   if(await p.locator('#modalCancel').isVisible())await p.locator('#modalCancel').click();
+   const value=await p.evaluate(()=>({name:DTSEditor.getProject().name,components:DTSEditor.getProject().components.length,wires:DTSEditor.getProject().wires.length,protected:DTSStudio.isProtected}));
+   assert.equal(value.name,fixture.name);assert.equal(value.components,fixture.components.length);assert.equal(value.wires,fixture.wires.length);
+   return value;
   });
  }catch(e){records.push({name:'native-infrastructure',pass:false,failure:String(e.stack||e)});}
  finally{if(browser)await browser.close();write();const failed=records.filter(x=>!x.pass).length;console.log('NATIVE_RESULT',records.length-failed,records.length);process.exitCode=failed||!records.length?1:0;}

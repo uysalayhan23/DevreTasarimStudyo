@@ -1,4 +1,4 @@
-name: SCALE-01 R12 one authorized Windows Edge and CAD acceptance
+name: SCALE-01 R12 exact final CAD Windows Edge acceptance
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-edge-cad:
-    if: github.event.before == 'b10bd075b9df273dc0f51e2c5173816ccfce7d98'
+    if: github.event.before == 'a96ef7454c98290692b90afa14accb89c5f261e7'
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -22,17 +22,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify and materialize byte-exact 765-file runtime
+      - name: Materialize and verify exact final 769-file CAD runtime
         shell: pwsh
         run: |
-          python prepare.py prepare
+          python prepare.py
           exit $LASTEXITCODE
-      - name: Acquire original manufacturer STEP and DXF
-        if: always()
-        shell: pwsh
-        run: |
-          python prepare.py cad
-          if ($LASTEXITCODE -ne 0) { Write-Warning 'At least one manufacturer CAD acquisition did not succeed; evidence preserved.' }
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -52,6 +46,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Select-String -Path evidence/launcher.txt -Pattern 'DTS_LAUNCHER_SMOKE_OK' -Quiet)) { throw 'Missing launcher success marker' }
       - name: Actual offline Windows Edge native acceptance
+        if: success()
         shell: pwsh
         run: |
           node browser.cjs
@@ -60,7 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: SCALE-R12-Windows-Edge-CAD-Evidence
+          name: SCALE-R12-Final-CAD-Windows-Edge
           path: qa/scale-remote/evidence/**
           if-no-files-found: warn
           retention-days: 14
