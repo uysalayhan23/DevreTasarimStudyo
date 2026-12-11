@@ -1,4 +1,4 @@
-name: ANA R60 exact repaired candidate final two Windows gates
+name: ANA R60 bounded permission and Chromium startup acceptance
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   native:
-    if: github.event.before == '80384fc952cbbfd40adac2f4fea7ea9128005ad6'
+    if: github.event.before == '624b7033d22c43f2f49884bd067e8371685f4781'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -25,8 +25,8 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $files=@{
-            'BASLAT.bat'='e3200a9e31e3785906a6871eded8d7620d4c8d7226040c97a75ec479ef305894'
-            'dist/project-store.js'='b981876fed512c9fde2670cca095f03e08d70ae763d27baeaf6eec41193cb3e9'
+            'BASLAT.bat'='eb685044b420e65117f678ea3b1e708b27818c67fb7ac90ff9beeb2c10f0b70a'
+            'dist/project-store.js'='57830c7cfb9544d41900cd5364b131685cda77e917f44b8ea67cc2bebdcc1945'
             'dist/studio.js'='81578ef2cc6b30b9086ab8aac687d7b98694221053921f68919d7f81aa1cb4a2'
           }
           New-Item -ItemType Directory -Force native-evidence | Out-Null
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ANA-R60-Exact-Repair-Final-Two
+          name: ANA-R60-Bounded-Permission-Startup
           path: native-evidence/
           if-no-files-found: warn
           retention-days: 14

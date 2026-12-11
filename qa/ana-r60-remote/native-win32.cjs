@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url'),{execFile,spawn}=require('node:child_process'),{promisify}=require('node:util'),{chromium}=require('playwright');
 const exec=promisify(execFile),root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
-const report={candidate:'8b552c4ee468040de6b56f65c3b7d50dcf5c1436',distTree:'4212ed314831f641a9a932dda9d429ede8c960ac',priorRun:48717718875,priorPassesPreserved:7,platform:process.platform,checks:[],errors:[],requests:[],repairCommit:'80384fc952cbbfd40adac2f4fea7ea9128005ad6',scope:'Two open acceptance gates; native picker repeated only as save prerequisite.'};
+const report={candidate:'8b552c4ee468040de6b56f65c3b7d50dcf5c1436',distTree:'4212ed314831f641a9a932dda9d429ede8c960ac',priorRun:48717718875,priorPassesPreserved:7,platform:process.platform,checks:[],errors:[],requests:[],repairCommit:'624b7033d22c43f2f49884bd067e8371685f4781',scope:'Two open acceptance gates; native picker repeated only as save prerequisite.'};
 const assert=(v,m)=>{if(!v)throw Error(m)};
 const flush=()=>fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2));
 const check=async(name,fn)=>{try{const evidence=await fn();report.checks.push({name,pass:true,evidence});console.log('PASS '+name)}catch(e){report.checks.push({name,pass:false,error:String(e.stack||e)});console.error('FAIL '+name+': '+e.message)}finally{flush()}};
@@ -33,24 +33,48 @@ const permission=String.raw`
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $ae=[Windows.Automation.AutomationElement];$scope=[Windows.Automation.TreeScope]
-$c=New-Object Windows.Automation.PropertyCondition($ae::ControlTypeProperty,[Windows.Automation.ControlType]::Button)
-$end=(Get-Date).AddSeconds(12)
+$pidFilter=[int]$env:ANA_BROWSER_PID
+$seen=New-Object 'System.Collections.Generic.HashSet[string]'
+function Capture([string]$name) {
+ try {
+  Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+  $bounds=[Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp=New-Object Drawing.Bitmap($bounds.Width,$bounds.Height)
+  $g=[Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($bounds.Location,[Drawing.Point]::Empty,$bounds.Size)
+  $bmp.Save((Join-Path $env:ANA_OUT $name),[Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose();$bmp.Dispose()
+ } catch {}
+}
+$end=(Get-Date).AddSeconds(27)
+$first=$true
 do {
  foreach($w in $ae::RootElement.FindAll($scope::Children,[Windows.Automation.Condition]::TrueCondition)){
-  try{$proc=Get-Process -Id $w.Current.ProcessId -ErrorAction Stop}catch{continue}
-  if($proc.ProcessName -ne 'msedge' -or $w.Current.IsOffscreen){continue}
-  $buttons=$w.FindAll($scope::Descendants,$c)
-  foreach($bt in $buttons){
-   if($bt.Current.IsOffscreen -or $bt.Current.Name -notmatch '^(Allow|Allow this time|Allow editing|Allow changes|Allow access)$'){continue}
-   # Only invoke permission button in the isolated test Edge process with known fixture.
-   $name=$bt.Current.Name
-   $bt.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-   @{permissionButton=$name;pid=$proc.Id}|ConvertTo-Json;exit 0
-  }
+  try{
+   if($w.Current.ProcessId -ne $pidFilter -or $w.Current.IsOffscreen){continue}
+   $nodes=$w.FindAll($scope::Descendants,[Windows.Automation.Condition]::TrueCondition)
+   $labels=@()
+   foreach($node in $nodes){
+    try{if(-not $node.Current.IsOffscreen -and $node.Current.Name){$labels+=$node.Current.Name;[void]$seen.Add($node.Current.Name)}}catch{}
+   }
+   $prompt=($labels -join ' ') -match '(?i)(edit files?|save changes|write access|file access|native-open\.odsdevre|edit access|modify files?)'
+   if(-not $prompt){continue}
+   foreach($bt in $nodes){
+    try{
+     if($bt.Current.ControlType -ne [Windows.Automation.ControlType]::Button -or $bt.Current.IsOffscreen -or $bt.Current.Name -notmatch '^(Allow|Allow this time|Allow editing|Allow changes|Allow access|Allow edit|Allow file access|Allow once|Allow for this visit|Edit files|Save changes)$'){continue}
+     $name=$bt.Current.Name
+     Capture 'permission-before.png'
+     $bt.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+     @{permissionButton=$name;pid=$pidFilter;labels=@($seen|Select-Object -First 150)}|ConvertTo-Json -Depth 4;exit 0
+    }catch{}
+   }
+  }catch{}
  }
- Start-Sleep -Milliseconds 400
+ if($first){Capture 'permission-initial-desktop.png';$first=$false}
+ Start-Sleep -Milliseconds 300
 }while((Get-Date) -lt $end)
-'No permission prompt located'
+Capture 'permission-last-desktop.png'
+@{permissionButton=$null;pid=$pidFilter;labels=@($seen|Select-Object -First 200);result='No matching visible permission control'}|ConvertTo-Json -Depth 4
 `;
 const url=pathToFileURL(path.join(root,'dist','index.html')).href;
 let browser,ctx,page,edgeProcess;
@@ -77,5 +101,5 @@ async function named(mode,name){await page.locator('[data-new-mode="'+mode+'"]')
  assert(fs.existsSync(portfile),'Edge DevTools port missing');
  browser=await chromium.connectOverCDP('http://127.0.0.1:'+fs.readFileSync(portfile,'utf8').split(/\r?\n/)[0]);
  await start(browser);assert(await page.evaluate(()=>typeof window.showOpenFilePicker==='function'),'Native File System Access picker unavailable');const p=await page.evaluate(()=>{const p=DTSProjects.editableCopy(DTSProjects.validate(DTSProjects.migrate(JSON.parse(JSON.stringify(DTSEnergy37R7.catalog['plc-r37r7-transfer'])))));p.name='R60 Native File Fixture';return DTSProjects.clean(p)});id=p.projectId;const dir=fs.mkdtempSync(path.join(process.env.RUNNER_TEMP||require('node:os').tmpdir(),'ana-r60-'));fixture=path.join(dir,'native-open.odsdevre');fs.writeFileSync(fixture,JSON.stringify(p,null,2));const pick=exec('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(__dirname,'r60-source-repair','native-picker.ps1'),'-Fixture',fixture,'-BrowserPid',String(edgeProcess.pid)],{timeout:55000,maxBuffer:1048576}).then(r=>r.stdout.trim());const [,raw]=await Promise.all([page.locator('#dashboardOpen').click({timeout:50000}),pick]);const ev=JSON.parse(raw);assert(ev.handle>0&&ev.method==='Win32 native dialog'&&ev.chosen===fixture,'wrong native picker proof');await page.waitForFunction(id=>!DTSStudio.isHome&&DTSEditor.getProject().projectId===id,id,{timeout:20000});await page.waitForFunction(()=>!document.querySelector('#saveBtn').disabled);nativeReady=true;return {...ev,prerequisiteOnly:true}});
- await check('actual disk save to opened native project file',async()=>{assert(nativeReady,'Native open prerequisite did not pass');const prior=crypto.createHash('sha256').update(fs.readFileSync(fixture)).digest('hex');await page.evaluate(()=>{const p=DTSEditor.getProject();p.components.find(x=>x.id==='tx').r7Period=.321;DTSEditor.changed()});const perm=ps(permission,{},20000).catch(e=>String(e));await page.locator('#saveBtn').click();let result=null;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,300));try{const v=JSON.parse(fs.readFileSync(fixture,'utf8'));if(v.projectId===id&&v.components.find(x=>x.id==='tx')?.r7Period===.321){result=v;break}}catch{}}const permissionLog=await perm;const state=await page.evaluate(()=>({text:document.body.innerText.slice(-12000),buttonDisabled:document.querySelector('#saveBtn')?.disabled,buttonTitle:document.querySelector('#saveBtn')?.title,ariaBusy:document.querySelector('#saveBtn')?.getAttribute('aria-busy'),projectId:DTSEditor.getProject().projectId,period:DTSEditor.getProject().components.find(x=>x.id==='tx')?.r7Period,active: navigator.userActivation?.isActive}));fs.writeFileSync(path.join(out,'save-diagnostics.json'),JSON.stringify({permissionLog,state,fixture,actual:JSON.parse(fs.readFileSync(fixture,'utf8'))},null,2));await shot('10-save-outcome');assert(result,'Actual file on disk was not updated; see save-diagnostics.json');const after=crypto.createHash('sha256').update(fs.readFileSync(fixture)).digest('hex');assert(prior!==after,'Disk bytes unchanged');fs.copyFileSync(fixture,path.join(out,'native-saved.odsdevre'));await shot('10-native-saved');return {prior,after,period:.321,permissionLog}});
+ await check('actual disk save to opened native project file',async()=>{assert(nativeReady,'Native open prerequisite did not pass');const prior=crypto.createHash('sha256').update(fs.readFileSync(fixture)).digest('hex');await page.evaluate(()=>{const p=DTSEditor.getProject();p.components.find(x=>x.id==='tx').r7Period=.321;DTSEditor.changed()});await page.bringToFront();const perm=ps(permission,{ANA_BROWSER_PID:String(edgeProcess.pid),ANA_OUT:out},40000).catch(e=>String(e));await page.locator('#saveBtn').click();let result=null;for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,300));try{const v=JSON.parse(fs.readFileSync(fixture,'utf8'));if(v.projectId===id&&v.components.find(x=>x.id==='tx')?.r7Period===.321){result=v;break}}catch{}}const permissionLog=await perm;const state=await page.evaluate(()=>({text:document.body.innerText.slice(-12000),buttonDisabled:document.querySelector('#saveBtn')?.disabled,buttonTitle:document.querySelector('#saveBtn')?.title,ariaBusy:document.querySelector('#saveBtn')?.getAttribute('aria-busy'),projectId:DTSEditor.getProject().projectId,period:DTSEditor.getProject().components.find(x=>x.id==='tx')?.r7Period,active: navigator.userActivation?.isActive}));fs.writeFileSync(path.join(out,'save-diagnostics.json'),JSON.stringify({permissionLog,state,fixture,actual:JSON.parse(fs.readFileSync(fixture,'utf8'))},null,2));await shot('10-save-outcome');assert(result,'Actual file on disk was not updated; see save-diagnostics.json');const after=crypto.createHash('sha256').update(fs.readFileSync(fixture)).digest('hex');assert(prior!==after,'Disk bytes unchanged');fs.copyFileSync(fixture,path.join(out,'native-saved.odsdevre'));await shot('10-native-saved');return {prior,after,period:.321,permissionLog}});
  }catch(e){report.fatal=String(e.stack||e)}finally{try{await ctx?.close();await browser?.close();edgeProcess?.kill()}catch{}flush();console.log(JSON.stringify(report,null,2));if(report.checks.length!==3||report.checks.some(x=>!x.pass)||report.errors.length||report.requests.length||report.fatal)process.exitCode=1}})();
