@@ -1,4 +1,4 @@
-name: ANA R60 repaired native Windows acceptance
+name: ANA R60 launcher parser repair and disk save diagnostics
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   native:
-    if: github.event.before == 'ddec57d8e6c0fad1f3d2ecaea9b097a5bc8ff0f7'
+    if: github.event.before == '5382464b94c35b3cf03001ef26b728648642d195'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ANA-R60-Win32-Native-Acceptance
+          name: ANA-R60-Last-Two-Native
           path: native-evidence/
           if-no-files-found: warn
           retention-days: 14

@@ -145,9 +145,5 @@ rem The Windows START exit code proves command dispatch, not an opened browser.
 rem Verify the DTS window title before declaring success. Do not count this CMD
 rem window; it shares the "Devre Tasarim" prefix with the actual page.
 :confirm_browser_window
-powershell.exe -NoProfile -Command "$end=(Get-Date).AddSeconds(12); do { $w=@(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(msedge|chrome|firefox|brave|opera|iexplore)
+powershell.exe -NoProfile -Command "$end=(Get-Date).AddSeconds(12); do { $w=@(Get-Process -Name msedge,chrome,firefox,brave,opera,iexplore -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Devre Tasar*' }); if($w.Count -gt 0){exit 0}; Start-Sleep -Milliseconds 250 } while((Get-Date) -lt $end); exit 1"
 exit /b %ERRORLEVEL%
-
- -and $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Devre Tasar*' }); if($w.Count -gt 0){exit 0}; Start-Sleep -Milliseconds 250 } while((Get-Date) -lt $end); exit 1" >nul 2>&1
-exit /b %ERRORLEVEL%
-
