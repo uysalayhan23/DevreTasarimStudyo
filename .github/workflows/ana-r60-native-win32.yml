@@ -1,4 +1,4 @@
-name: ANA R60 launcher parser repair and disk save diagnostics
+name: ANA R60 exact repaired candidate final two Windows gates
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   native:
-    if: github.event.before == '5382464b94c35b3cf03001ef26b728648642d195'
+    if: github.event.before == '80384fc952cbbfd40adac2f4fea7ea9128005ad6'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -24,13 +24,37 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          Copy-Item qa/ana-r60-remote/r60-source-repair/BASLAT.bat candidate/BASLAT.bat -Force
+          $files=@{
+            'BASLAT.bat'='e3200a9e31e3785906a6871eded8d7620d4c8d7226040c97a75ec479ef305894'
+            'dist/project-store.js'='b981876fed512c9fde2670cca095f03e08d70ae763d27baeaf6eec41193cb3e9'
+            'dist/studio.js'='81578ef2cc6b30b9086ab8aac687d7b98694221053921f68919d7f81aa1cb4a2'
+          }
+          New-Item -ItemType Directory -Force native-evidence | Out-Null
+          $proof=@()
+          foreach($file in $files.Keys){
+            $source="qa/ana-r60-remote/r60-source-repair/$file"
+            $bytes=[IO.File]::ReadAllBytes((Resolve-Path $source))
+            # Git on Windows can normalize line endings in text files; restore exact artifact bytes when necessary.
+            $dest=(Join-Path (Resolve-Path candidate) $file)
+            [IO.File]::WriteAllBytes($dest,$bytes)
+            $actual=(Get-FileHash $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+            if($actual -ne $files[$file]){
+              $text=[Text.Encoding]::UTF8.GetString($bytes).Replace("`r`n","`n")
+              if($file -eq 'BASLAT.bat'){$text=$text.Replace("`n","`r`n")}
+              [IO.File]::WriteAllText($dest,$text,[Text.UTF8Encoding]::new($false))
+              $actual=(Get-FileHash $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+            if($actual -ne $files[$file]){throw "Exact repair mismatch: $file $actual"}
+            $proof+=@{path=$file;sha256=$actual}
+          }
+          $proof | ConvertTo-Json | Set-Content native-evidence/exact-source-proof.json
+          node --version
           New-Item -ItemType Directory -Force native-evidence | Out-Null
           @{session=(Get-Process -Id $PID).SessionId;interactive=[Environment]::UserInteractive;explorer=@(Get-Process explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId);launcherSha256=(Get-FileHash candidate/BASLAT.bat -Algorithm SHA256).Hash} | ConvertTo-Json -Depth 5 | Set-Content native-evidence/session.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute only three pending native cases directly
+      - name: Execute two pending native cases; open is prerequisite only
         shell: pwsh
         run: |
           Push-Location qa/ana-r60-remote
@@ -43,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ANA-R60-Last-Two-Native
+          name: ANA-R60-Exact-Repair-Final-Two
           path: native-evidence/
           if-no-files-found: warn
           retention-days: 14
