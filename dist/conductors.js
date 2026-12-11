@@ -234,6 +234,10 @@
     if(thermalSupply(project,c,d))return [line('P','+24V',sc144Project(project)?'sc144-dc':'sc143-dc'),line('M','0V',sc144Project(project)?'sc144-dc':'sc143-dc')];
     if(sc142Project(project)&&c.id==='ac1'&&d.id==='virtual-isolated-ac-12v')
       return [line('AC','L1','sc142-ac'),line('RET','N','sc142-ac')];
+    // Display L1/N using the existing project palette, but never join the
+    // floating 12 VAC secondary to mains or another transformer. S1/S2 IDs
+    // stay stable for saved circuits, lesson steps and the native solver.
+    if(d.kind==='bell-transformer')return [line('S1','L1','bell-secondary:'+c.id),line('S2','N','bell-secondary:'+c.id)];
     if(['supply','supply3'].includes(d.kind))return d.pins.map(p=>line(p.id,p.id==='L'?'L1':p.id,'mains'));
     if(String(d.kind||'').startsWith('supply-dc'))return [line('P',d.excitationSource?'DC+':'+24V','dc:'+c.id),line('M','0V','dc:'+c.id)];
     if(d.kind==='power24')return [line('P','+24V','out:'+c.id),line('M','0V','out:'+c.id)];
