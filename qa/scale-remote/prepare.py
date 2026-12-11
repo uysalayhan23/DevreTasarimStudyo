@@ -11,7 +11,7 @@ def dump(name,obj):
 def prepare():
     actual=subprocess.check_output(["git","rev-parse",os.environ["GITHUB_SHA"]+":qa/scale-remote/candidate"],text=True).strip()
     assert actual==TREE,actual
-    raw=subprocess.check_output(["git","ls-tree","-r","-z",TREE])
+    raw=subprocess.check_output(["git","ls-tree","--full-tree","-r","-z",TREE])
     items=[]
     for row in raw.split(b"\0"):
         if not row: continue
