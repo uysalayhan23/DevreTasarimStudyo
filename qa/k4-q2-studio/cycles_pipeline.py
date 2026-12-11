@@ -66,10 +66,12 @@ def export(product, work):
     put(work/'export.json',summary)
 
 def render(work,key):
-    import bpy, numpy as np
+    import bpy
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from mesh_reader import read_mesh_array
     from mathutils import Vector
     from bpy_extras.object_utils import world_to_camera_view
-    m=json.loads((work/(key+'.json')).read_text()); data=np.load(work/(key+'.npz'),allow_pickle=False)
+    m=json.loads((work/(key+'.json')).read_text()); data=zipfile.ZipFile(work/(key+'.npz'))
     bpy.ops.wm.read_factory_settings(use_empty=True);scene=bpy.context.scene
     scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32
     scene.cycles.use_adaptive_sampling=True;scene.cycles.adaptive_threshold=.045;scene.cycles.adaptive_min_samples=8
@@ -82,13 +84,15 @@ def render(work,key):
     try: scene.view_settings.view_transform='AgX'
     except ValueError: scene.view_settings.view_transform='Filmic'
     for name,p in m['parts'].items():
-        v,f,n=(data[name+'_'+x] for x in ('v','f','n'))
-        need(sha(v.tobytes()+f.tobytes()+n.tobytes())==p['mesh_sha256'],name+' mesh hash')
-        mesh=bpy.data.meshes.new(name);mesh.from_pydata(v.tolist(),[],f.tolist());mesh.update()
+        vb,v=read_mesh_array(data,name+'_v','<f4')
+        fb,f=read_mesh_array(data,name+'_f','<i4')
+        nb,n=read_mesh_array(data,name+'_n','<f4')
+        need(sha(vb+fb+nb)==p['mesh_sha256'],name+' mesh hash')
+        mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],f);mesh.update()
         need(len(mesh.polygons)==p['triangles'],name+' triangle count')
         for poly in mesh.polygons: poly.use_smooth=True
         if hasattr(mesh,'use_auto_smooth'): mesh.use_auto_smooth=True
-        mesh.normals_split_custom_set_from_vertices(n.tolist())
+        mesh.normals_split_custom_set_from_vertices(n)
         obj=bpy.data.objects.new(name,mesh);scene.collection.objects.link(obj)
         mat=bpy.data.materials.new(name);mat.use_nodes=True;obj.data.materials.append(mat)
         nodes=mat.node_tree.nodes;links=mat.node_tree.links;b=nodes.get('Principled BSDF');col,metal,rough=p['material']
@@ -104,6 +108,7 @@ def render(work,key):
             bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.15 if name in ('cast','paper','ins') else .05
             bump.inputs['Distance'].default_value=.004 if name in ('cast','paper','ins') else .001
             links.new(tex.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],b.inputs['Normal'])
+    data.close()
     target=Vector(m['target']);camera=bpy.data.cameras.new('Original orthographic camera');cam=bpy.data.objects.new('Camera',camera);scene.collection.objects.link(cam)
     cam.location=m['camera'];cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=2*m['scale']*W/H;scene.camera=cam
     for i,(pos,power,size) in enumerate([((3,-6,9),1800,5),((-6,-1,5),950,4),((1,5,8),2000,5)]):
