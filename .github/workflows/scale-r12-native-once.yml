@@ -1,4 +1,4 @@
-name: SCALE-01 R12 exact final CAD Windows Edge acceptance
+name: SCALE-01 R12 targeted CAD download and physical save acceptance
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-edge-cad:
-    if: github.event.before == 'a96ef7454c98290692b90afa14accb89c5f261e7'
+    if: github.event.before == '4c92368418652363a5f27f605a963076e95c43c2'
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -55,7 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: SCALE-R12-Final-CAD-Windows-Edge
+          name: SCALE-R12-CAD-Download-Save-Windows-Edge
           path: qa/scale-remote/evidence/**
           if-no-files-found: warn
           retention-days: 14

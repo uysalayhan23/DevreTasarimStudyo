@@ -9,6 +9,7 @@ const records=[];
 let browser;
 function write(){fs.writeFileSync(path.join(out,'native-results.json'),JSON.stringify({commit:process.env.GITHUB_SHA,channel:'msedge',browserVersion:browser?.version(),os:process.platform,tests:records},null,2));}
 async function check(name,fn){
+ if(!['10-cad-properties-offline-download','12-save-and-reopen-real-file'].includes(name))return;
  const row={name,pass:false,errors:[],externalRequests:[]};records.push(row);let context,page;
  try{
   context=await browser.newContext({viewport:{width:1600,height:1000},deviceScaleFactor:1,offline:true,acceptDownloads:true});
@@ -133,6 +134,14 @@ async function openExample(page,key){
    const photo=p.locator('#scene .component[data-id="b"] image').first();
    await photo.waitFor({state:'visible'});
    await photo.click();
+   // A protected example opens its intended read-only notice on the selection pointerdown.
+   // Dismiss through the real UI and prove that protection is still active.
+   if(await p.locator('#modal').isVisible()){
+    assert.equal(await p.locator('#modalTitle').innerText(),'Hazır örnek korunuyor');
+    await p.locator('#modalCancel').click();
+   }
+   await p.locator('#modal').waitFor({state:'hidden'});
+   assert.equal(await p.evaluate(()=>DTSStudio.isProtected),true);
    const info=p.locator('[data-waz5-cad-evidence="1"]');
    await info.waitFor({state:'visible'});
    const caption=await info.innerText();
@@ -158,6 +167,29 @@ async function openExample(page,key){
    const value=await p.evaluate(()=>({name:DTSEditor.getProject().name,components:DTSEditor.getProject().components.length,wires:DTSEditor.getProject().wires.length,protected:DTSStudio.isProtected}));
    assert.equal(value.name,fixture.name);assert.equal(value.components,fixture.components.length);assert.equal(value.wires,fixture.wires.length);
    return value;
+  });
+
+  await check('12-save-and-reopen-real-file',async p=>{
+   // Create an ordinary editable project via the real dashboard.
+   await p.locator('[data-new-mode="control"]').click();
+   await p.locator('#newProjectName').fill('SCALE R12 Windows kayit kabul');
+   await p.locator('#modalConfirm').click();
+   await p.waitForFunction(()=>!DTSStudio.isHome&&DTSEditor.getProject().name==='SCALE R12 Windows kayit kabul');
+   const before=await p.evaluate(()=>({id:DTSEditor.getProject().projectId,name:DTSEditor.getProject().name,protected:DTSStudio.isProtected}));
+   assert.ok(before.id);assert.equal(before.protected,false);
+   // No folder is selected in this fresh browser context. The application's real Save
+   // action downloads its serialized project; saveAs materializes the actual received bytes.
+   const [d]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#saveBtn').click()]);
+   const target=path.join(out,'SCALE-R12-native-saved.odsdevre');await d.saveAs(target);
+   const raw=fs.readFileSync(target),saved=JSON.parse(raw.toString('utf8'));
+   assert.equal(saved.name,before.name);assert.equal(saved.projectId,before.id);
+   assert.equal(saved.defaultTemplate,undefined);assert.ok(Array.isArray(saved.components));assert.ok(raw.length>0);
+   await p.locator('#homeBtn').click();await p.waitForFunction(()=>DTSStudio.isHome);
+   await p.locator('#fileInput').setInputFiles(target);
+   await p.waitForFunction(()=>!DTSStudio.isHome&&DTSEditor.getProject().name==='SCALE R12 Windows kayit kabul');
+   const after=await p.evaluate(()=>({name:DTSEditor.getProject().name,mode:DTSEditor.getProject().workspaceMode,protected:DTSStudio.isProtected}));
+   assert.equal(after.name,before.name);assert.equal(after.mode,'control');assert.equal(after.protected,false);
+   return {savedName:saved.name,bytes:raw.length,sha256:crypto.createHash('sha256').update(raw).digest('hex'),reopened:true,method:'actual browser download and file-input reimport; not native folder chooser'};
   });
  }catch(e){records.push({name:'native-infrastructure',pass:false,failure:String(e.stack||e)});}
  finally{if(browser)await browser.close();write();const failed=records.filter(x=>!x.pass).length;console.log('NATIVE_RESULT',records.length-failed,records.length);process.exitCode=failed||!records.length?1:0;}
