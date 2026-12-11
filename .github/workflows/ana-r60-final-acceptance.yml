@@ -1,0 +1,75 @@
+name: ANA R60 exact source Windows Edge acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ana-r60-final-acceptance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ana-r60-final-acceptance
+  cancel-in-progress: false
+jobs:
+  windows-edge:
+    if: github.event.before == '506faf99460db1b0e3194fb833b5f19b4c2445ca'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout QA harness
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout immutable R60 candidate
+        uses: actions/checkout@v4
+        with:
+          ref: '8b552c4ee468040de6b56f65c3b7d50dcf5c1436'
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify candidate and extract unchanged product bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          $actual = git -C candidate rev-parse HEAD
+          if ($actual -ne '8b552c4ee468040de6b56f65c3b7d50dcf5c1436') { throw 'Wrong commit' }
+          $tree = git -C candidate rev-parse HEAD:dist
+          if ($tree -ne '4212ed314831f641a9a932dda9d429ede8c960ac') { throw 'Wrong dist tree' }
+          $launcher = git -C candidate rev-parse HEAD:BASLAT.bat
+          if ($launcher -ne '40fe8da066cbc50a4c20ec4268384cb0d11c1f22') { throw 'Wrong launcher' }
+          $zip = Join-Path (Resolve-Path evidence) 'R60-source-equivalent.zip'
+          git -C candidate archive --format=zip -o "$zip" HEAD dist BASLAT.bat BASLAT.html KISAYOL_OLUSTUR.bat KULLANIM.txt README.md ACS800_KILAVUZU.md V20_KILAVUZU.md YENILIKLER_v1.19.0.md Ornekler Kaydedilen_Projeler third_party Belgeler/ABB_ACS800_FW_RevL.pdf Belgeler/ABB_ACS800_HW_RevF.pdf
+          if ($LASTEXITCODE -ne 0) { throw 'Archive failed' }
+          Expand-Archive -LiteralPath "$zip" -DestinationPath 'product' -Force
+          $count = @(Get-ChildItem product -File -Recurse).Count
+          if ($count -ne 794) { throw "File count $count" }
+          @{commit=$actual;distTree=$tree;launcherBlob=$launcher;files=$count;sourceEquivalentZipSha256=(Get-FileHash $zip -Algorithm SHA256).Hash;originalDeliveredZipSha256='70769e6a8b260dbc60f4ec864d98967821a46f2205a9cfa72c1b05fc62b1f14d';os=[Environment]::OSVersion.VersionString} | ConvertTo-Json | Set-Content evidence/input.json
+      - name: Real Windows CMD launcher preflight
+        shell: cmd
+        run: |
+          set DTS_LAUNCHER_TEST=1
+          call product\BASLAT.bat > evidence\launcher.log 2>&1
+          if errorlevel 1 exit /b 1
+      - name: Install remote test tooling only
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run actual Edge offline acceptance
+        shell: pwsh
+        run: |
+          Push-Location qa/ana-r60-remote
+          npm install --no-audit --no-fund --ignore-scripts --no-save --no-package-lock playwright@1.51.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node browser.cjs ../../product ../../evidence
+          exit $LASTEXITCODE
+      - name: Preserve actual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANA-R60-Windows-Edge-Evidence
+          path: |
+            evidence/*.json
+            evidence/*.png
+            evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
