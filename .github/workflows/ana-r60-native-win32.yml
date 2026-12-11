@@ -1,4 +1,4 @@
-name: ANA R60 bounded permission and Chromium startup acceptance
+name: ANA R60 bounded permission and Chromium startup acceptance - guarded trigger
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   native:
-    if: github.event.before == '624b7033d22c43f2f49884bd067e8371685f4781'
+    if: github.event.before == '692ff4dad57aa92b66035fd90bcf7eff07142ae5'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
