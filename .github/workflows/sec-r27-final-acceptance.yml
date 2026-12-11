@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-edge:
-    if: github.event.before == '010ce939145d8fdc5a91d877ab47fa9790b3ea0a'
+    if: github.event.before == 'aec43da356b12a6a5187b04b61ba7d383853eb79'
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
@@ -32,16 +32,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check browser.cjs
           exit $LASTEXITCODE
-      - name: Actual Windows Edge file protocol and CGI canvas acceptance
+      - name: Only two pending DEOL visible-text checks in Windows Edge
         shell: pwsh
         run: |
-          node browser.cjs
+          node browser.cjs --deol-only
           exit $LASTEXITCODE
       - name: Preserve actual browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SEC-R27-Windows-Edge-Evidence
+          name: SEC-R27-Windows-Edge-DEOL-Evidence
           path: qa/sec-remote/evidence/
           if-no-files-found: warn
           retention-days: 14

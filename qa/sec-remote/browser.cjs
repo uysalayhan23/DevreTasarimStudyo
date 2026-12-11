@@ -19,6 +19,50 @@ async function main(){
  assert.equal(files.find(x=>x.name==='dist/security-resistor-inspection.js').sha256,'defbe8cb42930bab6107de65309a2ec7de7721f7eb74b3f63e94538b8ec30507');
  results.push({name:'exact raw candidate tree and 53 source blobs',pass:true});save();
  const browser=await chromium.launch({channel:'msedge',headless:true});report.browser=browser.version();save();
+
+ if(process.argv.includes('--deol-only')){
+  report.scope='Exact SEC candidate; only two pending DEOL visible-text checks; earlier CGI and module checks not rerun';
+  report.deol=[];save();
+  try{for(const width of [1280,390]){
+   const ctx=await browser.newContext({viewport:{width,height:900},offline:true,deviceScaleFactor:1});
+   try{
+    await ctx.route(/^https?:\/\//,r=>r.abort());
+    const p=await ctx.newPage();p.setDefaultTimeout(12000);
+    p.on('pageerror',e=>errors.push({width,kind:'pageerror',message:String(e)}));
+    p.on('console',m=>{if(m.type()==='error')errors.push({width,kind:'console',message:m.text()})});
+    p.on('requestfailed',r=>errors.push({width,kind:'requestfailed',url:r.url(),message:r.failure()?.errorText}));
+    const frame=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const state={width};report.deol.push(state);
+    await check(width+' device switch and actual DEOL 5600 to 11200',async()=>{
+     await p.goto(pathToFileURL(path.join(runtime,'dist/security-intrusion.html')).href,{waitUntil:'load'});
+     assert(p.url().startsWith('file:'));
+     await p.locator('#deol').click();
+     await p.locator('#live-device').selectOption('r1');
+     const panel=p.locator('#sec-resistor-inspection'),details=panel.locator('details'),live=p.locator('#sec-r-live');
+     if(!await details.evaluate(e=>e.open))await panel.locator('summary').click();
+     await live.waitFor({state:'visible'});await frame();
+     state.normal=await live.innerText();assert.match(state.normal,/5600 Ω/);
+     await live.screenshot({path:path.join(ev,width+'-deol-5600.png'),animations:'disabled'});
+     await p.locator('#live-device').selectOption('door');
+     assert.equal(await panel.isVisible(),false);
+     await p.locator('#live-art-actions button').filter({hasText:'Sanal algıyı tetikle'}).click();
+     await p.locator('#live-device').selectOption('r1');
+     state.closed=!(await details.evaluate(e=>e.open));assert.equal(state.closed,true);
+     state.closedText=await live.textContent();assert.match(state.closedText,/11200 Ω/);
+     await panel.locator('summary').click();
+     await live.waitFor({state:'visible'});await frame();
+     state.open=await details.evaluate(e=>e.open);assert.equal(state.open,true);
+     state.visible=await live.isVisible();assert.equal(state.visible,true);
+     state.alarm=await live.innerText();assert.match(state.alarm,/11200 Ω/);
+     await live.screenshot({path:path.join(ev,width+'-deol-11200-visible.png'),animations:'disabled'});
+     await live.scrollIntoViewIfNeeded();
+     await p.screenshot({path:path.join(ev,width+'-deol-11200.png'),animations:'disabled'});
+     assert.equal(errors.filter(e=>e.width===width).length,0,JSON.stringify(errors.filter(e=>e.width===width)));
+    });
+   }finally{await ctx.close();save()}
+  }}finally{await browser.close()}
+  return;
+ }
  const expected={
  'exterior-normal':'a3dabb180b95870a9f683a3cdbf8945c7f682ec1a2fa513a66aea786914e2b04',
  'exterior-technical':'35b8b6c3f7ddae6b871e30d64961e5779d1b1ff922c2ed0c4666990db5bbf8bd',
@@ -53,7 +97,7 @@ async function main(){
     })
    }
    await check(width+' visible layer selection and reset',async()=>{await p.locator('#sec-r-profile').selectOption('axial');await p.locator('#sec-r-mode').selectOption('technical');await frame();const b=p.locator('#sec-resistor-inspection button[data-layer="1"]');await b.click();await frame();assert.equal(await b.getAttribute('aria-pressed'),'true');assert.match(await p.locator('#sec-r-info').innerText(),/Seramik/);await p.locator('#sec-resistor-inspection button').filter({hasText:'Görünümü sıfırla'}).click();await frame();assert.equal(await p.locator('#sec-r-mode').inputValue(),'normal');assert.equal(await b.getAttribute('aria-pressed'),'false')});
-   await check(width+' device switch and actual DEOL 5600 to 11200',async()=>{await p.locator('#live-device').selectOption('door');assert.equal(await p.locator('#sec-resistor-inspection').isVisible(),false);await p.locator('#live-art-actions button').filter({hasText:'Sanal algıyı tetikle'}).click();await p.locator('#live-device').selectOption('r1');assert.match(await p.locator('#sec-r-live').innerText(),/11200 Ω/);await p.locator('#sec-resistor-inspection summary').click();await frame();await shot('deol-11200')});
+   await check(width+' device switch and actual DEOL 5600 to 11200',async()=>{await p.locator('#live-device').selectOption('door');assert.equal(await p.locator('#sec-resistor-inspection').isVisible(),false);await p.locator('#live-art-actions button').filter({hasText:'Sanal algıyı tetikle'}).click();await p.locator('#live-device').selectOption('r1');const live=p.locator('#sec-r-live');assert.match(await live.textContent(),/11200 Ω/);await p.locator('#sec-resistor-inspection summary').click();await live.waitFor({state:'visible'});await frame();assert.match(await live.innerText(),/11200 Ω/);await shot('deol-11200')});
   }else results.push({name:width+' dependent canvas and DEOL tests',pass:false,error:'Prerequisite failed; not run'});
   await check(width+' zero page errors and failed resources',async()=>assert.equal(errors.filter(e=>e.width===width).length,0,JSON.stringify(errors.filter(e=>e.width===width))));
   await ctx.close();save()
