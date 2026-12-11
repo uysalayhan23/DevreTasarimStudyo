@@ -824,7 +824,44 @@
     const bellPresent=project.components.some(c=>c.typeId==='bell-electronic');
     if(bellPresent){
       const bellTrafo=project.components.find(c=>c.typeId==='bell-transformer');
-      const mainsPresent=project.components.some(c=>['supply-1p','supply-3p'].includes(c.typeId));
+      // Relax the workspace-wide block only for proven separate wiring islands.
+      // All device terminals are conservatively treated as potentially joined,
+      // even when a switch is open. Do not change the electrical solver itself.
+      const mains=project.components.filter(c=>['supply-1p','supply-3p'].includes(c.typeId));
+      let mainsPresent=mains.length>0;
+      if(mainsPresent&&bellTrafo){
+        const graph=new Map(),componentKey=id=>JSON.stringify(['c',id]),
+          junctionKey=id=>JSON.stringify(['j',id]);
+        let certain=true;
+        const add=k=>{if(graph.has(k))certain=false;else graph.set(k,new Set())};
+        for(const c of project.components)add(componentKey(c.id));
+        for(const j of project.junctions||[])add(junctionKey(j.id));
+        const key=r=>r?.j?junctionKey(r.j):r?.c?componentKey(r.c):null;
+        const link=(a,b)=>{
+          if(!graph.has(a)||!graph.has(b)){certain=false;return}
+          graph.get(a).add(b);graph.get(b).add(a);
+        };
+        for(const w of project.wires)link(key(w.from),key(w.to));
+        for(const c of project.components)if(definition(byId,c)?.probeColor&&c.probeTarget){
+          const target=Leads.resolve(project,byId,c.probeTarget);
+          if(target)link(componentKey(c.id),key(target));
+        }
+        const reach=k=>{
+          const seen=new Set([k]),pending=[k];
+          for(let i=0;i<pending.length;i++)for(const next of graph.get(pending[i])||[])
+            if(!seen.has(next)){seen.add(next);pending.push(next)}
+          return seen;
+        };
+        const mainsKeys=mains.map(c=>componentKey(c.id));
+        const trafos=project.components.filter(c=>c.typeId==='bell-transformer');
+        const validTrafos=trafos.every(t=>!project.wires.some(w=>
+          [w.from,w.to].some(r=>r?.c===t.id&&!['S1','S2'].includes(r.p))));
+        const safeIslands=project.components.filter(c=>c.typeId==='bell-electronic').every(c=>{
+          const seen=reach(componentKey(c.id));
+          return trafos.some(t=>seen.has(componentKey(t.id)))&&!mainsKeys.some(k=>seen.has(k));
+        })&&trafos.every(t=>{const seen=reach(componentKey(t.id));return !mainsKeys.some(k=>seen.has(k))});
+        if(certain&&validTrafos&&safeIslands)mainsPresent=false;
+      }
       const invalidSecondary=!!bellTrafo&&project.wires.some(w=>
         (w.from?.c===bellTrafo.id&&!['S1','S2'].includes(w.from?.p))||
         (w.to?.c===bellTrafo.id&&!['S1','S2'].includes(w.to?.p)));
