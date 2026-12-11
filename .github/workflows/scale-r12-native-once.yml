@@ -1,4 +1,4 @@
-name: SCALE-01 R12 targeted CAD download and physical save acceptance
+name: SCALE-01 R12 repaired STEP download Windows acceptance
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-edge-cad:
-    if: github.event.before == '4c92368418652363a5f27f605a963076e95c43c2'
+    if: github.event.before == '4c9623fca0e2681ef44c069e3b9b6ecca8d6722a'
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Materialize and verify exact final 769-file CAD runtime
+      - name: Materialize and verify 770-file repaired CAD runtime
         shell: pwsh
         run: |
           python prepare.py
@@ -55,7 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: SCALE-R12-CAD-Download-Save-Windows-Edge
+          name: SCALE-R12-STEP-Repair-Windows-Edge
           path: qa/scale-remote/evidence/**
           if-no-files-found: warn
           retention-days: 14

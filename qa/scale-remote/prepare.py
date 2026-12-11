@@ -79,6 +79,60 @@ def final_runtime():
     dump("final-runtime-manifest.json",rows)
     dump("final-runtime.json",{"source_zip_sha256":"f94562e1ffc4bbe483f42da22598671789a8e40b6b546bfff46b85d2c16c8d62","manifest_sha256":digest,"files":len(rows),"bytes":sum(x["bytes"] for x in rows),"commit":os.environ["GITHUB_SHA"],"scope":"All 769 runtime/documentation files match the 785-file CAD-Olcu distribution; 16 historical notes/tests/evidence files stay in original delivery ZIP."})
     print("FINAL_RUNTIME_EXACT_PASS",len(rows),digest,flush=True)
+
+def repair_step_download():
+    # Preserve the original STEP and make a lossless ZIP for Edge's file:// download.
+    raw_dir=ROOT/"dist/assets/cad/8540300000"
+    src=raw_dir/"8540300000.stp"
+    zpath=raw_dir/"8540300000_STEP.zip"
+    raw=src.read_bytes()
+    assert sha(raw)=="ccc071c3ada21ec698ae07715ebc143c942b6e449da32d806423a6035f98bd20"
+    zi=zipfile.ZipInfo(src.name,(1980,1,1,0,0,0))
+    zi.create_system=0;zi.external_attr=0x20;zi.compress_type=zipfile.ZIP_STORED
+    with zipfile.ZipFile(zpath,"w") as z:z.writestr(zi,raw)
+    with zipfile.ZipFile(zpath) as z:assert z.testzip() is None and z.namelist()==[src.name] and z.read(src.name)==raw
+    m={"path":"assets/cad/8540300000/"+zpath.name,"sha256":sha(zpath.read_bytes()),"bytes":zpath.stat().st_size,"member":src.name,"memberSha256":sha(raw),"memberBytes":len(raw),"method":"lossless-zip-stored; original manufacturer STEP unchanged; offline download"}
+    assert m["sha256"]=="8cdf6d635d1997588a8c6bac27eeb4b555fd35d3262c551b652a3bb2581e5469"
+    p=ROOT/"dist/physical-metadata.js"
+    s=p.read_bytes().decode("utf-8")
+    match=re.search(r'(rawCadEvidence:Object\.freeze\()(\{[^\n]+\})(\),)',s)
+    assert match
+    r=json.loads(match.group(2));assert r["article"]=="8540300000"
+    r["stepDownloadArchive"]=m
+    s=s[:match.start(2)]+json.dumps(r,ensure_ascii=False,separators=(",",":"))+s[match.end(2):]
+    p.write_bytes(s.encode("utf-8"))
+    assert sha(p.read_bytes())=="ec0a721eb37782e3684cc958231c4378dab0eee10625db9ea0c2c323bc8a7f35"
+    g=raw_dir/"cad-geometry-evidence.json"
+    geo=json.loads(g.read_bytes());assert geo["record"]["files"]==r["files"]
+    geo["record"]=r;g.write_bytes((json.dumps(geo,ensure_ascii=False,indent=2)+"\n").encode("utf-8"))
+    assert sha(g.read_bytes())=="197108cbee34af65fe1241473dc56051d1071f1130eef4684fb3bfe4a0334b08"
+    p=ROOT/"dist/instrument-ui.js"
+    s=p.read_bytes().decode("utf-8")
+    old="<a href=\"${esc(r.files[1].path)}\" download>Özgün STEP</a> · <a href=\"${esc(r.files[0].path)}\" download>Özgün DXF (6 görünüm)</a>"
+    new="<a href=\"${esc(r.stepDownloadArchive.path)}\" download>Özgün STEP indir (ZIP)</a> · <a href=\"${esc(r.files[0].path)}\" download>Özgün DXF (6 görünüm)</a> · <a href=\"${esc(r.files[1].path)}\" target=\"_blank\" rel=\"noopener\">STEP kaynak dosyasını görüntüle</a>"
+    assert s.count(old)==1
+    p.write_bytes(s.replace(old,new).encode("utf-8"))
+    assert sha(p.read_bytes())=="633748bb57e908861e1f16e8a8e5bf4f1f7223a7d114139b30326a80dcb42a80"
+    p=ROOT/"dist/index.html"
+    s=p.read_bytes().decode("utf-8")
+    for n in ["physical-metadata","instrument-ui"]:
+        v=sha((ROOT/"dist"/(n+".js")).read_bytes())[:12]
+        s,count=re.subn(r'('+n+r'\.js\?rev=[^"\n]+?-scale-r12-integration-)[0-9a-f]{12}',lambda m:m[1]+v,s)
+        assert count==1
+    p.write_bytes(s.encode("utf-8"))
+    assert sha(p.read_bytes())=="a0053e0803bfaaba5975a9f0320f03501f8e5dae31950aa1d995b3e4afafe1e6"
+    rows=[]
+    for p in ROOT.rglob("*"):
+        if not p.is_file():continue
+        data=p.read_bytes();rows.append({"path":p.relative_to(ROOT).as_posix(),"bytes":len(data),"sha256":sha(data),"git_blob":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()})
+    rows.sort(key=lambda x:x["path"])
+    digest=sha("\n".join(x["path"]+" "+x["git_blob"] for x in rows).encode())
+    assert len(rows)==770 and sum(x["bytes"] for x in rows)==116229305 and digest=="a6177453d5ad03ef60ba063564dafaeca098b44d93d740f33a7d38cb0123eacf",(len(rows),digest)
+    dump("repaired-runtime-manifest.json",rows)
+    dump("repaired-runtime.json",{"original_source_zip_sha256":"f94562e1ffc4bbe483f42da22598671789a8e40b6b546bfff46b85d2c16c8d62","manifest_sha256":digest,"files":len(rows),"bytes":sum(x["bytes"] for x in rows),"commit":os.environ["GITHUB_SHA"],"scope":"770 runtime/documentation files after STEP download repair; original CAD bytes preserved"})
+    print("REPAIRED_RUNTIME_EXACT_PASS",len(rows),digest,flush=True)
+
 if __name__=="__main__":
     prepare()
     final_runtime()
+    repair_step_download()

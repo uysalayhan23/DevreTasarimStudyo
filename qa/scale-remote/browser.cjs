@@ -9,7 +9,7 @@ const records=[];
 let browser;
 function write(){fs.writeFileSync(path.join(out,'native-results.json'),JSON.stringify({commit:process.env.GITHUB_SHA,channel:'msedge',browserVersion:browser?.version(),os:process.platform,tests:records},null,2));}
 async function check(name,fn){
- if(!['10-cad-properties-offline-download','12-save-and-reopen-real-file'].includes(name))return;
+ if(!['03-waz5-ui-run-stop','10-cad-properties-offline-download'].includes(name))return;
  const row={name,pass:false,errors:[],externalRequests:[]};records.push(row);let context,page;
  try{
   context=await browser.newContext({viewport:{width:1600,height:1000},deviceScaleFactor:1,offline:true,acceptDownloads:true});
@@ -149,14 +149,25 @@ async function openExample(page,key){
    const meta=await p.evaluate(()=>{const d=DTSEditor.byId['converter-pressure'],r=DTSPhysicalMetadata.get(d),t=DTSDigitalTwin.record(d);return {nominal:[r.widthMm,r.heightMm,r.depthMm],raw:r.rawCadEvidence,twin:t.physical.rawCadEvidence,panel:r.panelEligible,anchors:d.pins.map(x=>DTSPhysicalMetadata.terminalAnchor(d,x.id))}});
    assert.deepEqual(meta.nominal,[17.5,92.4,112.4]);assert.deepEqual(meta.raw,meta.twin);assert.equal(meta.raw.stepSolidCount,25);assert.equal(meta.raw.coordinateCredit,0);assert.equal(meta.panel,false);assert.ok(meta.anchors.every(x=>x===null));
    const received=[];
-   for(const f of meta.raw.files){
+   for(const f of [meta.raw.files[0],meta.raw.stepDownloadArchive]){
     const link=info.locator('a[href="'+f.path+'"]');
     const [download]=await Promise.all([p.waitForEvent('download',{timeout:30000}),link.click()]);
     const target=path.join(out,'verified-'+path.basename(f.path));await download.saveAs(target);
     const b=fs.readFileSync(target);assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
-    received.push({name:path.basename(f.path),bytes:b.length,sha256:f.sha256});
+    assert.ok(p.url().endsWith('/dist/index.html'),'download navigated away from editor');
+    if(f.member){
+     assert.equal(b.readUInt32LE(0),0x04034b50);assert.equal(b.readUInt16LE(8),0);
+     const offset=30+b.readUInt16LE(26)+b.readUInt16LE(28),size=b.readUInt32LE(22);
+     const member=b.subarray(offset,offset+size);
+     assert.equal(size,f.memberBytes);assert.equal(crypto.createHash('sha256').update(member).digest('hex'),f.memberSha256);
+     assert.deepEqual(member,fs.readFileSync(path.join(root,'dist',meta.raw.files[1].path)));
+    }
+    received.push({name:path.basename(f.path),bytes:b.length,sha256:f.sha256,member:f.member||null});
    }
-   return {caption,nominal:meta.nominal,received,coordinateCredit:meta.raw.coordinateCredit};
+   const rawLink=info.locator('a[href="'+meta.raw.files[1].path+'"]');
+   assert.equal(await rawLink.getAttribute('target'),'_blank');assert.equal(await rawLink.getAttribute('download'),null);
+   assert.equal(await p.evaluate(()=>DTSStudio.isProtected),true);
+   return {caption,nominal:meta.nominal,received,coordinateCredit:meta.raw.coordinateCredit,protected:true,editorPreserved:true};
   });
   await check('11-file-import-actual-bytes',async p=>{
    const original=path.join(root,'Ornekler','WAZ5_0_10V_4_20mA_v1.15.odsdevre');
