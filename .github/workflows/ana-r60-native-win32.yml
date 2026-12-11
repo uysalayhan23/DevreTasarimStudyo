@@ -1,0 +1,49 @@
+name: ANA R60 repaired native Windows acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ana-r60-native-win32.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.event.before == 'ddec57d8e6c0fad1f3d2ecaea9b097a5bc8ff0f7'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '8b552c4ee468040de6b56f65c3b7d50dcf5c1436'
+          path: candidate
+          persist-credentials: false
+      - name: Prepare repaired candidate without repeating archive acceptance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Copy-Item qa/ana-r60-remote/r60-source-repair/BASLAT.bat candidate/BASLAT.bat -Force
+          New-Item -ItemType Directory -Force native-evidence | Out-Null
+          @{session=(Get-Process -Id $PID).SessionId;interactive=[Environment]::UserInteractive;explorer=@(Get-Process explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId);launcherSha256=(Get-FileHash candidate/BASLAT.bat -Algorithm SHA256).Hash} | ConvertTo-Json -Depth 5 | Set-Content native-evidence/session.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute only three pending native cases directly
+        shell: pwsh
+        run: |
+          Push-Location qa/ana-r60-remote
+          npm install --no-audit --no-fund --ignore-scripts --no-save --no-package-lock playwright@1.51.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check native-win32.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node native-win32.cjs ../../candidate ../../native-evidence
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ANA-R60-Win32-Native-Acceptance
+          path: native-evidence/
+          if-no-files-found: warn
+          retention-days: 14
