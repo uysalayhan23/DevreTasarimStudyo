@@ -386,7 +386,7 @@
            material.outerHTML=window.CCSMaterials.markup(d,c);
            return g.querySelector('.material-layer');
          });
-         if(!reused&&(material.dataset.material!==expected||window.DTSDeviceBehavior.analog(d)||d.arduinoPeripheral))material.outerHTML=window.CCSMaterials.markup(d,c);
+         if(!reused&&(material.dataset.material!==expected||d.id==='sensor-laser-distance'||window.DTSDeviceBehavior.analog(d)||d.arduinoPeripheral))material.outerHTML=window.CCSMaterials.markup(d,c);
       }
       for(const p of g.querySelectorAll('.port-group'))p.querySelector('.port')?.classList.toggle('energized',!!c._hot?.includes(p.dataset.port));
       const label=g.querySelector('.rotation-label');if(label)label.textContent=Symbols.directionText(c);
