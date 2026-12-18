@@ -20,7 +20,7 @@
    const currentText=powered&&current!==null?current.toFixed(2)+' mA':'--.-- mA';
    const npnText=powered&&npn!==null?(npn?'ON':'OFF'):'--';
    const beam=powered&&effectiveDistance!==null;
-   const barrierX=effectiveDistance===null?135:Math.max(118,Math.min(147,118+(ratio===null?0.5:ratio)*29));
+   const barrierX=Math.max(118,Math.min(147,118+(ratio===null?position/100:ratio)*29));
    let terminals='';
    for(const [i,p] of ['L+','Qa','M','Q','MF'].entries()){
     const x=20+i*27.5;
