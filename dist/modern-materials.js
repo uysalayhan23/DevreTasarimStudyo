@@ -6,19 +6,21 @@
   if(d.id==='sensor-laser-distance'){
    // Approved B6 front: five screw terminals on the lower front face.
    // Distance range, output scaling and switching point require verified device settings.
-   const raw=Number(c.distanceMeters),distance=Number.isFinite(raw)&&raw>=0?raw:null;
+   const raw=c.distanceMeters===undefined?NaN:Number(c.distanceMeters),distance=Number.isFinite(raw)&&raw>=0?raw:null;
    const range=Array.isArray(c.verifiedDistanceRangeMeters)?c.verifiedDistanceRangeMeters:null;
    const validRange=range&&range.length===2&&Number.isFinite(Number(range[0]))&&Number.isFinite(Number(range[1]))&&Number(range[1])>Number(range[0]);
-   const ratio=distance!==null&&validRange?Math.max(0,Math.min(1,(distance-Number(range[0]))/(Number(range[1])-Number(range[0])))):null;
+   const position=Math.max(0,Math.min(100,Number(c.analogPosition??50)||0));
+   const effectiveDistance=distance!==null?distance:(validRange?Number(range[0])+(Number(range[1])-Number(range[0]))*position/100:null);
+   const ratio=effectiveDistance!==null&&validRange?Math.max(0,Math.min(1,(effectiveDistance-Number(range[0]))/(Number(range[1])-Number(range[0])))):null;
    const current=ratio===null?null:4+16*ratio;
    const threshold=Number(c.verifiedNpnThresholdMeters);
-   const npn=distance!==null&&Number.isFinite(threshold)&&c.verifiedNpnThresholdMeters!==undefined?(distance<=threshold):null;
+   const npn=effectiveDistance!==null&&Number.isFinite(threshold)&&c.verifiedNpnThresholdMeters!==undefined?(effectiveDistance<=threshold):null;
    const powered=c.powered===true;
-   const reading=powered&&distance!==null?distance.toFixed(3)+' m':'---.--- m';
+   const reading=powered&&effectiveDistance!==null?effectiveDistance.toFixed(3)+' m':'---.--- m';
    const currentText=powered&&current!==null?current.toFixed(2)+' mA':'--.-- mA';
    const npnText=powered&&npn!==null?(npn?'ON':'OFF'):'--';
-   const beam=powered&&distance!==null;
-   const barrierX=distance===null?135:Math.max(118,Math.min(147,118+(ratio===null?0.5:ratio)*29));
+   const beam=powered&&effectiveDistance!==null;
+   const barrierX=effectiveDistance===null?135:Math.max(118,Math.min(147,118+(ratio===null?0.5:ratio)*29));
    let terminals='';
    for(const [i,p] of ['L+','Qa','M','Q','MF'].entries()){
     const x=20+i*27.5;
