@@ -12,9 +12,10 @@
    const position=Math.max(0,Math.min(100,Number(c.analogPosition??50)||0));
    const effectiveDistance=distance!==null?distance:(validRange?Number(range[0])+(Number(range[1])-Number(range[0]))*position/100:null);
    const ratio=effectiveDistance!==null&&validRange?Math.max(0,Math.min(1,(effectiveDistance-Number(range[0]))/(Number(range[1])-Number(range[0])))):null;
-   const current=ratio===null?null:4+16*ratio;
+   // Qa transfer function must be explicitly verified; a 4–20 mA rating alone does not establish distance scaling.
+   const current=ratio===null||c.verifiedAnalogMapping!=='linear-increasing'?null:4+16*ratio;
    const threshold=Number(c.verifiedNpnThresholdMeters);
-   const npn=effectiveDistance!==null&&Number.isFinite(threshold)&&c.verifiedNpnThresholdMeters!==undefined?(effectiveDistance<=threshold):null;
+   const npn=effectiveDistance!==null&&Number.isFinite(threshold)&&c.verifiedNpnThresholdMeters!==undefined&&c.verifiedNpnCondition==='distance-at-or-below'?(effectiveDistance<=threshold):null;
    const powered=c.powered===true;
    const reading=powered&&effectiveDistance!==null?effectiveDistance.toFixed(3)+' m':'---.--- m';
    const currentText=powered&&current!==null?current.toFixed(2)+' mA':'--.-- mA';
