@@ -359,6 +359,29 @@
     bookEntry(id,name,id.includes('indicator')||id==='encoder-counter'?'measurement':id.includes('converter')?'signal-conditioning':id.includes('controller')||id==='solid-state-relay'?'relays':'analog-sensors',glyph,bookSource('KP',pages,glyph==='thermocouple'?'Tablo 4.1 · termokupl simgesi':'Sensörler bölümü · bağlantı için işlevsel gösterim'),pins,{w,h:120,bookMark:mark,refPrefix:'B'});
   }
 
+  // SEN B6: approved five front-bottom screw terminals, left to right.
+  // Manufacturer-dependent measuring range, MF behavior and Q threshold are not inferred.
+  const b6=classic.find(d=>d.id==='sensor-laser-distance');
+  if(b6){
+    b6.name='B6 Lazer Mesafe Sensörü';
+    b6.model='DC 10–30 V · Qa 4–20 mA · Q NPN';
+    b6.w=150;b6.h=170;
+    b6.pins=[
+      P('L+','L+',20,170,'bottom'),
+      P('Qa','Qa',47.5,170,'bottom'),
+      P('M','M',75,170,'bottom'),
+      P('Q','Q',102.5,170,'bottom'),
+      P('MF','MF',130,170,'bottom')
+    ];
+    b6.materialPins=b6.pins.map(p=>({...p}));
+    b6.supplyRangeV=[10,30];
+    b6.analogOutput={terminal:'Qa',type:'current',rangeMA:[4,20]};
+    b6.digitalOutput={terminal:'Q',type:'NPN'};
+    b6.multifunctionInput='MF';
+    b6.terminalArrangement='five-screw-front-bottom';
+    b6.visualApproval='blue-black-front-five-terminal';
+  }
+
   // Panel interior placement has its own group; these outlines are not wired
   // electrical substitutes. Keep terminal-free layout marks separate from circuits.
   for(const [id,name,mark] of [
