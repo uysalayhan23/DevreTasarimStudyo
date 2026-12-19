@@ -6684,5 +6684,33 @@
       "libraryId": "libfile_fde3_f-9e6317d0b4448191af0e70bdf317733f_117a67bf416081918132743e36ed614d",
       "status": "CANDIDATE_NOT_FINAL"
     }
+  },
+  "controlMaterialFixes": {
+    "B6": {
+      "status": "BAGLANTI_VAR_KABUL_ACIK",
+      "candidate": {
+        "commit": "8407485101539f7bb243d458dc6c62759a161b91",
+        "tree": "0d3debcb8fdaff88dbbc441059ed9a89f371b10d",
+        "parent": "e4e93af59ecb6c7c6202694efb9362c0f306581c"
+      },
+      "history": "docs/dts-integration/ANA/history/8407485101539f7bb243d458dc6c62759a161b91.json",
+      "historyBlob": "e145e08eb09fe21b3e55c40f8e123bd3473349d8",
+      "manifest": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/manifest.json",
+      "manifestBlob": "b90a6311a0a1c15bd2aed03644570ebd3c9c5741",
+      "scope": "Control editor and material library · B6 / SICK DT50-N2113",
+      "package": {
+        "profile": "runtime-allowlist-v1",
+        "version": "1.19.20",
+        "zip": "DTS_V3_B6_DT50.zip",
+        "files": 1034,
+        "bytes": 103553892,
+        "sha256": "118323e4ce5cfe85969356c267fe69b15edba4be43da7ca64c06728170a21256",
+        "crc": "passed",
+        "extractedFileHashes": "passed",
+        "status": "CANDIDATE_NOT_FINAL"
+      },
+      "next": "Reconcile the existing full regression failures, run native Windows/Edge QA on the wired example, then integrate the verified changes without replacing other lanes.",
+      "runtimePublished": false
+    }
   }
 }

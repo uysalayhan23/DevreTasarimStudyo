@@ -1,0 +1,291 @@
+{
+  "schema": "dts-ana-release-repair-v1",
+  "lane": "ANA",
+  "id": "8407485101539f7bb243d458dc6c62759a161b91",
+  "status": "BAGLANTI_VAR_KABUL_ACIK",
+  "scope": "Control editor and material library · B6 / SICK DT50-N2113",
+  "protocol": "docs/dts-integration/PROTOCOL.md",
+  "base": {
+    "commit": "179d09a42ff9615e9c86c685e8b4c7a9c67687a0",
+    "tree": "8a7b2a1c329e6ed8466940a043d6987f8292e7ea"
+  },
+  "candidate": {
+    "commit": "8407485101539f7bb243d458dc6c62759a161b91",
+    "tree": "0d3debcb8fdaff88dbbc441059ed9a89f371b10d",
+    "parent": "e4e93af59ecb6c7c6202694efb9362c0f306581c"
+  },
+  "runtime": {
+    "commit": "e4e93af59ecb6c7c6202694efb9362c0f306581c",
+    "tree": "5cedcce4178ea392ca7329145a96d574774a95fb",
+    "parent": "179d09a42ff9615e9c86c685e8b4c7a9c67687a0"
+  },
+  "changes": [
+    {
+      "path": "Ornekler/B6_DT50.odsdevre",
+      "before": null,
+      "after": "031c6a1a83a988d3d3da19c90f81fa90ff84bf8c",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/031c6a1a83a988d3d3da19c90f81fa90ff84bf8c.blob"
+    },
+    {
+      "path": "dist/app.js",
+      "before": "ca24386061d3e34a2b764cc90a259e8daec554a1",
+      "after": "7d60dcc6f2f7161dbd94f11f21f8160707eca313",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/7d60dcc6f2f7161dbd94f11f21f8160707eca313.blob"
+    },
+    {
+      "path": "dist/assets/products/b6-approved.png",
+      "before": null,
+      "after": "bf0678fa76059d0044c6bb1c2621aa3f6c975282",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/bf0678fa76059d0044c6bb1c2621aa3f6c975282.blob"
+    },
+    {
+      "path": "dist/current-model.js",
+      "before": "401666179b716294fc98be85f4e4c64a28f496bd",
+      "after": "b70a24575f0088ac40fd5bdbb7610af8ab55c932",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/b70a24575f0088ac40fd5bdbb7610af8ab55c932.blob"
+    },
+    {
+      "path": "dist/device-behavior.js",
+      "before": "8ac503886f39a3933b5a77a1f3215d07553816b3",
+      "after": "a405c8f5cb9ec571d5a2f1b655b99a66dbb03288",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/a405c8f5cb9ec571d5a2f1b655b99a66dbb03288.blob"
+    },
+    {
+      "path": "dist/index.html",
+      "before": "185947c7cd585b55516cce1352a1a0692db54fdf",
+      "after": "02765947242357d80e3208d057934c1ebafd95b2",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/02765947242357d80e3208d057934c1ebafd95b2.blob"
+    },
+    {
+      "path": "dist/library.js",
+      "before": "2e14ad9b217e1c35657007257c19effcd0cfedc1",
+      "after": "66241c2307555597a5ccd63bf9369fcb0b67dc0a",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/66241c2307555597a5ccd63bf9369fcb0b67dc0a.blob"
+    },
+    {
+      "path": "dist/materials.js",
+      "before": "e2b1503e87abc3085a221a4ead703345b7dbe6a8",
+      "after": "2a09312642c473eed4003cfb316823c063dc58e2",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/2a09312642c473eed4003cfb316823c063dc58e2.blob"
+    },
+    {
+      "path": "dist/modern-materials.js",
+      "before": "b82f6d39e8e0113d07ff9d66e2c31efd139936d1",
+      "after": "a54243cbe53ce0331366dc4f75d523f38b968daa",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/a54243cbe53ce0331366dc4f75d523f38b968daa.blob"
+    },
+    {
+      "path": "dist/physical-metadata.js",
+      "before": "7faf100aab102ae7b519df1efb9428709f7cc824",
+      "after": "3dc2c024a8e926d6d860dd7d4b4bbac682b619d0",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/3dc2c024a8e926d6d860dd7d4b4bbac682b619d0.blob"
+    },
+    {
+      "path": "dist/simulation.js",
+      "before": "5c8bb3b047b2bee6e5e185d73987003dbf8835a3",
+      "after": "15cc8fa010975f344ea2b414ea152d4f2ace7bb7",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/15cc8fa010975f344ea2b414ea152d4f2ace7bb7.blob"
+    },
+    {
+      "path": "dist/symbols.js",
+      "before": "a241898fc50cb7cd2e4c01768f32af35bbac24e7",
+      "after": "018665a3ede74e1bf512284cda91afbdb08b2a3d",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/018665a3ede74e1bf512284cda91afbdb08b2a3d.blob"
+    },
+    {
+      "path": "tests/b6-dt50.test.cjs",
+      "before": null,
+      "after": "82dd700ab7612fb22aca11f180b7b9c99af364bb",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/82dd700ab7612fb22aca11f180b7b9c99af364bb.blob"
+    },
+    {
+      "path": "tests/digital-twin-v11920.test.cjs",
+      "before": "52542197e5df8db5c2fabbc16fc34b037d829b9d",
+      "after": "b84a5cce96761025386b50f2dd3d68000efd1c54",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/b84a5cce96761025386b50f2dd3d68000efd1c54.blob"
+    },
+    {
+      "path": "tests/dts-material-terminal-scale-consistency.test.cjs",
+      "before": "69c12c3472ad11d96da6f6c484777c051975740e",
+      "after": "e37f29f1de51ea01a5351c717ebe7597c1221dd2",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/e37f29f1de51ea01a5351c717ebe7597c1221dd2.blob"
+    },
+    {
+      "path": "tests/panel-workspaces.test.cjs",
+      "before": "e0356282fe878145bb3db294c682204c6a897888",
+      "after": "d45eca6c64ee11daae801c8115aea29fa21cc24b",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/d45eca6c64ee11daae801c8115aea29fa21cc24b.blob"
+    },
+    {
+      "path": "tests/physical-metadata-v11920.test.cjs",
+      "before": "e3828c8660b1bec9c82e4b8589963fa3c745c095",
+      "after": "f7263c2933c22af7c5e7f9c6ed46473338c7fcc2",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/f7263c2933c22af7c5e7f9c6ed46473338c7fcc2.blob"
+    },
+    {
+      "path": "tests/visual-corpus-audit-v11920.test.cjs",
+      "before": "36d932b1fdf1a381d6c1a67616152d91bf2212ed",
+      "after": "78f3b433c2325650fac3ab6a9d04256a9846becc",
+      "mode": "100644",
+      "type": "blob",
+      "anchor": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/78f3b433c2325650fac3ab6a9d04256a9846becc.blob"
+    }
+  ],
+  "features": [
+    "sensor-laser-distance",
+    "approved 1254x1254 B6 image",
+    "36.1 × 62.7 × 57.7 mm body",
+    "L+ Qa M Q MF teaching strip",
+    "live target and LCD",
+    "Qa current and Q NPN load",
+    "old BN BU migration"
+  ],
+  "dashboard": {
+    "requests": [],
+    "entry": "BASLAT.html → dist/index.html → Kumanda Devreleri Tasarımı → 3D Malzeme Kütüphanesi → Analog sensörler ve enkoderler → DT50",
+    "return": "Dashboard",
+    "dependencies": [
+      "Approved raster and existing offline JavaScript simulation engine"
+    ],
+    "storageSchema": "v7, optional distanceMeters and laserThresholdMm. Map BN to L+ and BU to M on load. Keep Q.",
+    "offline": true,
+    "packagePaths": [
+      "dist/",
+      "Ornekler/B6_DT50.odsdevre"
+    ]
+  },
+  "technicalBasis": {
+    "source": "https://www.sick.com/media/pdf/4/74/274/dataSheet_DT50-N2113_1047398_tr.pdf",
+    "model": "DT50-N2113 / 1047398",
+    "image": "Approved classroom illustration. Projected screw positions represent M12 signals rather than physical screw coordinates.",
+    "teachingSettings": "90% remission target, 200–20000 mm → 4–20 mA. Adjustable threshold initially 2000 mm, 10 mm hysteresis, MF inactive, compressed barrier travel."
+  },
+  "package": {
+    "profile": "runtime-allowlist-v1",
+    "version": "1.19.20",
+    "zip": "DTS_V3_B6_DT50.zip",
+    "files": 1034,
+    "bytes": 103553892,
+    "sha256": "118323e4ce5cfe85969356c267fe69b15edba4be43da7ca64c06728170a21256",
+    "crc": "passed",
+    "extractedFileHashes": "passed",
+    "status": "CANDIDATE_NOT_FINAL"
+  },
+  "preservation": {
+    "readback": "all 18 blobs and exact tree verified",
+    "source": "GitHub candidate and ANA carriers",
+    "sha256": "118323e4ce5cfe85969356c267fe69b15edba4be43da7ca64c06728170a21256",
+    "manifest": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/manifest.json",
+    "deltaCount": 18,
+    "previousIntegratedCandidate": "The separate ANA 771 candidate remains the primary integration track. This editor-only correction is based on current main and does not supersede it.",
+    "manifestBlob": "b90a6311a0a1c15bd2aed03644570ebd3c9c5741"
+  },
+  "tests": [
+    {
+      "suite": "B6, devices, gesture, physical, catalog, material, and integrity tests",
+      "passed": 222,
+      "failed": 0,
+      "including": "tests/b6-dt50.test.cjs",
+      "tapSha256": "ad3b9c757bb2cff93961567479ad11dfacbc121ccdab77dad37892b6d22fd068"
+    },
+    {
+      "suite": "check.cjs + quality-gates-v11920.cjs",
+      "result": "passed",
+      "gates": 4
+    },
+    {
+      "suite": "Chromium 149 Linux, offline extracted ZIP via BASLAT.html and opening Ornekler/B6_DT50.odsdevre",
+      "result": "passed",
+      "checks": [
+        "five hit targets with wires connected",
+        "library insert",
+        "BN/BU legacy reopen",
+        "stop blanks readings",
+        "power and measurement",
+        "mouse drag with stationary housing"
+      ],
+      "readings": [
+        {
+          "mm": 1000,
+          "mA": 4.65,
+          "q": true
+        },
+        {
+          "mm": 10075,
+          "mA": 11.98,
+          "q": false
+        },
+        {
+          "mm": 200,
+          "mA": 4,
+          "q": true
+        }
+      ]
+    },
+    {
+      "suite": "node scripts/run-tests.cjs",
+      "commit": "e4e93af59ecb6c7c6202694efb9362c0f306581c",
+      "tapSha256": "e7e9882ba0170f1515fe53e262e0af8410dd7af805185b72a085b95059fa57f8",
+      "total": 7500,
+      "passed": 7406,
+      "failed": 93,
+      "skipped": 1,
+      "priorFailuresReproducedByName": 92,
+      "priorTestSubsetSha256": "3fff7e0760218bfb73eee5e143ff80df54d48da7ca0d07d87db2901429a9fb6d",
+      "followup": "The single new assertion was an exact exclusion list for unverified panel hardware. tests/panel-workspaces.test.cjs now explicitly excludes the educational DT50 adapter from panel mode and requires it in control mode. It passed in the targeted suite. No change to shipped files. Full regression is not green."
+    }
+  ],
+  "openGates": [
+    "Full product regression",
+    "Windows/Edge native verification",
+    "Merge into active runtime after acceptance"
+  ],
+  "next": "Reconcile the existing full regression failures, run native Windows/Edge QA on the wired example, then integrate the verified changes without replacing other lanes.",
+  "runtimePublished": false,
+  "previousCandidate": "e063cdb361568395e36cb2459b111a60dc64314f",
+  "history": "docs/dts-integration/ANA/history/8407485101539f7bb243d458dc6c62759a161b91.json",
+  "delta": {
+    "path": "docs/dts-integration/ANA/carriers/8407485101539f7bb243d458dc6c62759a161b91/manifest.json",
+    "format": "before and after Git blob IDs and anchored paths",
+    "count": 18,
+    "blob": "b90a6311a0a1c15bd2aed03644570ebd3c9c5741"
+  },
+  "blockers": [
+    "92 prior regression failures reproduced against the unmodified base. Full regression remains open.",
+    "No Windows session available. Linux Edge launch was blocked by the host. Browser checks ran with Chromium on Linux."
+  ]
+}

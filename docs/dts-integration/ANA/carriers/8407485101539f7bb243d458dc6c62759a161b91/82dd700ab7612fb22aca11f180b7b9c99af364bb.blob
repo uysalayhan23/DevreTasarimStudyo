@@ -1,0 +1,67 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const Sim=require('../dist/simulation.js'),Symbols=require('../dist/symbols.js'),Physical=require('../dist/physical-metadata.js');
+const Devices=require('../dist/device-behavior.js'),Projects=require('../dist/project-store.js');
+const context={window:{}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../dist/library.js'),'utf8'),context);
+const byId=Object.fromEntries(Symbols.prepareLibrary(context.window.COMPONENT_LIBRARY).map(d=>[d.id,d]));
+const d=byId['sensor-laser-distance'];
+function setup(){
+  const p=Projects.editableCopy(Projects.parse(fs.readFileSync(require.resolve('../Ornekler/B6_DT50.odsdevre'),'utf8')));
+  const get=id=>p.components.find(c=>c.id===id);
+  return {p,b:get('laser'),a:get('a'),r:get('r'),l:get('l'),s:get('s'),solve:()=>Sim.solve(p,byId)};
+}
+test('B6 uses the approved PNG, five front screw targets and the DT50 physical envelope',()=>{
+  const m=Physical.materialDefinition({...d,pins:d.materialPins});
+  assert.deepEqual([m.w,m.h,Physical.get(d).depthMm],[72.2,125.4,57.7]);
+  assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(require.resolve('../dist/assets/products/b6-approved.png'))).digest('hex'),
+    '251e009b804fd74bda5f0455fcaa3ba0867548617f98e57989a06aa7a04c0206');
+  const preview=Symbols.preview(d,'material'),svg=Symbols.markup(m,{id:'b6'},{mode:'material'});
+  for(const view of [preview,svg])assert.match(view,/href="assets\/products\/b6-approved.png"/);
+  assert.deepEqual(Array.from(svg.matchAll(/data-port="([^"]+)"/g),match=>match[1]),['L+','Qa','M','Q','MF']);
+  assert.ok(m.pins.every((p,i)=>p.side==='bottom'&&p.y>110&&p.y<115&&(!i||p.x>m.pins[i-1].x+10)));
+  assert.doesNotMatch(svg,/data-b6-beam|2\.366 m/);
+  assert.doesNotMatch(preview,/data-analog-handle/);
+});
+test('B6 real Qa–ammeter–250 Ω–M loop and +24 V–lamp–Q path track the same distance',()=>{
+  const {b,a,r,l,solve}=setup();
+  for(const [mm,mA,on] of [[200,4,true],[10100,12,false],[20000,20,false],[2005,4+16*1805/19800,false],[2000,4+16*1800/19800,true],[2009,4+16*1809/19800,true],[2010,4+16*1810/19800,false]]){
+    b.distanceMeters=mm/1000;assert.ok(solve().stable);
+    assert.ok(Math.abs(a._currentValue*1000-mA)<1e-4);assert.ok(Math.abs(r._voltageValue-mA/4)<1e-4);
+    assert.equal(l._active,on);assert.equal(b._closed,on);
+    assert.equal(Devices.laserReadout(b,d).current,mA.toFixed(2)+' mA');
+  }
+});
+test('B6 loses power without stale readings, survives reversed polarity and clears on STOP',()=>{
+  const {p,b,l,a,solve}=setup();solve();assert.equal(l._active,true);
+  const plus=p.wires.shift();solve();assert.equal(b._powered,false);assert.equal(l._active,false);assert.equal(b._sensorSignal,null);
+  assert.equal(Devices.laserReadout(b,d).reading,'');
+  p.wires.unshift(plus);plus.from.p='M';p.wires[1].from.p='P';
+  assert.deepEqual(solve().damaged,[]);assert.equal(b._sensorSupply,'reversed');assert.equal(a._currentValue,0);
+  plus.from.p='P';p.wires[1].from.p='M';solve();Sim.clear(p);
+  assert.equal(b._powered,false);assert.equal(b._sensorSignal,undefined);assert.equal(b._laserQ,undefined);
+});
+test('B6 differentiates an open current loop and a shorted NPN load',()=>{
+  const {p,b,l,a,solve}=setup();
+  p.wires=p.wires.filter(w=>w.id!=='w3');
+  solve();assert.equal(a._currentValue,0);assert.equal(Devices.laserReadout(b,d).current,'açık');
+  p.wires.find(w=>w.id==='w6').from={c:'s',p:'P'};
+  assert.ok(solve().stable);assert.ok(b._laserQFault);assert.equal(b._closed,false);assert.equal(l._active,false);
+});
+test('B6 drag updates distance, preserves the device and cancels cleanly after rotation',()=>{
+  const app=require('./helpers/offline-dom.cjs').createApp(),{p,b}=setup();
+  b.rotation=90;b.materialScale=1.5;
+  app.window.DTSStudio.load(p);
+  const E=app.window.DTSEditor;
+  E.setAppearance('material');
+  const sensor=()=>E.getProject().components.find(c=>c.id==='laser');
+  const drag=end=>{
+    const handle=app.$('#scene [data-analog-handle]');assert.ok(handle);
+    handle.emit('pointerdown',{clientX:500,clientY:400});
+    app.window.emit('pointermove',{clientX:500,clientY:580});
+    app.window.emit(end,{clientX:500,clientY:580});
+  };
+  drag('pointercancel');assert.equal(sensor().distanceMeters,1);
+  drag('pointerup');assert.equal(sensor().distanceMeters,10.9);assert.deepEqual([sensor().x,sensor().y],[340,110]);
+  E.undo();assert.equal(sensor().distanceMeters,1);
+});
